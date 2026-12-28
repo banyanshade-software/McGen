@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE database PUBLIC "-//Gramps//DTD Gramps XML 1.7.2//EN"
+"http://gramps-project.org/xml/1.7.2/grampsxml.dtd">
+<!--
+  Jeu de cas de test McGen (données fictives).
+  Importé par Gramps lui-même (Fixtures/make-fixtures.sh) pour produire une base SQLite de référence.
+-->
+<database xmlns="http://gramps-project.org/xml/1.7.2/">
+  <header>
+    <created date="2026-12-28" version="6.0.8"/>
+    <researcher>
+      <resname>McGen Tests</resname>
+    </researcher>
+    <mediapath>../..</mediapath>
+  </header>
+  <tags>
+    <tag handle="_tag0001" change="1798000000" name="Test" color="#ff0000000000" priority="0"/>
+  </tags>
+  <events>
+    <event handle="_ev_birth_jean" change="1798000000" id="E0001">
+      <type>Birth</type>
+      <dateval val="1907-05-14"/>
+      <place hlink="_pl_montfleury"/>
+      <description>Naissance d'Anatole Testard</description>
+      <citationref hlink="_cit_birth_jean"/>
+    </event>
+    <event handle="_ev_death_jean" change="1798000000" id="E0002">
+      <type>Death</type>
+      <dateval val="1975" type="about"/>
+      <place hlink="_pl_valbrune"/>
+    </event>
+    <event handle="_ev_birth_marie" change="1798000000" id="E0003">
+      <type>Birth</type>
+      <daterange start="1910" stop="1912"/>
+    </event>
+    <event handle="_ev_marriage" change="1798000000" id="E0004">
+      <type>Marriage</type>
+      <dateval val="1930-09-20"/>
+      <place hlink="_pl_valbrune"/>
+      <description>Mariage Testard – Exemplar</description>
+      <citationref hlink="_cit_marriage"/>
+    </event>
+    <event handle="_ev_birth_paul" change="1798000000" id="E0005">
+      <type>Birth</type>
+      <dateval val="1932-02-29"/>
+      <place hlink="_pl_valbrune"/>
+    </event>
+    <event handle="_ev_occupation" change="1798000000" id="E0006">
+      <type>Occupation</type>
+      <datespan start="1930" stop="1960"/>
+      <description>Cultivateur</description>
+    </event>
+    <event handle="_ev_custom" change="1798000000" id="E0007">
+      <type>Conscription</type>
+      <dateval val="1928" quality="estimated"/>
+    </event>
+    <event handle="_ev_julian" change="1798000000" id="E0008">
+      <type>Baptism</type>
+      <dateval val="1700-03-01" cformat="Julian"/>
+    </event>
+    <event handle="_ev_french" change="1798000000" id="E0009">
+      <type>Birth</type>
+      <dateval val="0004-08-12" cformat="French Republican"/>
+    </event>
+    <event handle="_ev_hebrew" change="1798000000" id="E0010">
+      <type>Birth</type>
+      <dateval val="5600-07-15" cformat="Hebrew"/>
+    </event>
+    <event handle="_ev_before" change="1798000000" id="E0011">
+      <type>Burial</type>
+      <dateval val="1802-03-03" type="before"/>
+    </event>
+    <event handle="_ev_after" change="1798000000" id="E0012">
+      <type>Residence</type>
+      <dateval val="1850-06" type="after" quality="calculated"/>
+    </event>
+    <event handle="_ev_text" change="1798000000" id="E0013">
+      <type>Census</type>
+      <datestr val="au printemps de l'an VII"/>
+    </event>
+    <event handle="_ev_islamic" change="1798000000" id="E0014">
+      <type>Birth</type>
+      <dateval val="1300-01-01" cformat="Islamic"/>
+    </event>
+    <event handle="_ev_persian" change="1798000000" id="E0015">
+      <type>Birth</type>
+      <dateval val="1300-01-01" cformat="Persian"/>
+    </event>
+    <event handle="_ev_swedish" change="1798000000" id="E0016">
+      <type>Birth</type>
+      <dateval val="1710-02-30" cformat="Swedish"/>
+    </event>
+    <event handle="_ev_newyear" change="1798000000" id="E0017">
+      <type>Birth</type>
+      <dateval val="1700-02-10" cformat="Julian" newyear="3-25"/>
+    </event>
+  </events>
+  <people>
+    <person handle="_p_anatole" change="1798000000" id="I0001">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Anatole Gédéon</first>
+        <call>Anatole</call>
+        <surname>Testard</surname>
+      </name>
+      <name alt="1" type="Also Known As">
+        <first>Tatole</first>
+        <surname>Testard</surname>
+      </name>
+      <eventref hlink="_ev_birth_jean" role="Primary"/>
+      <eventref hlink="_ev_death_jean" role="Primary"/>
+      <eventref hlink="_ev_occupation" role="Primary"/>
+      <eventref hlink="_ev_custom" role="Primary"/>
+      <attribute type="Nickname" value="Le petit"/>
+      <parentin hlink="_f_testard_exemplar"/>
+      <tagref hlink="_tag0001"/>
+    </person>
+    <person handle="_p_zephirine" change="1798000000" id="I0002">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Zéphirine</first>
+        <surname>Exemplar</surname>
+      </name>
+      <name alt="1" type="Married Name">
+        <first>Zéphirine</first>
+        <surname>Testard</surname>
+      </name>
+      <eventref hlink="_ev_birth_marie" role="Primary"/>
+      <parentin hlink="_f_testard_exemplar"/>
+    </person>
+    <person handle="_p_octave" change="1798000000" id="I0003">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Octave</first>
+        <surname>Testard</surname>
+      </name>
+      <eventref hlink="_ev_birth_paul" role="Primary"/>
+      <childof hlink="_f_testard_exemplar"/>
+    </person>
+    <person handle="_p_temoin" change="1798000000" id="I0004">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Hippolyte</first>
+        <surname>Fictier</surname>
+      </name>
+      <eventref hlink="_ev_marriage" role="Witness"/>
+      <eventref hlink="_ev_birth_jean" role="Informant"/>
+    </person>
+    <person handle="_p_dates" change="1798000000" id="I0005">
+      <gender>U</gender>
+      <name type="Birth Name">
+        <first>Calendriers</first>
+        <surname>Échantillon</surname>
+      </name>
+      <eventref hlink="_ev_julian" role="Primary"/>
+      <eventref hlink="_ev_french" role="Primary"/>
+      <eventref hlink="_ev_hebrew" role="Primary"/>
+      <eventref hlink="_ev_before" role="Primary"/>
+      <eventref hlink="_ev_after" role="Primary"/>
+      <eventref hlink="_ev_text" role="Primary"/>
+      <eventref hlink="_ev_islamic" role="Primary"/>
+      <eventref hlink="_ev_persian" role="Primary"/>
+      <eventref hlink="_ev_swedish" role="Primary"/>
+      <eventref hlink="_ev_newyear" role="Primary"/>
+    </person>
+  </people>
+  <families>
+    <family handle="_f_testard_exemplar" change="1798000000" id="F0001">
+      <rel type="Married"/>
+      <father hlink="_p_anatole"/>
+      <mother hlink="_p_zephirine"/>
+      <eventref hlink="_ev_marriage" role="Family"/>
+      <childref hlink="_p_octave"/>
+    </family>
+  </families>
+  <citations>
+    <citation handle="_cit_birth_jean" change="1798000000" id="C0001">
+      <dateval val="1907-05-14"/>
+      <page>Naissances 1907, acte n° 9</page>
+      <confidence>3</confidence>
+      <noteref hlink="_n_transcr_birth"/>
+      <sourceref hlink="_s_ec_montfleury"/>
+    </citation>
+    <citation handle="_cit_marriage" change="1798000000" id="C0002">
+      <page>Mariages 1930, acte n° 21</page>
+      <confidence>2</confidence>
+      <noteref hlink="_n_transcr_marriage"/>
+      <objref hlink="_o_acte_mariage">
+        <region corner1_x="10" corner1_y="20" corner2_x="60" corner2_y="80"/>
+      </objref>
+      <sourceref hlink="_s_ec_valbrune"/>
+    </citation>
+  </citations>
+  <sources>
+    <source handle="_s_ec_montfleury" change="1798000000" id="S0001">
+      <stitle>Montfleury — État civil</stitle>
+      <sauthor>Montfleury</sauthor>
+      <reporef hlink="_r_adhv" callno="3E100" medium="Book"/>
+    </source>
+    <source handle="_s_ec_valbrune" change="1798000000" id="S0002">
+      <stitle>Valbrune — État civil</stitle>
+      <reporef hlink="_r_adhv" medium="Book"/>
+    </source>
+  </sources>
+  <places>
+    <placeobj handle="_pl_france" change="1798000000" id="P0001" type="Country">
+      <pname value="France"/>
+    </placeobj>
+    <placeobj handle="_pl_haute_vallee" change="1798000000" id="P0002" type="Department">
+      <pname value="Haute-Vallée"/>
+      <placeref hlink="_pl_france"/>
+    </placeobj>
+    <placeobj handle="_pl_valbrune" change="1798000000" id="P0003" type="City">
+      <pname value="Valbrune"/>
+      <coord long="2.5000" lat="45.5000"/>
+      <placeref hlink="_pl_haute_vallee"/>
+    </placeobj>
+    <placeobj handle="_pl_montfleury" change="1798000000" id="P0004" type="Hamlet">
+      <pname value="Montfleury"/>
+      <placeref hlink="_pl_haute_vallee"/>
+    </placeobj>
+  </places>
+  <objects>
+    <object handle="_o_acte_mariage" change="1798000000" id="O0001">
+      <file src="actes/acte-mariage.png" mime="image/png" description="Acte de mariage Testard – Exemplar"/>
+    </object>
+  </objects>
+  <repositories>
+    <repository handle="_r_adhv" change="1798000000" id="R0001">
+      <rname>Archives départementales de Haute-Vallée</rname>
+      <type>Archive</type>
+    </repository>
+  </repositories>
+  <notes>
+    <note handle="_n_transcr_birth" change="1798000000" id="N0001" type="Transcript">
+      <text>L'an mil neuf cent sept et le quatorze mai, par devant nous, maire de la commune, a comparu Testard Isidore…</text>
+    </note>
+    <note handle="_n_transcr_marriage" change="1798000000" id="N0002" type="Transcript">
+      <text>L'an mil neuf cent trente, le vingt septembre, ont comparu Testard Anatole Gédéon et Exemplar Zéphirine…</text>
+    </note>
+  </notes>
+</database>
