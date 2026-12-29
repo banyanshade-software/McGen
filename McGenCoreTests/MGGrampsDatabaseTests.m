@@ -28,7 +28,7 @@
     XCTAssertEqual([db countOfKind:MGObjectKindPlace], 4u);
     XCTAssertEqual([db countOfKind:MGObjectKindCitation], 3u);
     XCTAssertEqual([db countOfKind:MGObjectKindSource], 2u);
-    XCTAssertEqual([db countOfKind:MGObjectKindMedia], 1u);
+    XCTAssertEqual([db countOfKind:MGObjectKindMedia], 2u);
     XCTAssertEqual([db countOfKind:MGObjectKindNote], 3u);
     XCTAssertEqual([db countOfKind:MGObjectKindRepository], 1u);
     XCTAssertEqual([db countOfKind:MGObjectKindTag], 1u);

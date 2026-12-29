@@ -47,6 +47,7 @@
       <type>Birth</type>
       <dateval val="1932-02-29"/>
       <place hlink="_pl_valbrune"/>
+      <objref hlink="_o_acte_absent"/>
     </event>
     <event handle="_ev_occupation" change="1798000000" id="E0006">
       <type>Occupation</type>
@@ -285,6 +286,9 @@
   <objects>
     <object handle="_o_acte_mariage" change="1798000000" id="O0001">
       <file src="actes/acte-mariage.png" mime="image/png" description="Acte de mariage Testard – Exemplar"/>
+    </object>
+    <object handle="_o_acte_absent" change="1798000000" id="O0002">
+      <file src="actes/acte-absent.jpg" mime="image/jpeg" description="Acte de naissance d'Octave (fichier volontairement absent)"/>
     </object>
   </objects>
   <repositories>

@@ -11,6 +11,7 @@
 #import "MGNavigationHistory.h"
 #import "MGDisplayFormatter.h"
 #import "MGFactService.h"
+#import "MGActImageLoader.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -29,6 +30,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// Affichage des dates, noms et lieux selon les préférences de Gramps (gramps.ini, lu seulement).
 @property (nonatomic, readonly) MGDisplayFormatter *formatter;
 @property (nonatomic, readonly) MGFactService *factService;
+/// Images des actes (localisation, cache, recadrage).
+@property (nonatomic, readonly) MGActImageLoader *actImages;
 
 /// Index des personnes, trié par nom puis prénoms.
 @property (nonatomic, readonly) NSArray<MGPersonSummary *> *sortedSummaries;

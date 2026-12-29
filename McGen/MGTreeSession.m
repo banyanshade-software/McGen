@@ -22,6 +22,7 @@ static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
         _history = [[MGNavigationHistory alloc] init];
         _formatter = [[MGDisplayFormatter alloc] initWithConfig:[MGGrampsConfig defaultConfig] database:database];
         _factService = [[MGFactService alloc] initWithDatabase:database];
+        _actImages = [[MGActImageLoader alloc] initWithDatabase:database];
 
         NSArray<MGPersonSummary *> *summaries = [database personSummaries];
         NSMutableDictionary *byHandle = [NSMutableDictionary dictionaryWithCapacity:summaries.count];

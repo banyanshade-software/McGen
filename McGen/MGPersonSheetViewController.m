@@ -6,8 +6,10 @@
 #import "MGPersonSheetViewController.h"
 #import "MGFactDescriber.h"
 #import "MGGrampsEnums.h"
+#import "MGActReference.h"
+#import "MGActPreviewViewController.h"
+#import "MGActViewerWindowController.h"
 #import <objc/runtime.h>
-#import <ImageIO/ImageIO.h>
 
 static NSString *const MGCollapsedSectionsKey = @"MGSheetCollapsedSections";
 static NSString *const MGLinkScheme = @"mcgen";
@@ -16,6 +18,12 @@ static NSString *const MGLinkScheme = @"mcgen";
 @property (nonatomic, strong) MGTreeSession *session;
 @property (nonatomic, strong) NSTextView *textView;
 @property (nonatomic, copy, nullable) NSString *currentHandle;
+/// Actes de la fiche affichée, désignés par leur indice dans les liens « mcgen://act/<i> ».
+@property (nonatomic, strong) NSMutableArray<MGActReference *> *actReferences;
+@property (nonatomic, strong, nullable) MGActReference *hoveredAct;
+@property (nonatomic, strong, nullable) NSPopover *previewPopover;
+@property (nonatomic, strong, nullable) NSTimer *hoverTimer;
+@property (nonatomic, strong, nullable) MGActViewerWindowController *viewer;
 @end
 
 @implementation MGPersonSheetViewController {
@@ -49,6 +57,107 @@ static NSString *const MGLinkScheme = @"mcgen";
     tv.automaticLinkDetectionEnabled = NO;
     self.textView = tv;
     self.view = scroll;
+    // Survol des actes : aperçu après 0,4 s.
+    [tv addTrackingArea:[[NSTrackingArea alloc] initWithRect:NSZeroRect
+                                                    options:NSTrackingMouseMoved | NSTrackingMouseEnteredAndExited |
+                                                            NSTrackingActiveInActiveApp | NSTrackingInVisibleRect
+                                                      owner:self userInfo:nil]];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(sheetScrolled:)
+                                                 name:NSViewBoundsDidChangeNotification object:scroll.contentView];
+    scroll.contentView.postsBoundsChangedNotifications = YES;
+}
+
+- (void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    [_hoverTimer invalidate];
+}
+
+#pragma mark - Aperçu des actes au survol
+
+/// Acte sous le pointeur (et le rectangle de son texte, en coordonnées de la vue texte).
+- (nullable MGActReference *)actAtPoint:(NSPoint)point rect:(NSRect *)rect
+{
+    NSTextView *tv = self.textView;
+    NSLayoutManager *lm = tv.layoutManager;
+    if (!tv.textStorage.length) return nil;
+    NSPoint p = NSMakePoint(point.x - tv.textContainerOrigin.x, point.y - tv.textContainerOrigin.y);
+    CGFloat fraction = 0;
+    NSUInteger glyph = [lm glyphIndexForPoint:p inTextContainer:tv.textContainer fractionOfDistanceThroughGlyph:&fraction];
+    if (glyph >= lm.numberOfGlyphs) return nil;
+    NSRect glyphRect = [lm boundingRectForGlyphRange:NSMakeRange(glyph, 1) inTextContainer:tv.textContainer];
+    if (!NSPointInRect(p, NSInsetRect(glyphRect, -1, -1))) return nil;
+    NSUInteger index = [lm characterIndexForGlyphAtIndex:glyph];
+    NSRange range;
+    MGActReference *ref = [tv.textStorage attribute:MGActAttributeName atIndex:index effectiveRange:&range];
+    if (ref && rect) {
+        NSRange glyphs = [lm glyphRangeForCharacterRange:range actualCharacterRange:NULL];
+        *rect = NSOffsetRect([lm boundingRectForGlyphRange:glyphs inTextContainer:tv.textContainer],
+                             tv.textContainerOrigin.x, tv.textContainerOrigin.y);
+    }
+    return ref;
+}
+
+- (void)mouseMoved:(NSEvent *)event
+{
+    NSPoint point = [self.textView convertPoint:event.locationInWindow fromView:nil];
+    NSRect rect = NSZeroRect;
+    MGActReference *ref = [self actAtPoint:point rect:&rect];
+    if (ref == self.hoveredAct) return;
+    [self cancelPreview];
+    self.hoveredAct = ref;
+    if (!ref) return;
+    __weak typeof(self) weakSelf = self;
+    self.hoverTimer = [NSTimer scheduledTimerWithTimeInterval:0.4 repeats:NO block:^(NSTimer *timer) {
+        [weakSelf showPreviewForAct:ref relativeToRect:rect];
+    }];
+}
+
+- (void)mouseExited:(NSEvent *)event
+{
+    [self cancelPreview];
+    self.hoveredAct = nil;
+}
+
+- (void)sheetScrolled:(NSNotification *)note
+{
+    [self cancelPreview];
+    self.hoveredAct = nil;
+}
+
+- (void)cancelPreview
+{
+    [self.hoverTimer invalidate];
+    self.hoverTimer = nil;
+    [self.previewPopover close];
+    self.previewPopover = nil;
+}
+
+- (void)showPreviewForAct:(MGActReference *)ref relativeToRect:(NSRect)rect
+{
+    if (self.hoveredAct != ref || !self.view.window.isVisible) return;
+    MGActPreviewViewController *vc = [[MGActPreviewViewController alloc] initWithSession:self.session reference:ref];
+    NSPopover *popover = [[NSPopover alloc] init];
+    popover.behavior = NSPopoverBehaviorApplicationDefined;
+    popover.animates = NO;
+    popover.contentViewController = vc;
+    self.previewPopover = popover;
+    [popover showRelativeToRect:rect ofView:self.textView preferredEdge:NSRectEdgeMaxY];
+}
+
+- (void)openViewerForAct:(MGActReference *)ref
+{
+    [self cancelPreview];
+    if (!ref.image && !ref.note && !ref.fact.transcriptions.count && !ref.fact.images.count) return;
+    if (!self.viewer) self.viewer = [[MGActViewerWindowController alloc] initWithSession:self.session];
+    [self.viewer showReference:ref];
+}
+
+/// Indice d'un acte dans la fiche, pour son lien.
+- (NSURL *)actURL:(MGActReference *)ref
+{
+    [self.actReferences addObject:ref];
+    return [self linkURLWithHost:@"act" argument:[NSString stringWithFormat:@"%lu", (unsigned long)self.actReferences.count - 1]];
 }
 
 - (void)viewDidLayout
@@ -149,14 +258,9 @@ static NSString *const MGLinkScheme = @"mcgen";
     NSString *arg = url.path.length > 1 ? [url.path substringFromIndex:1] : @"";
     if ([url.host isEqualToString:@"person"] && arg.length) {
         if (self.personChosen) self.personChosen(arg);
-    } else if ([url.host isEqualToString:@"transcript"] && arg.length) {
-        MGNote *note = [self.session.database noteWithHandle:arg];
-        if (note) [self showTranscript:note atCharIndex:charIndex];
-    } else if ([url.host isEqualToString:@"media"] && arg.length) {
-        // En attendant la visionneuse (L0.4) : ouverture dans l'application par défaut.
-        MGMedia *media = [self.session.database mediaWithHandle:arg];
-        NSURL *file = media ? [self.session.database resolvedURLForMediaPath:media.path] : nil;
-        if (file.isFileURL) [[NSWorkspace sharedWorkspace] openURL:file];
+    } else if ([url.host isEqualToString:@"act"] && arg.length) {
+        NSInteger i = arg.integerValue;
+        if (i >= 0 && i < (NSInteger)self.actReferences.count) [self openViewerForAct:self.actReferences[i]];
     } else if ([url.host isEqualToString:@"toggle"] && arg.length) {
         NSMutableArray *collapsed = [[[NSUserDefaults standardUserDefaults] arrayForKey:MGCollapsedSectionsKey] ?: @[] mutableCopy];
         if ([collapsed containsObject:arg]) [collapsed removeObject:arg];
@@ -211,6 +315,9 @@ static NSString *const MGLinkScheme = @"mcgen";
 - (void)render
 {
     _text = [[NSMutableAttributedString alloc] init];
+    [self cancelPreview];
+    self.hoveredAct = nil;
+    self.actReferences = [NSMutableArray array];
     _renderedWidth = self.view.bounds.size.width;
     MGPerson *person = self.currentHandle ? [self.session.database personWithHandle:self.currentHandle] : nil;
     if (!person) {
@@ -289,46 +396,37 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 #pragma mark Actes
 
-/// Image (réduite) d'un média, mise en cache : les actes numérisés sont souvent très grands.
-- (nullable CGImageRef)cgImageForMedia:(MGMedia *)media CF_RETURNS_NOT_RETAINED
-{
-    static NSCache *cache;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{ cache = [[NSCache alloc] init]; cache.countLimit = 64; });
-    NSURL *url = [self.session.database resolvedURLForMediaPath:media.path];
-    if (!url.isFileURL) return NULL;
-    id cached = [cache objectForKey:url];
-    if (cached == [NSNull null]) return NULL;
-    if (cached) return (__bridge CGImageRef)cached;
-    CGImageRef image = NULL;
-    CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
-    if (src) {
-        NSDictionary *opts = @{(id)kCGImageSourceCreateThumbnailFromImageAlways: @YES,
-                               (id)kCGImageSourceCreateThumbnailWithTransform: @YES,
-                               (id)kCGImageSourceThumbnailMaxPixelSize: @2000};
-        image = CGImageSourceCreateThumbnailAtIndex(src, 0, (__bridge CFDictionaryRef)opts);
-        CFRelease(src);
-    }
-    if (!image) { [cache setObject:[NSNull null] forKey:url]; return NULL; }
-    [cache setObject:(__bridge_transfer id)image forKey:url];
-    return image;
-}
-
 /// Case d'acte de la taille demandée : l'image (zone de la référence) ajustée, sur fond encadré ;
 /// sans image, une case vide avec `emptyText`.
 - (NSImage *)boxForImage:(nullable MGFactImage *)img size:(NSSize)size emptyText:(NSString *)emptyText
 {
-    CGImageRef cg = img ? [self cgImageForMedia:img.media] : NULL;
-    CGRect crop = CGRectZero;
-    if (cg) {
-        CGRect r = img.mediaRef.normalizedRegion;   // origine en haut à gauche, comme CGImage
-        CGFloat w = CGImageGetWidth(cg), h = CGImageGetHeight(cg);
-        crop = CGRectIntegral(CGRectMake(r.origin.x * w, r.origin.y * h, r.size.width * w, r.size.height * h));
-        if (crop.size.width < 1 || crop.size.height < 1) crop = CGRectMake(0, 0, w, h);
-        CGImageRef cropped = CGImageCreateWithImageInRect(cg, crop);
-        cg = cropped ? (CGImageRef)CFAutorelease(cropped) : cg;
+    MGActImageLoader *loader = self.session.actImages;
+    CGImageRef image = NULL;
+    if (img) {
+        switch ([loader availabilityOfMedia:img.media]) {
+            case MGMediaMissing:
+                emptyText = @"Image introuvable";
+                break;
+            case MGMediaRemote:
+                if (![loader imageForMedia:img.media maxPixelSize:MGActImagePreviewPixelSize]) {
+                    emptyText = @"Chargement…";
+                    __weak typeof(self) weakSelf = self;
+                    [loader loadRemoteMedia:img.media completion:^(BOOL success) {
+                        typeof(self) strongSelf = weakSelf;
+                        if (!success || !strongSelf) return;
+                        NSPoint origin = strongSelf.textView.enclosingScrollView.contentView.bounds.origin;
+                        [strongSelf render];
+                        [strongSelf.textView scrollPoint:origin];
+                    }];
+                    break;
+                }
+                // fallthrough : déjà chargée
+            case MGMediaAvailable:
+                image = [loader copyImageForMediaRef:img.mediaRef media:img.media region:YES maxPixelSize:MGActImagePreviewPixelSize];
+                if (!image) emptyText = @"Image illisible";
+                break;
+        }
     }
-    CGImageRef image = cg ? (CGImageRef)CFRetain(cg) : NULL;
     NSImage *result = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect dst) {
         NSRect box = NSInsetRect(dst, 0.5, 0.5);
         NSBezierPath *frame = [NSBezierPath bezierPathWithRoundedRect:box xRadius:5 yRadius:5];
@@ -374,76 +472,18 @@ static NSString *const MGLinkScheme = @"mcgen";
     return c.URL;
 }
 
-- (NSURL *)mediaURL:(MGMedia *)media { return [self linkURLWithHost:@"media" argument:media.handle]; }
-
-/// Transcription dans une bulle ancrée sur le lien cliqué (en attendant l'aperçu des actes, L0.4).
-- (void)showTranscript:(MGNote *)note atCharIndex:(NSUInteger)charIndex
-{
-    NSTextView *tv = self.textView;
-    NSRange effective;
-    [tv.textStorage attribute:NSLinkAttributeName atIndex:charIndex effectiveRange:&effective];
-    NSRange glyphs = [tv.layoutManager glyphRangeForCharacterRange:effective actualCharacterRange:NULL];
-    NSRect anchor = [tv.layoutManager boundingRectForGlyphRange:glyphs inTextContainer:tv.textContainer];
-    anchor = NSOffsetRect(anchor, tv.textContainerOrigin.x, tv.textContainerOrigin.y);
-
-    NSScrollView *scroll = [NSTextView scrollableTextView];
-    scroll.frame = NSMakeRect(0, 0, 460, 320);
-    scroll.drawsBackground = NO;
-    NSTextView *text = scroll.documentView;
-    text.editable = NO;
-    text.drawsBackground = NO;
-    text.textContainerInset = NSMakeSize(10, 10);
-    NSFont *font = note.format == 1 ? [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular] : [NSFont systemFontOfSize:13];
-    [text.textStorage setAttributedString:[[NSAttributedString alloc] initWithString:note.text ?: @""
-        attributes:@{NSFontAttributeName: font, NSForegroundColorAttributeName: [NSColor labelColor]}]];
-    // Hauteur ajustée au texte, dans la limite de 320 points.
-    [text.layoutManager ensureLayoutForTextContainer:text.textContainer];
-    CGFloat h = [text.layoutManager usedRectForTextContainer:text.textContainer].size.height + 22;
-    scroll.frame = NSMakeRect(0, 0, 460, MIN(MAX(h, 60), 320));
-
-    NSViewController *vc = [[NSViewController alloc] init];
-    vc.view = scroll;
-    NSPopover *popover = [[NSPopover alloc] init];
-    popover.behavior = NSPopoverBehaviorTransient;
-    popover.contentViewController = vc;
-    popover.contentSize = scroll.frame.size;
-    [popover showRelativeToRect:anchor ofView:tv preferredEdge:NSRectEdgeMaxY];
-}
-
-/// Infobulle d'un acte : titre et date du fait, source et n° d'acte.
-- (NSString *)tooltipForAct:(MGActSlot *)slot { return [self tooltipForFact:slot.fact image:slot.image]; }
-
-- (NSString *)tooltipForFact:(nullable MGFact *)fact image:(nullable MGFactImage *)image
-{
-    NSMutableArray *lines = [NSMutableArray array];
-    if (fact) {
-        NSString *date = [self.session.formatter stringFromDate:fact.date];
-        NSString *title = [MGFactDescriber titleForFact:fact relativeGender:MGGenderUnknown];
-        [lines addObject:date.length ? [NSString stringWithFormat:@"%@ — %@", title, date] : title];
-    }
-    MGCitation *citation = image.citation;
-    if (citation) {
-        MGSource *source = citation.sourceHandle ? [self.session.database sourceWithHandle:citation.sourceHandle] : nil;
-        NSMutableArray *parts = [NSMutableArray array];
-        if (source.title.length) [parts addObject:source.title];
-        if (citation.page.length) [parts addObject:citation.page];
-        if (parts.count) [lines addObject:[parts componentsJoinedByString:@", "]];
-    }
-    if (image.media.mediaDescription.length) [lines addObject:image.media.mediaDescription];
-    if (image) [lines addObject:@"Cliquer pour ouvrir l’image"];
-    return [lines componentsJoinedByString:@"\n"];
-}
-
 - (void)appendActImage:(MGActSlot *)slot size:(NSSize)size emptyText:(NSString *)emptyText
 {
     NSTextAttachment *att = [[NSTextAttachment alloc] init];
     att.image = [self boxForImage:slot.image size:size emptyText:emptyText];
     NSMutableAttributedString *s = [[NSAttributedString attributedStringWithAttachment:att] mutableCopy];
-    NSMutableDictionary *attrs = [NSMutableDictionary dictionary];
-    NSString *tip = [self tooltipForAct:slot];
-    if (tip.length) attrs[NSToolTipAttributeName] = tip;
-    if (slot.image) attrs[NSLinkAttributeName] = [self mediaURL:slot.image.media];
-    [s addAttributes:attrs range:NSMakeRange(0, s.length)];
+    if (slot.fact || slot.image) {
+        MGActReference *ref = [MGActReference referenceWithFact:slot.fact image:slot.image note:nil];
+        NSMutableDictionary *attrs = [NSMutableDictionary dictionaryWithObject:ref forKey:MGActAttributeName];
+        BOOL openable = slot.image || slot.fact.transcriptions.count;
+        if (openable) attrs[NSLinkAttributeName] = [self actURL:ref];
+        [s addAttributes:attrs range:NSMakeRange(0, s.length)];
+    }
     [_text appendAttributedString:s];
 }
 
@@ -627,6 +667,72 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 #pragma mark Chronologie
 
+/// Icône SF Symbol à la taille du texte, teintée.
+- (NSAttributedString *)symbol:(NSString *)name color:(NSColor *)color
+{
+    NSImage *image = [NSImage imageWithSystemSymbolName:name accessibilityDescription:nil];
+    if (!image) return [[NSAttributedString alloc] init];
+    NSImageSymbolConfiguration *config = [NSImageSymbolConfiguration configurationWithPointSize:10 weight:NSFontWeightRegular];
+    config = [config configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:color]];
+    image = [image imageWithSymbolConfiguration:config];
+    NSTextAttachment *att = [[NSTextAttachment alloc] init];
+    att.image = image;
+    att.bounds = NSMakeRect(0, -1, image.size.width, image.size.height);
+    NSMutableAttributedString *s = [[NSAttributedString attributedStringWithAttachment:att] mutableCopy];
+    [s appendAttributedString:[[NSAttributedString alloc] initWithString:@"\u00a0" attributes:@{NSFontAttributeName: self.smallFont}]];
+    return s;
+}
+
+/// Indicateurs d'actes d'un fait : transcriptions, images (barrées si le fichier manque) ou,
+/// à défaut, source seule. Survol : aperçu ; clic : visionneuse.
+- (void)appendActIndicatorsForFact:(MGFact *)fact style:(NSParagraphStyle *)style
+{
+    NSColor *brown = [NSColor systemBrownColor];
+    NSDictionary *plain = @{NSFontAttributeName: self.smallFont, NSForegroundColorAttributeName: brown};
+    NSMutableArray<NSDictionary *> *items = [NSMutableArray array];
+    NSUInteger nt = fact.transcriptions.count, ni = 0, k = 0;
+    for (MGFactImage *img in fact.images) if (img.media.isImage) ni++;
+    for (MGNote *n in fact.transcriptions) {
+        k++;
+        [items addObject:@{@"symbol": @"doc.text",
+                           @"title": nt > 1 ? [NSString stringWithFormat:@"transcription %lu", (unsigned long)k] : @"transcription",
+                           @"ref": [MGActReference referenceWithFact:fact image:nil note:n]}];
+    }
+    k = 0;
+    for (MGFactImage *img in fact.images) {
+        if (!img.media.isImage) continue;
+        k++;
+        BOOL missing = [self.session.actImages availabilityOfMedia:img.media] == MGMediaMissing;
+        [items addObject:@{@"symbol": @"photo",
+                           @"title": ni > 1 ? [NSString stringWithFormat:@"image %lu", (unsigned long)k] : @"image",
+                           @"ref": [MGActReference referenceWithFact:fact image:img note:nil],
+                           @"missing": @(missing)}];
+    }
+    if (!items.count && fact.sources.count) {
+        [items addObject:@{@"symbol": @"books.vertical", @"title": @"source seule",
+                           @"ref": [MGActReference referenceWithFact:fact image:nil note:nil], @"inert": @YES}];
+    }
+    if (!items.count) return;
+    [self append:@"Acte : " attributes:plain];
+    BOOL first = YES;
+    for (NSDictionary *item in items) {
+        if (!first) [self append:@"   " attributes:plain];
+        first = NO;
+        BOOL missing = [item[@"missing"] boolValue], inert = [item[@"inert"] boolValue];
+        NSColor *color = missing ? [NSColor tertiaryLabelColor] : brown;
+        NSMutableAttributedString *s = [[self symbol:item[@"symbol"] color:color] mutableCopy];
+        NSMutableDictionary *attrs = [@{NSFontAttributeName: self.smallFont, NSForegroundColorAttributeName: color} mutableCopy];
+        if (!inert) attrs[NSUnderlineStyleAttributeName] = @(NSUnderlineStyleSingle);
+        if (missing) attrs[NSStrikethroughStyleAttributeName] = @(NSUnderlineStyleSingle);
+        [s appendAttributedString:[[NSAttributedString alloc] initWithString:item[@"title"] attributes:attrs]];
+        NSMutableDictionary *common = [NSMutableDictionary dictionaryWithObject:item[@"ref"] forKey:MGActAttributeName];
+        if (!inert) common[NSLinkAttributeName] = [self actURL:item[@"ref"]];
+        [s addAttributes:common range:NSMakeRange(0, s.length)];
+        [_text appendAttributedString:s];
+    }
+    [self newParagraph:style];
+}
+
 - (void)renderChronology:(NSArray<MGFact *> *)facts person:(MGPerson *)person
 {
     if (!facts.count) return;
@@ -723,41 +829,7 @@ static NSString *const MGLinkScheme = @"mcgen";
                 [self append:line attributes:self.small];
                 [self newParagraph:bodyStyle];
             }
-            // Actes : chaque transcription et chaque image est un lien.
-            NSMutableArray<NSDictionary *> *links = [NSMutableArray array];
-            NSUInteger nt = fact.transcriptions.count, ni = 0;
-            for (MGFactImage *img in fact.images) if (img.media.isImage) ni++;
-            NSUInteger k = 0;
-            for (MGNote *n in fact.transcriptions) {
-                k++;
-                [links addObject:@{@"title": nt > 1 ? [NSString stringWithFormat:@"transcription %lu", (unsigned long)k] : @"transcription",
-                                   @"url": [self linkURLWithHost:@"transcript" argument:n.handle],
-                                   @"tip": @"Afficher la transcription"}];
-            }
-            k = 0;
-            for (MGFactImage *img in fact.images) {
-                if (!img.media.isImage) continue;
-                k++;
-                [links addObject:@{@"title": ni > 1 ? [NSString stringWithFormat:@"image %lu", (unsigned long)k] : @"image",
-                                   @"url": [self mediaURL:img.media],
-                                   @"tip": [self tooltipForFact:fact image:img]}];
-            }
-            if (links.count) {
-                NSDictionary *actAttrs = @{NSFontAttributeName: self.smallFont, NSForegroundColorAttributeName: [NSColor systemBrownColor]};
-                [self append:@"Acte : " attributes:actAttrs];
-                BOOL firstLink = YES;
-                for (NSDictionary *l in links) {
-                    if (!firstLink) [self append:@", " attributes:actAttrs];
-                    firstLink = NO;
-                    [self append:l[@"title"] attributes:@{
-                        NSFontAttributeName: self.smallFont,
-                        NSForegroundColorAttributeName: [NSColor systemBrownColor],
-                        NSUnderlineStyleAttributeName: @(NSUnderlineStyleSingle),
-                        NSLinkAttributeName: l[@"url"],
-                        NSToolTipAttributeName: l[@"tip"]}];
-                }
-                [self newParagraph:bodyStyle];
-            }
+            [self appendActIndicatorsForFact:fact style:bodyStyle];
             for (MGNote *n in fact.notes) {
                 NSString *t = n.text.length > 300 ? [[n.text substringToIndex:300] stringByAppendingString:@"…"] : n.text;
                 [self append:t attributes:self.small];
