@@ -19,6 +19,8 @@ typedef NS_ERROR_ENUM(MGGrampsErrorDomain, MGGrampsError) {
     MGGrampsErrorUnsupportedSchema = 3,  ///< metadata.version ≠ 21
     MGGrampsErrorSQLite = 4,             ///< erreur SQLite (code dans userInfo)
     MGGrampsErrorCorruptObject = 5,      ///< json_data illisible
+    MGGrampsErrorLocked = 6,             ///< base verrouillée (cf. MGGrampsLock)
+    MGGrampsErrorNotDownloaded = 7,      ///< base iCloud pas encore téléchargée
 };
 
 /// Clé userInfo : code d'erreur SQLite (NSNumber).

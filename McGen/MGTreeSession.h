@@ -1,0 +1,48 @@
+//
+//  MGTreeSession.h
+//  McGen
+//
+//  Une base ouverte : base SQLite, verrou Gramps, index des personnes, personne active.
+//
+
+#import <Foundation/Foundation.h>
+#import "MGGrampsDatabase.h"
+#import "MGGrampsLock.h"
+#import "MGNavigationHistory.h"
+
+NS_ASSUME_NONNULL_BEGIN
+
+@interface MGTreeSession : NSObject
+
+- (instancetype)initWithDatabase:(MGGrampsDatabase *)database
+                            lock:(nullable MGGrampsLock *)lock
+                         isCloud:(BOOL)isCloud NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
+
+@property (nonatomic, readonly) MGGrampsDatabase *database;
+/// Verrou posé par McGen (nil si la base a été ouverte sans verrou : « lecture seule » choisie).
+@property (nonatomic, readonly, nullable) MGGrampsLock *lock;
+@property (nonatomic, readonly) BOOL isCloud;
+@property (nonatomic, readonly) MGNavigationHistory *history;
+
+/// Index des personnes, trié par nom puis prénoms.
+@property (nonatomic, readonly) NSArray<MGPersonSummary *> *sortedSummaries;
+- (nullable MGPersonSummary *)summaryForHandle:(NSString *)handle;
+
+/// Personne initiale : personne de référence, sinon dernière personne active, sinon la première de l'index.
+- (nullable NSString *)initialPersonHandle;
+/// Mémorise la personne active pour la prochaine ouverture de cette base.
+- (void)rememberActivePerson;
+
+/// Retire le verrou et ferme la base.
+- (void)close;
+
+/// « Prénom NOM » / « NOM, Prénom » à partir d'un résumé.
++ (NSString *)displayNameForSummary:(nullable MGPersonSummary *)summary;
++ (NSString *)sortNameForSummary:(nullable MGPersonSummary *)summary;
+/// « 1882–1956 », « 1882– », « –1956 » ou chaîne vide.
++ (NSString *)lifeSpanForSummary:(nullable MGPersonSummary *)summary;
+
+@end
+
+NS_ASSUME_NONNULL_END

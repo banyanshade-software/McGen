@@ -76,7 +76,7 @@ docs/
 
 ### 2.1 Répertoire d'un arbre
 
-Un arbre est un **répertoire** (nom = identifiant hexadécimal, ex. `6b2c31bb`) placé dans le répertoire des bases :
+Un arbre est un **répertoire** (nom = identifiant hexadécimal, ex. `5f3a91c2`) placé dans le répertoire des bases :
 
 | Fichier | Contenu |
 |---|---|
@@ -313,6 +313,7 @@ Avant la première écriture de la session : copie de `sqlite.db` via l'API de s
 - Contenu : `utilisateur@machine`, avec `utilisateur` = `os.getlogin()` (à défaut `$USER`) et `machine` = `os.uname()[1]` ; UTF-8, sans fin de ligne.
 - Gramps considère la base comme verrouillée si le fichier `lock` existe ; il affiche son contenu, puis propose de forcer le verrou ou d'ouvrir en lecture seule.
 - Le fichier est supprimé à la fermeture (`clear_lock_file`). En cas de plantage, il reste : c'est un verrou « périmé ».
+- Constaté sur macOS : pour une application lancée depuis le Finder, `getlogin()` renvoie `root`, et `uname().nodename` est le nom réseau du Mac, qui change avec le réseau (`Host-001.lan`, `Host-003.lan`…). Gramps écrit donc des verrous du type `root@Host-003.lan`. Un nom de machine différent ne prouve pas qu'un verrou vient d'un autre Mac.
 
 ### 5.2 Implémentation McGen (`MGGrampsLock`), dès la V0
 
