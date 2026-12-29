@@ -9,6 +9,8 @@
 #import "MGGrampsDatabase.h"
 #import "MGGrampsLock.h"
 #import "MGNavigationHistory.h"
+#import "MGDisplayFormatter.h"
+#import "MGFactService.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -24,6 +26,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, nullable) MGGrampsLock *lock;
 @property (nonatomic, readonly) BOOL isCloud;
 @property (nonatomic, readonly) MGNavigationHistory *history;
+/// Affichage des dates, noms et lieux selon les préférences de Gramps (gramps.ini, lu seulement).
+@property (nonatomic, readonly) MGDisplayFormatter *formatter;
+@property (nonatomic, readonly) MGFactService *factService;
 
 /// Index des personnes, trié par nom puis prénoms.
 @property (nonatomic, readonly) NSArray<MGPersonSummary *> *sortedSummaries;

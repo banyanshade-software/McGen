@@ -13,5 +13,5 @@ Documentation : [specs fonctionnelles](docs/specs-fonctionnelles.md) · [specs d
 
 - Ouvrir `McGen.xcodeproj` (Xcode 16 ou plus récent ; cible macOS 12.7). Les dossiers `McGen/`, `McGenCore/` et `McGenCoreTests/` sont synchronisés : un fichier ajouté est pris en compte automatiquement.
 - Tests : `xcodebuild test -project McGen.xcodeproj -scheme McGen -destination 'platform=macOS'`.
-- Bases de test (`Fixtures/db`) : générées par Gramps lui-même avec `Fixtures/make-fixtures.sh`, à partir de données fictives (`Fixtures/sources/cases.gramps` et les arbres d'exemple de Gramps).
+- Bases de test (`Fixtures/db`) : générées par Gramps lui-même avec `Fixtures/make-fixtures.sh`, à partir de données fictives (`Fixtures/sources/cases.gramps` et les arbres d'exemple de Gramps) ; textes d'affichage de référence produits par Gramps avec `Fixtures/make-expected.sh`.
 - Vérifier de vraies bases sans les modifier (elles sont copiées avant ouverture) : `MCGEN_TEST_DATABASES=/chemin/base1:/chemin/base2` dans l'environnement des tests.

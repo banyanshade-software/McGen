@@ -1,0 +1,600 @@
+{
+ "citations": {
+  "citbirthjean": {
+   "date": [
+    "1907-05-14",
+    "14/5/1907",
+    "14 mai 1907",
+    "14 mai 1907",
+    "14. mai 1907",
+    "14. mai 1907",
+    "mai 14, 1907",
+    "mai 14, 1907",
+    "14/05/1907"
+   ]
+  },
+  "citmarriage": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "citmarriage2": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ },
+ "date_formats": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "events": {
+  "evafter": {
+   "date": [
+    "calculée après 1850-06",
+    "calculée après 0/6/1850",
+    "calculée après juin 1850",
+    "calculée après juin 1850",
+    "calculée après juin 1850",
+    "calculée après juin 1850",
+    "calculée après juin 1850",
+    "calculée après juin 1850",
+    "calculée après 00/06/1850"
+   ],
+   "place": ""
+  },
+  "evbefore": {
+   "date": [
+    "avant 1802-03-03",
+    "avant 3/3/1802",
+    "avant 3 mars 1802",
+    "avant 3 mars 1802",
+    "avant 3. mars 1802",
+    "avant 3. mars 1802",
+    "avant mars 3, 1802",
+    "avant mars 3, 1802",
+    "avant 03/03/1802"
+   ],
+   "place": ""
+  },
+  "evbirthclemence": {
+   "date": [
+    "1947",
+    "1947",
+    "1947",
+    "1947",
+    "1947",
+    "1947",
+    "1947",
+    "1947",
+    "1947"
+   ],
+   "place": ""
+  },
+  "evbirthjean": {
+   "date": [
+    "1907-05-14",
+    "14/5/1907",
+    "14 mai 1907",
+    "14 mai 1907",
+    "14. mai 1907",
+    "14. mai 1907",
+    "mai 14, 1907",
+    "mai 14, 1907",
+    "14/05/1907"
+   ],
+   "place": "Montfleury, Haute-Vallée, France"
+  },
+  "evbirthmarie": {
+   "date": [
+    "entre 1910 et 1912",
+    "entre 1910 et 1912",
+    "entre 1910 et 1912",
+    "entre 1910 et 1912",
+    "entre 1910 et 1912",
+    "entre 1910 et 1912",
+    "entre 1910 et 1912",
+    "entre 1910 et 1912",
+    "entre 1910 et 1912"
+   ],
+   "place": ""
+  },
+  "evbirthpaul": {
+   "date": [
+    "1932-02-29",
+    "29/2/1932",
+    "29 février 1932",
+    "29 févr 1932",
+    "29. février 1932",
+    "29. févr 1932",
+    "février 29, 1932",
+    "févr 29, 1932",
+    "29/02/1932"
+   ],
+   "place": "Valbrune, Haute-Vallée, France"
+  },
+  "evcustom": {
+   "date": [
+    "estimée 1928",
+    "estimée 1928",
+    "estimée 1928",
+    "estimée 1928",
+    "estimée 1928",
+    "estimée 1928",
+    "estimée 1928",
+    "estimée 1928",
+    "estimée 1928"
+   ],
+   "place": ""
+  },
+  "evdeathjean": {
+   "date": [
+    "vers 1975",
+    "vers 1975",
+    "vers 1975",
+    "vers 1975",
+    "vers 1975",
+    "vers 1975",
+    "vers 1975",
+    "vers 1975",
+    "vers 1975"
+   ],
+   "place": "Valbrune, Haute-Vallée, France"
+  },
+  "evdeathoctave": {
+   "date": [
+    "1990-11-03",
+    "3/11/1990",
+    "3 novembre 1990",
+    "3 nov 1990",
+    "3. novembre 1990",
+    "3. nov 1990",
+    "novembre 3, 1990",
+    "nov 3, 1990",
+    "03/11/1990"
+   ],
+   "place": "Valbrune, Haute-Vallée, France"
+  },
+  "evfrench": {
+   "date": [
+    "4-08-12 (Républicain)",
+    "12/8/4 (Républicain)",
+    "Floréal 12, 4 (Républicain)",
+    "Floréal 12, 4 (Républicain)",
+    "12 Floréal 4 (Républicain)",
+    "12 Floréal 4 (Républicain)",
+    "12 Floréal 4 (Républicain)",
+    "12 Floréal 4 (Républicain)",
+    "12 Floréal 4 (Républicain)"
+   ],
+   "place": ""
+  },
+  "evhebrew": {
+   "date": [
+    "5600-07-15 (Hébraïque)",
+    "15/7/5600 (Hébraïque)",
+    "Adar II 15, 5600 (Hébraïque)",
+    "Adar II 15, 5600 (Hébraïque)",
+    "15 Adar II 5600 (Hébraïque)",
+    "15 Adar II 5600 (Hébraïque)",
+    "15 Adar II 5600 (Hébraïque)",
+    "15 Adar II 5600 (Hébraïque)",
+    "15 Adar II 5600 (Hébraïque)"
+   ],
+   "place": ""
+  },
+  "evislamic": {
+   "date": [
+    "1300-01-01 (Hégirien)",
+    "1/1/1300 (Hégirien)",
+    "Mouharram 1, 1300 (Hégirien)",
+    "Mouharram 1, 1300 (Hégirien)",
+    "1 Mouharram 1300 (Hégirien)",
+    "1 Mouharram 1300 (Hégirien)",
+    "1 Mouharram 1300 (Hégirien)",
+    "1 Mouharram 1300 (Hégirien)",
+    "1 Mouharram 1300 (Hégirien)"
+   ],
+   "place": ""
+  },
+  "evjulian": {
+   "date": [
+    "1700-03-01 (Julien)",
+    "1/3/1700 (Julien)",
+    "mars 1, 1700 (Julien)",
+    "mars 1, 1700 (Julien)",
+    "1 mars 1700 (Julien)",
+    "1 mars 1700 (Julien)",
+    "1 mars 1700 (Julien)",
+    "1 mars 1700 (Julien)",
+    "1 mars 1700 (Julien)"
+   ],
+   "place": ""
+  },
+  "evmarriage": {
+   "date": [
+    "1930-09-20",
+    "20/9/1930",
+    "20 septembre 1930",
+    "20 sept 1930",
+    "20. septembre 1930",
+    "20. sept 1930",
+    "septembre 20, 1930",
+    "sept 20, 1930",
+    "20/09/1930"
+   ],
+   "place": "Valbrune, Haute-Vallée, France"
+  },
+  "evmarriage2": {
+   "date": [
+    "1945-04-07",
+    "7/4/1945",
+    "7 avril 1945",
+    "7 avril 1945",
+    "7. avril 1945",
+    "7. avril 1945",
+    "avril 7, 1945",
+    "avril 7, 1945",
+    "07/04/1945"
+   ],
+   "place": "Montfleury, Haute-Vallée, France"
+  },
+  "evnewyear": {
+   "date": [
+    "1700-02-10 (Julien, 3-25)",
+    "10/2/1700 (Julien, 3-25)",
+    "février 10, 1700 (Julien, 3-25)",
+    "févr 10, 1700 (Julien, 3-25)",
+    "10 février 1700 (Julien, 3-25)",
+    "10 févr 1700 (Julien, 3-25)",
+    "10 févr 1700 (Julien, 3-25)",
+    "10 févr 1700 (Julien, 3-25)",
+    "10 févr 1700 (Julien, 3-25)"
+   ],
+   "place": ""
+  },
+  "evoccupation": {
+   "date": [
+    "de 1930 à 1960",
+    "de 1930 à 1960",
+    "de 1930 à 1960",
+    "de 1930 à 1960",
+    "de 1930 à 1960",
+    "de 1930 à 1960",
+    "de 1930 à 1960",
+    "de 1930 à 1960",
+    "de 1930 à 1960"
+   ],
+   "place": ""
+  },
+  "evpersian": {
+   "date": [
+    "1300-01-01 (Persan)",
+    "1/1/1300 (Persan)",
+    "Farvardin 1, 1300 (Persan)",
+    "Farvardin 1, 1300 (Persan)",
+    "1 Farvardin 1300 (Persan)",
+    "1 Farvardin 1300 (Persan)",
+    "1 Farvardin 1300 (Persan)",
+    "1 Farvardin 1300 (Persan)",
+    "1 Farvardin 1300 (Persan)"
+   ],
+   "place": ""
+  },
+  "evswedish": {
+   "date": [
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>",
+    "<dateval val=\"1710-02-30\" cformat=\"Swedish\"/>"
+   ],
+   "place": ""
+  },
+  "evtext": {
+   "date": [
+    "au printemps de l'an VII",
+    "au printemps de l'an VII",
+    "au printemps de l'an VII",
+    "au printemps de l'an VII",
+    "au printemps de l'an VII",
+    "au printemps de l'an VII",
+    "au printemps de l'an VII",
+    "au printemps de l'an VII",
+    "au printemps de l'an VII"
+   ],
+   "place": ""
+  }
+ },
+ "name_formats": [
+  1,
+  2,
+  4,
+  5,
+  -1
+ ],
+ "persons": {
+  "panatole": {
+   "default": "Testard, Anatole Gédéon",
+   "formats": {
+    "-1": "Anatole Gédéon TESTARD (Anatole)",
+    "1": "Testard, Anatole Gédéon",
+    "2": "Anatole Gédéon Testard",
+    "4": "Anatole Gédéon",
+    "5": "Testard, Anatole Gédéon"
+   },
+   "names": [
+    "Testard, Tatole"
+   ],
+   "sort": "Testard, Anatole Gédéon"
+  },
+  "pbasile": {
+   "default": "Basile Achille DE LA BROSSE-FICTIER, fils (Bazou)",
+   "formats": {
+    "-1": "Basile Achille DE LA BROSSE-FICTIER, fils (Bazou)",
+    "1": "de La Brosse-Fictier, Basile Achille fils",
+    "2": "Basile Achille de La Brosse-Fictier fils",
+    "4": "Basile Achille",
+    "5": "La Brosse - Fictier, Basile Achille fils de"
+   },
+   "names": [],
+   "sort": "de La Brosse-Fictier, Basile Achille fils"
+  },
+  "pclemence": {
+   "default": "de La Brosse-Fictier, Clémence",
+   "formats": {
+    "-1": "Clémence DE LA BROSSE-FICTIER (Clémence)",
+    "1": "de La Brosse-Fictier, Clémence",
+    "2": "Clémence de La Brosse-Fictier",
+    "4": "Clémence",
+    "5": "La Brosse - Fictier, Clémence de"
+   },
+   "names": [],
+   "sort": "de La Brosse-Fictier, Clémence"
+  },
+  "pdates": {
+   "default": "Échantillon, Calendriers",
+   "formats": {
+    "-1": "Calendriers ÉCHANTILLON (Calendriers)",
+    "1": "Échantillon, Calendriers",
+    "2": "Calendriers Échantillon",
+    "4": "Calendriers",
+    "5": "Échantillon, Calendriers"
+   },
+   "names": [],
+   "sort": "Échantillon, Calendriers"
+  },
+  "poctave": {
+   "default": "Testard, Octave",
+   "formats": {
+    "-1": "Octave TESTARD (Octave)",
+    "1": "Testard, Octave",
+    "2": "Octave Testard",
+    "4": "Octave",
+    "5": "Testard, Octave"
+   },
+   "names": [],
+   "sort": "Testard, Octave"
+  },
+  "ptemoin": {
+   "default": "Fictier, Hippolyte",
+   "formats": {
+    "-1": "Hippolyte FICTIER (Hippolyte)",
+    "1": "Fictier, Hippolyte",
+    "2": "Hippolyte Fictier",
+    "4": "Hippolyte",
+    "5": "Fictier, Hippolyte"
+   },
+   "names": [],
+   "sort": "Fictier, Hippolyte"
+  },
+  "pzephirine": {
+   "default": "Exemplar, Zéphirine",
+   "formats": {
+    "-1": "Zéphirine EXEMPLAR (Zéphirine)",
+    "1": "Exemplar, Zéphirine",
+    "2": "Zéphirine Exemplar",
+    "4": "Zéphirine",
+    "5": "Exemplar, Zéphirine"
+   },
+   "names": [
+    "Testard, Zéphirine"
+   ],
+   "sort": "Exemplar, Zéphirine"
+  }
+ },
+ "places": {
+  "plfrance": "France",
+  "plhautevallee": "Haute-Vallée, France",
+  "plmontfleury": "Montfleury, Haute-Vallée, France",
+  "plvalbrune": "Valbrune, Haute-Vallée, France"
+ },
+ "strings": {
+  "bce": "%s avant le calendrier",
+  "calendars": [
+   "",
+   "Julien",
+   "Hébraïque",
+   "Républicain",
+   "Persan",
+   "Hégirien",
+   "Suédois"
+  ],
+  "comma": ",",
+  "dhformat": "%d/%m/%Y",
+  "french": [
+   "",
+   "Vendémiaire",
+   "Brumaire",
+   "Frimaire",
+   "Nivôse",
+   "Pluviôse",
+   "Ventôse",
+   "Germinal",
+   "Floréal",
+   "Prairial",
+   "Messidor",
+   "Thermidor",
+   "Fructidor",
+   "Sansculottides"
+  ],
+  "hebrew": [
+   "",
+   "Tishri",
+   "Heshvan",
+   "Kislev",
+   "Tevet",
+   "Shevat",
+   "Adar I",
+   "Adar II",
+   "Nissan",
+   "Iyar",
+   "Sivan",
+   "Tammouz",
+   "Av",
+   "Eloul"
+  ],
+  "inflected": false,
+  "islamic": [
+   "",
+   "Mouharram",
+   "Safar",
+   "Rabî`al-awwal",
+   "Rabi`a ath-thani",
+   "joumada al oula",
+   "Joumada ath-thania",
+   "Rajab",
+   "Chaabane",
+   "Ramadan",
+   "Chawwal",
+   "Dhou al qi`da",
+   "Dhou al hijja"
+  ],
+  "long_months": [
+   "",
+   "janvier",
+   "février",
+   "mars",
+   "avril",
+   "mai",
+   "juin",
+   "juillet",
+   "août",
+   "septembre",
+   "octobre",
+   "novembre",
+   "décembre"
+  ],
+  "modifiers": [
+   "",
+   "avant ",
+   "après ",
+   "vers ",
+   "",
+   "",
+   "",
+   "de ",
+   "à "
+  ],
+  "name_keywords": {
+   "0m": "principal[pre]",
+   "0y": "patronyme[pre]",
+   "1m": "principal[nom]",
+   "1y": "patronyme[nom]",
+   "2m": "principal[con]",
+   "2y": "patronyme[con]",
+   "c": "usuel",
+   "f": "prénom",
+   "g": "nomdit",
+   "i": "Initiales",
+   "l": "nom de famille",
+   "m": "principal",
+   "n": "surnom",
+   "o": "paspatronyme",
+   "p": "préfixe",
+   "q": "nomsdefamillebrut",
+   "r": "reste",
+   "s": "suffixe",
+   "t": "titre",
+   "x": "courant",
+   "y": "patronyme"
+  },
+  "newyear": [
+   "",
+   "Mar1",
+   "Mar25",
+   "Sep1"
+  ],
+  "persian": [
+   "",
+   "Farvardin",
+   "Ordibehešt",
+   "Khordâd",
+   "Tir",
+   "Mordâd",
+   "Šahrivar",
+   "Mehr",
+   "Âbân",
+   "Âzar",
+   "Dey",
+   "Bahman",
+   "Esfand"
+  ],
+  "qualifiers": [
+   "",
+   "estimée ",
+   "calculée "
+  ],
+  "short_months": [
+   "",
+   "janv",
+   "févr",
+   "mars",
+   "avril",
+   "mai",
+   "juin",
+   "juil",
+   "août",
+   "sept",
+   "oct",
+   "nov",
+   "déc"
+  ],
+  "templates": {
+   "{date_quality}between {date_start} and {date_stop}{nonstd_calendar_and_ny}": "{date_quality}entre {date_start} et {date_stop}{nonstd_calendar_and_ny}",
+   "{date_quality}from {date_start} to {date_stop}{nonstd_calendar_and_ny}": "{date_quality}de {date_start} à {date_stop}{nonstd_calendar_and_ny}",
+   "{date_quality}{noncompound_modifier}{date}{nonstd_calendar_and_ny}": "{date_quality}{noncompound_modifier}{date}{nonstd_calendar_and_ny}",
+   "{day:d} {long_month} {year}": "{day:d} {long_month} {year}",
+   "{day:d} {short_month} {year}": "{day:d} {short_month} {year}",
+   "{long_month} {day:d}, {year}": "{long_month} {day:d}, {year}",
+   "{short_month} {day:d}, {year}": "{short_month} {day:d}, {year}"
+  }
+ }
+}

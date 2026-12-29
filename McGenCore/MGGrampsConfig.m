@@ -104,6 +104,7 @@ static void SkipWhitespace(NSScanner *scanner);
         @"preferences.date-format": @0,
         @"preferences.place-format": @0,
         @"preferences.place-auto": @YES,
+        @"preferences.patronimic-surname": @NO,
         @"behavior.addmedia-image-dir": @"",
         @"behavior.addmedia-relative-path": @NO,
         @"database.backend": @"sqlite",

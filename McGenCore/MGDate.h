@@ -48,6 +48,12 @@ typedef NS_OPTIONS(NSInteger, MGDateQuality) {
 @property (nonatomic, readonly) NSInteger stopMonth;
 @property (nonatomic, readonly) NSInteger stopYear;
 @property (nonatomic, readonly) BOOL isCompound;
+/// Année « double » (1700/01) : 4ᵉ et 8ᵉ éléments de dateval.
+@property (nonatomic, readonly) BOOL slash;
+@property (nonatomic, readonly) BOOL stopSlash;
+/// Début d'année : 0 (1er janvier), 1 (1er mars), 2 (25 mars), 3 (1er sept.), ou
+/// tableau [mois, jour] ; tel qu'enregistré par Gramps.
+@property (nonatomic, readonly) id newYear;
 
 /// Vrai si la date ne porte aucune information (ni date, ni texte).
 @property (nonatomic, readonly) BOOL isEmpty;

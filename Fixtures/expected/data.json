@@ -1,0 +1,2680 @@
+{
+ "citations": {
+  "c5a0f183598786f5e46249885bc": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "c5a0f18382a3fd46ae92f4d2792": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "c5a0f183dde9ccfe90d5f68ab7": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ },
+ "date_formats": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "events": {
+  "a701e8fd8ea27f99704": {
+   "date": [
+    "1864-10-02",
+    "2/10/1864",
+    "2 octobre 1864",
+    "2 oct 1864",
+    "2. octobre 1864",
+    "2. oct 1864",
+    "octobre 2, 1864",
+    "oct 2, 1864",
+    "02/10/1864"
+   ],
+   "place": "Loderup, Malmous Lan, Sweden"
+  },
+  "a701e8fd90672bb4ece": {
+   "date": [
+    "1945-09-29",
+    "29/9/1945",
+    "29 septembre 1945",
+    "29 sept 1945",
+    "29. septembre 1945",
+    "29. sept 1945",
+    "septembre 29, 1945",
+    "sept 29, 1945",
+    "29/09/1945"
+   ],
+   "place": "Sparks, Washoe Co., NV, USA"
+  },
+  "a701e8fd963245ebfef": {
+   "date": [
+    "1966-08-11",
+    "11/8/1966",
+    "11 août 1966",
+    "11 août 1966",
+    "11. août 1966",
+    "11. août 1966",
+    "août 11, 1966",
+    "août 11, 1966",
+    "11/08/1966"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fd9cb7f8d7ec4": {
+   "date": [
+    "1904-04-17",
+    "17/4/1904",
+    "17 avril 1904",
+    "17 avril 1904",
+    "17. avril 1904",
+    "17. avril 1904",
+    "avril 17, 1904",
+    "avril 17, 1904",
+    "17/04/1904"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fd9e57b3c48fb": {
+   "date": [
+    "1977-01-29",
+    "29/1/1977",
+    "29 janvier 1977",
+    "29 janv 1977",
+    "29. janvier 1977",
+    "29. janv 1977",
+    "janvier 29, 1977",
+    "janv 29, 1977",
+    "29/01/1977"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fda49467030a4": {
+   "date": [
+    "1821-01-29",
+    "29/1/1821",
+    "29 janvier 1821",
+    "29 janv 1821",
+    "29. janvier 1821",
+    "29. janv 1821",
+    "janvier 29, 1821",
+    "janv 29, 1821",
+    "29/01/1821"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fdaa256b7d7a0": {
+   "date": [
+    "1889-08-31",
+    "31/8/1889",
+    "31 août 1889",
+    "31 août 1889",
+    "31. août 1889",
+    "31. août 1889",
+    "août 31, 1889",
+    "août 31, 1889",
+    "31/08/1889"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fdaba50dfafa1": {
+   "date": [
+    "1945",
+    "1945",
+    "1945",
+    "1945",
+    "1945",
+    "1945",
+    "1945",
+    "1945",
+    "1945"
+   ],
+   "place": ""
+  },
+  "a701e8fdb0a2faa54b5": {
+   "date": [
+    "vers 1897",
+    "vers 1897",
+    "vers 1897",
+    "vers 1897",
+    "vers 1897",
+    "vers 1897",
+    "vers 1897",
+    "vers 1897",
+    "vers 1897"
+   ],
+   "place": ""
+  },
+  "a701e8fdb5c42897136": {
+   "date": [
+    "1934-11-04",
+    "4/11/1934",
+    "4 novembre 1934",
+    "4 nov 1934",
+    "4. novembre 1934",
+    "4. nov 1934",
+    "novembre 4, 1934",
+    "nov 4, 1934",
+    "04/11/1934"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "a701e8fdbb916ee241b": {
+   "date": [
+    "1897-09-11",
+    "11/9/1897",
+    "11 septembre 1897",
+    "11 sept 1897",
+    "11. septembre 1897",
+    "11. sept 1897",
+    "septembre 11, 1897",
+    "sept 11, 1897",
+    "11/09/1897"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fdbd42af855c2": {
+   "date": [
+    "1963-10-21",
+    "21/10/1963",
+    "21 octobre 1963",
+    "21 oct 1963",
+    "21. octobre 1963",
+    "21. oct 1963",
+    "octobre 21, 1963",
+    "oct 21, 1963",
+    "21/10/1963"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fdc2a0f6a07ba": {
+   "date": [
+    "1907-11-05",
+    "5/11/1907",
+    "5 novembre 1907",
+    "5 nov 1907",
+    "5. novembre 1907",
+    "5. nov 1907",
+    "novembre 5, 1907",
+    "nov 5, 1907",
+    "05/11/1907"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fdc444ecbfa3c": {
+   "date": [
+    "1985-05-29",
+    "29/5/1985",
+    "29 mai 1985",
+    "29 mai 1985",
+    "29. mai 1985",
+    "29. mai 1985",
+    "mai 29, 1985",
+    "mai 29, 1985",
+    "29/05/1985"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fdc9c76ede240": {
+   "date": [
+    "1910-05-02",
+    "2/5/1910",
+    "2 mai 1910",
+    "2 mai 1910",
+    "2. mai 1910",
+    "2. mai 1910",
+    "mai 2, 1910",
+    "mai 2, 1910",
+    "02/05/1910"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fdcbb150d8c89": {
+   "date": [
+    "1990-06-26",
+    "26/6/1990",
+    "26 juin 1990",
+    "26 juin 1990",
+    "26. juin 1990",
+    "26. juin 1990",
+    "juin 26, 1990",
+    "juin 26, 1990",
+    "26/06/1990"
+   ],
+   "place": ""
+  },
+  "a701e8fdd0f520c6d87": {
+   "date": [
+    "1932-01-30",
+    "30/1/1932",
+    "30 janvier 1932",
+    "30 janv 1932",
+    "30. janvier 1932",
+    "30. janv 1932",
+    "janvier 30, 1932",
+    "janv 30, 1932",
+    "30/01/1932"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fdd82588a2110": {
+   "date": [
+    "1963-08-28",
+    "28/8/1963",
+    "28 août 1963",
+    "28 août 1963",
+    "28. août 1963",
+    "28. août 1963",
+    "août 28, 1963",
+    "août 28, 1963",
+    "28/08/1963"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fdde30786b48b": {
+   "date": [
+    "1998-04-12",
+    "12/4/1998",
+    "12 avril 1998",
+    "12 avril 1998",
+    "12. avril 1998",
+    "12. avril 1998",
+    "avril 12, 1998",
+    "avril 12, 1998",
+    "12/04/1998"
+   ],
+   "place": "Hayward, Alameda Co., CA, USA"
+  },
+  "a701e8fddfe33c41840": {
+   "date": [
+    "1998-04-26",
+    "26/4/1998",
+    "26 avril 1998",
+    "26 avril 1998",
+    "26. avril 1998",
+    "26. avril 1998",
+    "avril 26, 1998",
+    "avril 26, 1998",
+    "26/04/1998"
+   ],
+   "place": "Community Presbyterian Church, Danville, CA, USA"
+  },
+  "a701e8fde5d0cc6484e": {
+   "date": [
+    "1899-12-20",
+    "20/12/1899",
+    "20 décembre 1899",
+    "20 déc 1899",
+    "20. décembre 1899",
+    "20. déc 1899",
+    "décembre 20, 1899",
+    "déc 20, 1899",
+    "20/12/1899"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fde75723d0c85": {
+   "date": [
+    "1959-01-28",
+    "28/1/1959",
+    "28 janvier 1959",
+    "28 janv 1959",
+    "28. janvier 1959",
+    "28. janv 1959",
+    "janvier 28, 1959",
+    "janv 28, 1959",
+    "28/01/1959"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "a701e8fdecb3abcf86d": {
+   "date": [
+    "1893-01-31",
+    "31/1/1893",
+    "31 janvier 1893",
+    "31 janv 1893",
+    "31. janvier 1893",
+    "31. janv 1893",
+    "janvier 31, 1893",
+    "janv 31, 1893",
+    "31/01/1893"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fdee42a4ca4fb": {
+   "date": [
+    "1894-09-25",
+    "25/9/1894",
+    "25 septembre 1894",
+    "25 sept 1894",
+    "25. septembre 1894",
+    "25. sept 1894",
+    "septembre 25, 1894",
+    "sept 25, 1894",
+    "25/09/1894"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fdf39649908a4": {
+   "date": [
+    "1830-11-19",
+    "19/11/1830",
+    "19 novembre 1830",
+    "19 nov 1830",
+    "19. novembre 1830",
+    "19. nov 1830",
+    "novembre 19, 1830",
+    "nov 19, 1830",
+    "19/11/1830"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fdf5224fbdc9e": {
+   "date": [
+    "entre 1899 et 1905",
+    "entre 1899 et 1905",
+    "entre 1899 et 1905",
+    "entre 1899 et 1905",
+    "entre 1899 et 1905",
+    "entre 1899 et 1905",
+    "entre 1899 et 1905",
+    "entre 1899 et 1905",
+    "entre 1899 et 1905"
+   ],
+   "place": "Sweden"
+  },
+  "a701e8fdf6d6b51e7ad": {
+   "date": [
+    "1830-11-23",
+    "23/11/1830",
+    "23 novembre 1830",
+    "23 nov 1830",
+    "23. novembre 1830",
+    "23. nov 1830",
+    "novembre 23, 1830",
+    "nov 23, 1830",
+    "23/11/1830"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fdfd5706d009f": {
+   "date": [
+    "1889-01-31",
+    "31/1/1889",
+    "31 janvier 1889",
+    "31 janv 1889",
+    "31. janvier 1889",
+    "31. janv 1889",
+    "janvier 31, 1889",
+    "janv 31, 1889",
+    "31/01/1889"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fdfed16648dc3": {
+   "date": [
+    "1963-12-21",
+    "21/12/1963",
+    "21 décembre 1963",
+    "21 déc 1963",
+    "21. décembre 1963",
+    "21. déc 1963",
+    "décembre 21, 1963",
+    "déc 21, 1963",
+    "21/12/1963"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fe0507ac04137": {
+   "date": [
+    "1862-11-28",
+    "28/11/1862",
+    "28 novembre 1862",
+    "28 nov 1862",
+    "28. novembre 1862",
+    "28. nov 1862",
+    "novembre 28, 1862",
+    "nov 28, 1862",
+    "28/11/1862"
+   ],
+   "place": "Grostorp, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe0715514c15e": {
+   "date": [
+    "avant 1930-07-23",
+    "avant 23/7/1930",
+    "avant 23 juillet 1930",
+    "avant 23 juil 1930",
+    "avant 23. juillet 1930",
+    "avant 23. juil 1930",
+    "avant juillet 23, 1930",
+    "avant juil 23, 1930",
+    "avant 23/07/1930"
+   ],
+   "place": "Sparks, Washoe Co., NV, USA"
+  },
+  "a701e8fe08b4c512dbd": {
+   "date": [
+    "1908-05-21",
+    "21/5/1908",
+    "21 mai 1908",
+    "21 mai 1908",
+    "21. mai 1908",
+    "21. mai 1908",
+    "mai 21, 1908",
+    "mai 21, 1908",
+    "21/05/1908"
+   ],
+   "place": "Copenhagen, Denmark"
+  },
+  "a701e8fe0a80b22fd7b": {
+   "date": [
+    "1862-12-07",
+    "7/12/1862",
+    "7 décembre 1862",
+    "7 déc 1862",
+    "7. décembre 1862",
+    "7. déc 1862",
+    "décembre 7, 1862",
+    "déc 7, 1862",
+    "07/12/1862"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe11f0a554b76": {
+   "date": [
+    "vers 1775",
+    "vers 1775",
+    "vers 1775",
+    "vers 1775",
+    "vers 1775",
+    "vers 1775",
+    "vers 1775",
+    "vers 1775",
+    "vers 1775"
+   ],
+   "place": "Sweden"
+  },
+  "a701e8fe1812300afa7": {
+   "date": [
+    "1886-12-15",
+    "15/12/1886",
+    "15 décembre 1886",
+    "15 déc 1886",
+    "15. décembre 1886",
+    "15. déc 1886",
+    "décembre 15, 1886",
+    "déc 15, 1886",
+    "15/12/1886"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fe19a55908f51": {
+   "date": [
+    "1966-07-18",
+    "18/7/1966",
+    "18 juillet 1966",
+    "18 juil 1966",
+    "18. juillet 1966",
+    "18. juil 1966",
+    "juillet 18, 1966",
+    "juil 18, 1966",
+    "18/07/1966"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fe2072c1fa532": {
+   "date": [
+    "vers 1770",
+    "vers 1770",
+    "vers 1770",
+    "vers 1770",
+    "vers 1770",
+    "vers 1770",
+    "vers 1770",
+    "vers 1770",
+    "vers 1770"
+   ],
+   "place": "Sweden"
+  },
+  "a701e8fe2650e4c4754": {
+   "date": [
+    "1860-09-23",
+    "23/9/1860",
+    "23 septembre 1860",
+    "23 sept 1860",
+    "23. septembre 1860",
+    "23. sept 1860",
+    "septembre 23, 1860",
+    "sept 23, 1860",
+    "23/09/1860"
+   ],
+   "place": "Hoya, Sweden"
+  },
+  "a701e8fe28077648d39": {
+   "date": [
+    "1927-02-02",
+    "2/2/1927",
+    "2 février 1927",
+    "2 févr 1927",
+    "2. février 1927",
+    "2. févr 1927",
+    "février 2, 1927",
+    "févr 2, 1927",
+    "02/02/1927"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fe2e27662085f": {
+   "date": [
+    "après 1966",
+    "après 1966",
+    "après 1966",
+    "après 1966",
+    "après 1966",
+    "après 1966",
+    "après 1966",
+    "après 1966",
+    "après 1966"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fe2fb2e845e69": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "place": ""
+  },
+  "a701e8fe3552335c8c6": {
+   "date": [
+    "1858-10-06",
+    "6/10/1858",
+    "6 octobre 1858",
+    "6 oct 1858",
+    "6. octobre 1858",
+    "6. oct 1858",
+    "octobre 6, 1858",
+    "oct 6, 1858",
+    "06/10/1858"
+   ],
+   "place": "Simrishamn, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe37009b79506": {
+   "date": [
+    "1910-02-20",
+    "20/2/1910",
+    "20 février 1910",
+    "20 févr 1910",
+    "20. février 1910",
+    "20. févr 1910",
+    "février 20, 1910",
+    "févr 20, 1910",
+    "20/02/1910"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fe3d35113a9a7": {
+   "date": [
+    "1965-08-26",
+    "26/8/1965",
+    "26 août 1965",
+    "26 août 1965",
+    "26. août 1965",
+    "26. août 1965",
+    "août 26, 1965",
+    "août 26, 1965",
+    "26/08/1965"
+   ],
+   "place": "Fremont, Alameda Co., CA, USA"
+  },
+  "a701e8fe3ee581802d8": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "place": ""
+  },
+  "a701e8fe40453c7a8c6": {
+   "date": [
+    "1988",
+    "1988",
+    "1988",
+    "1988",
+    "1988",
+    "1988",
+    "1988",
+    "1988",
+    "1988"
+   ],
+   "place": ""
+  },
+  "a701e8fe457737ab114": {
+   "date": [
+    "1903-06-03",
+    "3/6/1903",
+    "3 juin 1903",
+    "3 juin 1903",
+    "3. juin 1903",
+    "3. juin 1903",
+    "juin 3, 1903",
+    "juin 3, 1903",
+    "03/06/1903"
+   ],
+   "place": "Denver, Denver Co., CO, USA"
+  },
+  "a701e8fe47a0ef83449": {
+   "date": [
+    "1980-06-22",
+    "22/6/1980",
+    "22 juin 1980",
+    "22 juin 1980",
+    "22. juin 1980",
+    "22. juin 1980",
+    "juin 22, 1980",
+    "juin 22, 1980",
+    "22/06/1980"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "a701e8fe4de2d524fb5": {
+   "date": [
+    "1966-07-02",
+    "2/7/1966",
+    "2 juillet 1966",
+    "2 juil 1966",
+    "2. juillet 1966",
+    "2. juil 1966",
+    "juillet 2, 1966",
+    "juil 2, 1966",
+    "02/07/1966"
+   ],
+   "place": "Sacramento, Sacramento Co., CA, USA"
+  },
+  "a701e8fe53a76e15c39": {
+   "date": [
+    "1935-03-13",
+    "13/3/1935",
+    "13 mars 1935",
+    "13 mars 1935",
+    "13. mars 1935",
+    "13. mars 1935",
+    "mars 13, 1935",
+    "mars 13, 1935",
+    "13/03/1935"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fe59c7230b3bd": {
+   "date": [
+    "1933-11-22",
+    "22/11/1933",
+    "22 novembre 1933",
+    "22 nov 1933",
+    "22. novembre 1933",
+    "22. nov 1933",
+    "novembre 22, 1933",
+    "nov 22, 1933",
+    "22/11/1933"
+   ],
+   "place": "Sparks, Washoe Co., NV, USA"
+  },
+  "a701e8fe5fb6b2cd015": {
+   "date": [
+    "1991-09-16",
+    "16/9/1991",
+    "16 septembre 1991",
+    "16 sept 1991",
+    "16. septembre 1991",
+    "16. sept 1991",
+    "septembre 16, 1991",
+    "sept 16, 1991",
+    "16/09/1991"
+   ],
+   "place": "Santa Rosa, Sonoma Co., CA, USA"
+  },
+  "a701e8fe6620b7e07d4": {
+   "date": [
+    "1800-09-14",
+    "14/9/1800",
+    "14 septembre 1800",
+    "14 sept 1800",
+    "14. septembre 1800",
+    "14. sept 1800",
+    "septembre 14, 1800",
+    "sept 14, 1800",
+    "14/09/1800"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe67a3b9763f9": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "place": "Sweden"
+  },
+  "a701e8fe69766792b12": {
+   "date": [
+    "1800-09-16",
+    "16/9/1800",
+    "16 septembre 1800",
+    "16 sept 1800",
+    "16. septembre 1800",
+    "16. sept 1800",
+    "septembre 16, 1800",
+    "sept 16, 1800",
+    "16/09/1800"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe703747db89d": {
+   "date": [
+    "1961-05-24",
+    "24/5/1961",
+    "24 mai 1961",
+    "24 mai 1961",
+    "24. mai 1961",
+    "24. mai 1961",
+    "mai 24, 1961",
+    "mai 24, 1961",
+    "24/05/1961"
+   ],
+   "place": "San Jose, Santa Clara Co., CA, USA"
+  },
+  "a701e8fe7334aab749d": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "place": ""
+  },
+  "a701e8fe75b474f1853": {
+   "date": [
+    "entre 1979 et 1984",
+    "entre 1979 et 1984",
+    "entre 1979 et 1984",
+    "entre 1979 et 1984",
+    "entre 1979 et 1984",
+    "entre 1979 et 1984",
+    "entre 1979 et 1984",
+    "entre 1979 et 1984",
+    "entre 1979 et 1984"
+   ],
+   "place": "UC Berkeley, CA, USA"
+  },
+  "a701e8fe777404ac230": {
+   "date": [
+    "1984",
+    "1984",
+    "1984",
+    "1984",
+    "1984",
+    "1984",
+    "1984",
+    "1984",
+    "1984"
+   ],
+   "place": ""
+  },
+  "a701e8fe7e04c6a8cd6": {
+   "date": [
+    "1832-11-29",
+    "29/11/1832",
+    "29 novembre 1832",
+    "29 nov 1832",
+    "29. novembre 1832",
+    "29. nov 1832",
+    "novembre 29, 1832",
+    "nov 29, 1832",
+    "29/11/1832"
+   ],
+   "place": "Smestorp, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe80366eb06dd": {
+   "date": [
+    "avant 1908",
+    "avant 1908",
+    "avant 1908",
+    "avant 1908",
+    "avant 1908",
+    "avant 1908",
+    "avant 1908",
+    "avant 1908",
+    "avant 1908"
+   ],
+   "place": "Sweden"
+  },
+  "a701e8fe866359dc7b5": {
+   "date": [
+    "entre 1794 et 1796",
+    "entre 1794 et 1796",
+    "entre 1794 et 1796",
+    "entre 1794 et 1796",
+    "entre 1794 et 1796",
+    "entre 1794 et 1796",
+    "entre 1794 et 1796",
+    "entre 1794 et 1796",
+    "entre 1794 et 1796"
+   ],
+   "place": "Tommarp, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe8843924e179": {
+   "date": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "place": "Sweden"
+  },
+  "a701e8fe8ea06c7fba4": {
+   "date": [
+    "1826-01-29",
+    "29/1/1826",
+    "29 janvier 1826",
+    "29 janv 1826",
+    "29. janvier 1826",
+    "29. janv 1826",
+    "janvier 29, 1826",
+    "janv 29, 1826",
+    "29/01/1826"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fe94819a227eb": {
+   "date": [
+    "1960-02-05",
+    "5/2/1960",
+    "5 février 1960",
+    "5 févr 1960",
+    "5. février 1960",
+    "5. févr 1960",
+    "février 5, 1960",
+    "févr 5, 1960",
+    "05/02/1960"
+   ],
+   "place": "San Jose, Santa Clara Co., CA, USA"
+  },
+  "a701e8fe9ab02623db3": {
+   "date": [
+    "1935-12-02",
+    "2/12/1935",
+    "2 décembre 1935",
+    "2 déc 1935",
+    "2. décembre 1935",
+    "2. déc 1935",
+    "décembre 2, 1935",
+    "déc 2, 1935",
+    "02/12/1935"
+   ],
+   "place": ""
+  },
+  "a701e8fe9f8177b3a8a": {
+   "date": [
+    "1996-06-26",
+    "26/6/1996",
+    "26 juin 1996",
+    "26 juin 1996",
+    "26. juin 1996",
+    "26. juin 1996",
+    "juin 26, 1996",
+    "juin 26, 1996",
+    "26/06/1996"
+   ],
+   "place": "Hayward, Alameda Co., CA, USA"
+  },
+  "a701e8fea181d0b4ecf": {
+   "date": [
+    "1996-07-10",
+    "10/7/1996",
+    "10 juillet 1996",
+    "10 juil 1996",
+    "10. juillet 1996",
+    "10. juil 1996",
+    "juillet 10, 1996",
+    "juil 10, 1996",
+    "10/07/1996"
+   ],
+   "place": "Community Presbyterian Church, Danville, CA, USA"
+  },
+  "a701e8fea803e09a00a": {
+   "date": [
+    "vers 1886",
+    "vers 1886",
+    "vers 1886",
+    "vers 1886",
+    "vers 1886",
+    "vers 1886",
+    "vers 1886",
+    "vers 1886",
+    "vers 1886"
+   ],
+   "place": ""
+  },
+  "a701e8feadf736d65f9": {
+   "date": [
+    "après 1823",
+    "après 1823",
+    "après 1823",
+    "après 1823",
+    "après 1823",
+    "après 1823",
+    "après 1823",
+    "après 1823",
+    "après 1823"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8feb3b0c8340f5": {
+   "date": [
+    "1895-04-07",
+    "7/4/1895",
+    "7 avril 1895",
+    "7 avril 1895",
+    "7. avril 1895",
+    "7. avril 1895",
+    "avril 7, 1895",
+    "avril 7, 1895",
+    "07/04/1895"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8feb5c3bd26ecb": {
+   "date": [
+    "1975-06-26",
+    "26/6/1975",
+    "26 juin 1975",
+    "26 juin 1975",
+    "26. juin 1975",
+    "26. juin 1975",
+    "juin 26, 1975",
+    "juin 26, 1975",
+    "26/06/1975"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "a701e8feb7b20ccf010": {
+   "date": [
+    "1895-06-03",
+    "3/6/1895",
+    "3 juin 1895",
+    "3 juin 1895",
+    "3. juin 1895",
+    "3. juin 1895",
+    "juin 3, 1895",
+    "juin 3, 1895",
+    "03/06/1895"
+   ],
+   "place": "Ronne Bornholm, Denmark"
+  },
+  "a701e8feb9f64bfceb3": {
+   "date": [
+    "1912-11-14",
+    "14/11/1912",
+    "14 novembre 1912",
+    "14 nov 1912",
+    "14. novembre 1912",
+    "14. nov 1912",
+    "novembre 14, 1912",
+    "nov 14, 1912",
+    "14/11/1912"
+   ],
+   "place": "Copenhagen, Denmark"
+  },
+  "a701e8fec095079e6be": {
+   "date": [
+    "1860-09-27",
+    "27/9/1860",
+    "27 septembre 1860",
+    "27 sept 1860",
+    "27. septembre 1860",
+    "27. sept 1860",
+    "septembre 27, 1860",
+    "sept 27, 1860",
+    "27/09/1860"
+   ],
+   "place": "Simrishamn, Kristianstad Lan, Sweden"
+  },
+  "a701e8fec630d7443be": {
+   "date": [
+    "vers 1816",
+    "vers 1816",
+    "vers 1816",
+    "vers 1816",
+    "vers 1816",
+    "vers 1816",
+    "vers 1816",
+    "vers 1816",
+    "vers 1816"
+   ],
+   "place": "Gladsax, Kristianstad Lan, Sweden"
+  },
+  "a701e8fecd804e4c544": {
+   "date": [
+    "vers 1790",
+    "vers 1790",
+    "vers 1790",
+    "vers 1790",
+    "vers 1790",
+    "vers 1790",
+    "vers 1790",
+    "vers 1790",
+    "vers 1790"
+   ],
+   "place": "Sweden"
+  },
+  "a701e8fed39673c4638": {
+   "date": [
+    "1986-07-12",
+    "12/7/1986",
+    "12 juillet 1986",
+    "12 juil 1986",
+    "12. juillet 1986",
+    "12. juil 1986",
+    "juillet 12, 1986",
+    "juil 12, 1986",
+    "12/07/1986"
+   ],
+   "place": "Woodland, Yolo Co., CA, USA"
+  },
+  "a701e8fed9d18d7302f": {
+   "date": [
+    "1884-08-24",
+    "24/8/1884",
+    "24 août 1884",
+    "24 août 1884",
+    "24. août 1884",
+    "24. août 1884",
+    "août 24, 1884",
+    "août 24, 1884",
+    "24/08/1884"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8fedf83b69acf8": {
+   "date": [
+    "1954-06-04",
+    "4/6/1954",
+    "4 juin 1954",
+    "4 juin 1954",
+    "4. juin 1954",
+    "4. juin 1954",
+    "juin 4, 1954",
+    "juin 4, 1954",
+    "04/06/1954"
+   ],
+   "place": "Sparks, Washoe Co., NV, USA"
+  },
+  "a701e8fee674aa12936": {
+   "date": [
+    "1995-05-27",
+    "27/5/1995",
+    "27 mai 1995",
+    "27 mai 1995",
+    "27. mai 1995",
+    "27. mai 1995",
+    "mai 27, 1995",
+    "mai 27, 1995",
+    "27/05/1995"
+   ],
+   "place": "San Ramon, Conta Costa Co., CA, USA"
+  },
+  "a701e8fee9139a03b7f": {
+   "date": [
+    "1994-10-05",
+    "5/10/1994",
+    "5 octobre 1994",
+    "5 oct 1994",
+    "5. octobre 1994",
+    "5. oct 1994",
+    "octobre 5, 1994",
+    "oct 5, 1994",
+    "05/10/1994"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "a701e8fef323be305a4": {
+   "date": [
+    "vers 1856",
+    "vers 1856",
+    "vers 1856",
+    "vers 1856",
+    "vers 1856",
+    "vers 1856",
+    "vers 1856",
+    "vers 1856",
+    "vers 1856"
+   ],
+   "place": ""
+  },
+  "a701e8fef934fe17a49": {
+   "date": [
+    "1885-11-27",
+    "27/11/1885",
+    "27 novembre 1885",
+    "27 nov 1885",
+    "27. novembre 1885",
+    "27. nov 1885",
+    "novembre 27, 1885",
+    "nov 27, 1885",
+    "27/11/1885"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8ff00713e0c66e": {
+   "date": [
+    "vers 1910",
+    "vers 1910",
+    "vers 1910",
+    "vers 1910",
+    "vers 1910",
+    "vers 1910",
+    "vers 1910",
+    "vers 1910",
+    "vers 1910"
+   ],
+   "place": ""
+  },
+  "a701e8ff0514bd46d08": {
+   "date": [
+    "1912-11-30",
+    "30/11/1912",
+    "30 novembre 1912",
+    "30 nov 1912",
+    "30. novembre 1912",
+    "30. nov 1912",
+    "novembre 30, 1912",
+    "nov 30, 1912",
+    "30/11/1912"
+   ],
+   "place": "Ronne, Bornholm, Denmark"
+  },
+  "a701e8ff0b46ceabfab": {
+   "date": [
+    "1927-10-31",
+    "31/10/1927",
+    "31 octobre 1927",
+    "31 oct 1927",
+    "31. octobre 1927",
+    "31. oct 1927",
+    "octobre 31, 1927",
+    "oct 31, 1927",
+    "31/10/1927"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "a701e8ff11525d5aab8": {
+   "date": [
+    "vers 1920",
+    "vers 1920",
+    "vers 1920",
+    "vers 1920",
+    "vers 1920",
+    "vers 1920",
+    "vers 1920",
+    "vers 1920",
+    "vers 1920"
+   ],
+   "place": ""
+  },
+  "a701e8ff15c2045e75d": {
+   "date": [
+    "1958-08-10",
+    "10/8/1958",
+    "10 août 1958",
+    "10 août 1958",
+    "10. août 1958",
+    "10. août 1958",
+    "août 10, 1958",
+    "août 10, 1958",
+    "10/08/1958"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "bd750cc852945743320": {
+   "date": [
+    "1902-06-28",
+    "28/6/1902",
+    "28 juin 1902",
+    "28 juin 1902",
+    "28. juin 1902",
+    "28. juin 1902",
+    "juin 28, 1902",
+    "juin 28, 1902",
+    "28/06/1902"
+   ],
+   "place": ""
+  },
+  "bd750d46bfe3f54dc37": {
+   "date": [
+    "1987-11-16",
+    "16/11/1987",
+    "16 novembre 1987",
+    "16 nov 1987",
+    "16. novembre 1987",
+    "16. nov 1987",
+    "novembre 16, 1987",
+    "nov 16, 1987",
+    "16/11/1987"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "bd750e2c5051f9f9596": {
+   "date": [
+    "1920-05-14",
+    "14/5/1920",
+    "14 mai 1920",
+    "14 mai 1920",
+    "14. mai 1920",
+    "14. mai 1920",
+    "mai 14, 1920",
+    "mai 14, 1920",
+    "14/05/1920"
+   ],
+   "place": ""
+  },
+  "bd750f87f8f5f85ed92": {
+   "date": [
+    "1920-12-22",
+    "22/12/1920",
+    "22 décembre 1920",
+    "22 déc 1920",
+    "22. décembre 1920",
+    "22. déc 1920",
+    "décembre 22, 1920",
+    "déc 22, 1920",
+    "22/12/1920"
+   ],
+   "place": ""
+  },
+  "bd7510938ee530f327e": {
+   "date": [
+    "1923-06-24",
+    "24/6/1923",
+    "24 juin 1923",
+    "24 juin 1923",
+    "24. juin 1923",
+    "24. juin 1923",
+    "juin 24, 1923",
+    "juin 24, 1923",
+    "24/06/1923"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "bd7511b78ec7588ba8f": {
+   "date": [
+    "1917-06-21",
+    "21/6/1917",
+    "21 juin 1917",
+    "21 juin 1917",
+    "21. juin 1917",
+    "21. juin 1917",
+    "juin 21, 1917",
+    "juin 21, 1917",
+    "21/06/1917"
+   ],
+   "place": ""
+  },
+  "bd7511dbb250640b8f9": {
+   "date": [
+    "1990-02-22",
+    "22/2/1990",
+    "22 février 1990",
+    "22 févr 1990",
+    "22. février 1990",
+    "22. févr 1990",
+    "février 22, 1990",
+    "févr 22, 1990",
+    "22/02/1990"
+   ],
+   "place": ""
+  },
+  "bd751294da3419c6b05": {
+   "date": [
+    "1940-04-06",
+    "6/4/1940",
+    "6 avril 1940",
+    "6 avril 1940",
+    "6. avril 1940",
+    "6. avril 1940",
+    "avril 6, 1940",
+    "avril 6, 1940",
+    "06/04/1940"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "bd75138019e3dd26210": {
+   "date": [
+    "vers 1946-07",
+    "vers 0/7/1946",
+    "vers juillet 1946",
+    "vers juil 1946",
+    "vers juillet 1946",
+    "vers juil 1946",
+    "vers juillet 1946",
+    "vers juil 1946",
+    "vers 00/07/1946"
+   ],
+   "place": ""
+  },
+  "bd7515393b61e665f22": {
+   "date": [
+    "1914-09-14",
+    "14/9/1914",
+    "14 septembre 1914",
+    "14 sept 1914",
+    "14. septembre 1914",
+    "14. sept 1914",
+    "septembre 14, 1914",
+    "sept 14, 1914",
+    "14/09/1914"
+   ],
+   "place": ""
+  },
+  "bd7515bd20a397d6227": {
+   "date": [
+    "1970-11-17",
+    "17/11/1970",
+    "17 novembre 1970",
+    "17 nov 1970",
+    "17. novembre 1970",
+    "17. nov 1970",
+    "novembre 17, 1970",
+    "nov 17, 1970",
+    "17/11/1970"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "bd7516712945a2e2e52": {
+   "date": [
+    "1948-01-16",
+    "16/1/1948",
+    "16 janvier 1948",
+    "16 janv 1948",
+    "16. janvier 1948",
+    "16. janv 1948",
+    "janvier 16, 1948",
+    "janv 16, 1948",
+    "16/01/1948"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "bd7517e297e15825efe": {
+   "date": [
+    "1941-08-21",
+    "21/8/1941",
+    "21 août 1941",
+    "21 août 1941",
+    "21. août 1941",
+    "21. août 1941",
+    "août 21, 1941",
+    "août 21, 1941",
+    "21/08/1941"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "bd751aaa22c47103f8a": {
+   "date": [
+    "1939-03-04",
+    "4/3/1939",
+    "4 mars 1939",
+    "4 mars 1939",
+    "4. mars 1939",
+    "4. mars 1939",
+    "mars 4, 1939",
+    "mars 4, 1939",
+    "04/03/1939"
+   ],
+   "place": ""
+  },
+  "bd751b1f55021ba97f1": {
+   "date": [
+    "1941-04-16",
+    "16/4/1941",
+    "16 avril 1941",
+    "16 avril 1941",
+    "16. avril 1941",
+    "16. avril 1941",
+    "avril 16, 1941",
+    "avril 16, 1941",
+    "16/04/1941"
+   ],
+   "place": ""
+  },
+  "bd751cd71503c392a91": {
+   "date": [
+    "vers 1945-04-29",
+    "vers 29/4/1945",
+    "vers 29 avril 1945",
+    "vers 29 avril 1945",
+    "vers 29. avril 1945",
+    "vers 29. avril 1945",
+    "vers avril 29, 1945",
+    "vers avril 29, 1945",
+    "vers 29/04/1945"
+   ],
+   "place": ""
+  },
+  "bd751d8bc6a607a0cab": {
+   "date": [
+    "1950-02-06",
+    "6/2/1950",
+    "6 février 1950",
+    "6 févr 1950",
+    "6. février 1950",
+    "6. févr 1950",
+    "février 6, 1950",
+    "févr 6, 1950",
+    "06/02/1950"
+   ],
+   "place": "San Francisco, San Francisco Co., CA, USA"
+  },
+  "bd7523717d51778b278": {
+   "date": [
+    "1920-07-07",
+    "7/7/1920",
+    "7 juillet 1920",
+    "7 juil 1920",
+    "7. juillet 1920",
+    "7. juil 1920",
+    "juillet 7, 1920",
+    "juil 7, 1920",
+    "07/07/1920"
+   ],
+   "place": ""
+  },
+  "bd7523d45e118a51684": {
+   "date": [
+    "1993-07-12",
+    "12/7/1993",
+    "12 juillet 1993",
+    "12 juil 1993",
+    "12. juillet 1993",
+    "12. juil 1993",
+    "juillet 12, 1993",
+    "juil 12, 1993",
+    "12/07/1993"
+   ],
+   "place": ""
+  },
+  "bd75248d701148dc3f9": {
+   "date": [
+    "1945-08-13",
+    "13/8/1945",
+    "13 août 1945",
+    "13 août 1945",
+    "13. août 1945",
+    "13. août 1945",
+    "août 13, 1945",
+    "août 13, 1945",
+    "13/08/1945"
+   ],
+   "place": ""
+  },
+  "bd75256710a193d1afe": {
+   "date": [
+    "1947-09-14",
+    "14/9/1947",
+    "14 septembre 1947",
+    "14 sept 1947",
+    "14. septembre 1947",
+    "14. sept 1947",
+    "septembre 14, 1947",
+    "sept 14, 1947",
+    "14/09/1947"
+   ],
+   "place": ""
+  },
+  "bd7525e3f6345befa12": {
+   "date": [
+    "1949-07-03",
+    "3/7/1949",
+    "3 juillet 1949",
+    "3 juil 1949",
+    "3. juillet 1949",
+    "3. juil 1949",
+    "juillet 3, 1949",
+    "juil 3, 1949",
+    "03/07/1949"
+   ],
+   "place": ""
+  },
+  "bd75268080337b77a4a": {
+   "date": [
+    "1952-09-23",
+    "23/9/1952",
+    "23 septembre 1952",
+    "23 sept 1952",
+    "23. septembre 1952",
+    "23. sept 1952",
+    "septembre 23, 1952",
+    "sept 23, 1952",
+    "23/09/1952"
+   ],
+   "place": ""
+  },
+  "bd7527243eb2adcc2d6": {
+   "date": [
+    "1955",
+    "1955",
+    "1955",
+    "1955",
+    "1955",
+    "1955",
+    "1955",
+    "1955",
+    "1955"
+   ],
+   "place": ""
+  },
+  "bd7528efed86c148120": {
+   "date": [
+    "1956-03-15",
+    "15/3/1956",
+    "15 mars 1956",
+    "15 mars 1956",
+    "15. mars 1956",
+    "15. mars 1956",
+    "mars 15, 1956",
+    "mars 15, 1956",
+    "15/03/1956"
+   ],
+   "place": ""
+  },
+  "bd752e8e30e23af6f38": {
+   "date": [
+    "2002-06-21",
+    "21/6/2002",
+    "21 juin 2002",
+    "21 juin 2002",
+    "21. juin 2002",
+    "21. juin 2002",
+    "juin 21, 2002",
+    "juin 21, 2002",
+    "21/06/2002"
+   ],
+   "place": ""
+  },
+  "bd7532a79dc7cebeaa8": {
+   "date": [
+    "1925-09-12",
+    "12/9/1925",
+    "12 septembre 1925",
+    "12 sept 1925",
+    "12. septembre 1925",
+    "12. sept 1925",
+    "septembre 12, 1925",
+    "sept 12, 1925",
+    "12/09/1925"
+   ],
+   "place": "Reno, Washoe Co., NV, USA"
+  },
+  "bd75336b8f42dc72cbc": {
+   "date": [
+    "2000-01-25",
+    "25/1/2000",
+    "25 janvier 2000",
+    "25 janv 2000",
+    "25. janvier 2000",
+    "25. janv 2000",
+    "janvier 25, 2000",
+    "janv 25, 2000",
+    "25/01/2000"
+   ],
+   "place": ""
+  },
+  "bd75349209b0f2e5654": {
+   "date": [
+    "1925-09-26",
+    "26/9/1925",
+    "26 septembre 1925",
+    "26 sept 1925",
+    "26. septembre 1925",
+    "26. sept 1925",
+    "septembre 26, 1925",
+    "sept 26, 1925",
+    "26/09/1925"
+   ],
+   "place": ""
+  },
+  "bd753552afc540398d0": {
+   "date": [
+    "1946",
+    "1946",
+    "1946",
+    "1946",
+    "1946",
+    "1946",
+    "1946",
+    "1946",
+    "1946"
+   ],
+   "place": ""
+  },
+  "bd7535d4ca162cb2dce": {
+   "date": [
+    "vers 1949-06",
+    "vers 0/6/1949",
+    "vers juin 1949",
+    "vers juin 1949",
+    "vers juin 1949",
+    "vers juin 1949",
+    "vers juin 1949",
+    "vers juin 1949",
+    "vers 00/06/1949"
+   ],
+   "place": ""
+  },
+  "bd7536f6d067fc0893f": {
+   "date": [
+    "1927-02-17",
+    "17/2/1927",
+    "17 février 1927",
+    "17 févr 1927",
+    "17. février 1927",
+    "17. févr 1927",
+    "février 17, 1927",
+    "févr 17, 1927",
+    "17/02/1927"
+   ],
+   "place": ""
+  },
+  "bd75376da8616d3bb96": {
+   "date": [
+    "1950-01-30",
+    "30/1/1950",
+    "30 janvier 1950",
+    "30 janv 1950",
+    "30. janvier 1950",
+    "30. janv 1950",
+    "janvier 30, 1950",
+    "janv 30, 1950",
+    "30/01/1950"
+   ],
+   "place": ""
+  },
+  "bd753af24e41dd1fb68": {
+   "date": [
+    "1947-11-15",
+    "15/11/1947",
+    "15 novembre 1947",
+    "15 nov 1947",
+    "15. novembre 1947",
+    "15. nov 1947",
+    "novembre 15, 1947",
+    "nov 15, 1947",
+    "15/11/1947"
+   ],
+   "place": ""
+  },
+  "bd753b663797a1e1d18": {
+   "date": [
+    "1949-01-05",
+    "5/1/1949",
+    "5 janvier 1949",
+    "5 janv 1949",
+    "5. janvier 1949",
+    "5. janv 1949",
+    "janvier 5, 1949",
+    "janv 5, 1949",
+    "05/01/1949"
+   ],
+   "place": ""
+  },
+  "bd753c56f195aeb8f24": {
+   "date": [
+    "1950-07-27",
+    "27/7/1950",
+    "27 juillet 1950",
+    "27 juil 1950",
+    "27. juillet 1950",
+    "27. juil 1950",
+    "juillet 27, 1950",
+    "juil 27, 1950",
+    "27/07/1950"
+   ],
+   "place": ""
+  }
+ },
+ "name_formats": [
+  1,
+  2,
+  4,
+  5
+ ],
+ "persons": {
+  "0ONT6DJS5KD5W6EA1P": {
+   "default": "Smith, Ingeman",
+   "formats": {
+    "1": "Smith, Ingeman",
+    "2": "Ingeman Smith",
+    "4": "Ingeman",
+    "5": "Smith, Ingeman"
+   },
+   "names": [],
+   "sort": "Smith, Ingeman"
+  },
+  "2GMT6DXW6RJVMKLQEH": {
+   "default": "Smith, John Hjalmar",
+   "formats": {
+    "1": "Smith, John Hjalmar",
+    "2": "John Hjalmar Smith",
+    "4": "John Hjalmar",
+    "5": "Smith, John Hjalmar"
+   },
+   "names": [],
+   "sort": "Smith, John Hjalmar"
+  },
+  "3XMT6DJVLX4BSJ8T9B": {
+   "default": "Hansdotter, Kerstina",
+   "formats": {
+    "1": "Hansdotter, Kerstina",
+    "2": "Kerstina Hansdotter",
+    "4": "Kerstina",
+    "5": "Hansdotter, Kerstina"
+   },
+   "names": [],
+   "sort": "Hansdotter, Kerstina"
+  },
+  "48MT6DRK875RYW6APJ": {
+   "default": "Smith, Martin",
+   "formats": {
+    "1": "Smith, Martin",
+    "2": "Martin Smith",
+    "4": "Martin",
+    "5": "Smith, Martin"
+   },
+   "names": [],
+   "sort": "Smith, Martin"
+  },
+  "5XLT6DXJ1J9NNI3QNT": {
+   "default": "Streiffert, Anna",
+   "formats": {
+    "1": "Streiffert, Anna",
+    "2": "Anna Streiffert",
+    "4": "Anna",
+    "5": "Streiffert, Anna"
+   },
+   "names": [],
+   "sort": "Streiffert, Anna"
+  },
+  "60OT6D7XUEURYJRN78": {
+   "default": "Smith, Marjorie Alice",
+   "formats": {
+    "1": "Smith, Marjorie Alice",
+    "2": "Marjorie Alice Smith",
+    "4": "Marjorie Alice",
+    "5": "Smith, Marjorie Alice"
+   },
+   "names": [],
+   "sort": "Smith, Marjorie Alice"
+  },
+  "9YNT6DXDSDPO56MX19": {
+   "default": "Smith, Martin",
+   "formats": {
+    "1": "Smith, Martin",
+    "2": "Martin Smith",
+    "4": "Martin",
+    "5": "Smith, Martin"
+   },
+   "names": [],
+   "sort": "Smith, Martin"
+  },
+  "BSMT6D9XTIXAG0TCNL": {
+   "default": "Smith, Hanna",
+   "formats": {
+    "1": "Smith, Hanna",
+    "2": "Hanna Smith",
+    "4": "Hanna",
+    "5": "Smith, Hanna"
+   },
+   "names": [],
+   "sort": "Smith, Hanna"
+  },
+  "C1OT6DUBMZ3HAD998D": {
+   "default": "Green, Janis Elaine",
+   "formats": {
+    "1": "Green, Janis Elaine",
+    "2": "Janis Elaine Green",
+    "4": "Janis Elaine",
+    "5": "Green, Janis Elaine"
+   },
+   "names": [],
+   "sort": "Green, Janis Elaine"
+  },
+  "CLMT6DTNTB1PFIXZPC": {
+   "default": "Smith, Gus",
+   "formats": {
+    "1": "Smith, Gus",
+    "2": "Gus Smith",
+    "4": "Gus",
+    "5": "Smith, Gus"
+   },
+   "names": [],
+   "sort": "Smith, Gus"
+  },
+  "DHMT6D0PQJCVXWD1FT": {
+   "default": "Smith, Hjalmar",
+   "formats": {
+    "1": "Smith, Hjalmar",
+    "2": "Hjalmar Smith",
+    "4": "Hjalmar",
+    "5": "Smith, Hjalmar"
+   },
+   "names": [],
+   "sort": "Smith, Hjalmar"
+  },
+  "DJNT6D3IOTYV1HTLO1": {
+   "default": "Smith, Magnes",
+   "formats": {
+    "1": "Smith, Magnes",
+    "2": "Magnes Smith",
+    "4": "Magnes",
+    "5": "Smith, Magnes"
+   },
+   "names": [],
+   "sort": "Smith, Magnes"
+  },
+  "EMNT6DXUP8PCCU5MQG": {
+   "default": "Smith, Mason Michael",
+   "formats": {
+    "1": "Smith, Mason Michael",
+    "2": "Mason Michael Smith",
+    "4": "Mason Michael",
+    "5": "Smith, Mason Michael"
+   },
+   "names": [],
+   "sort": "Smith, Mason Michael"
+  },
+  "ETMT6DLEIYYGW8SHM5": {
+   "default": "Smith, Hans Peter",
+   "formats": {
+    "1": "Smith, Hans Peter",
+    "2": "Hans Peter Smith",
+    "4": "Hans Peter",
+    "5": "Smith, Hans Peter"
+   },
+   "names": [],
+   "sort": "Smith, Hans Peter"
+  },
+  "J0NT6D9BY50LEA4VGY": {
+   "default": "Smith, Gustaf Sr.",
+   "formats": {
+    "1": "Smith, Gustaf Sr.",
+    "2": "Gustaf Smith Sr.",
+    "4": "Gustaf",
+    "5": "Smith, Gustaf Sr."
+   },
+   "names": [],
+   "sort": "Smith, Gustaf Sr."
+  },
+  "K3NT6DMBYAXNTXOO3F": {
+   "default": "Smith, Carl Emil",
+   "formats": {
+    "1": "Smith, Carl Emil",
+    "2": "Carl Emil Smith",
+    "4": "Carl Emil",
+    "5": "Smith, Carl Emil"
+   },
+   "names": [],
+   "sort": "Smith, Carl Emil"
+  },
+  "NDNT6D8O7D3QRKP07N": {
+   "default": "Jones, Lillie Harriet",
+   "formats": {
+    "1": "Jones, Lillie Harriet",
+    "2": "Lillie Harriet Jones",
+    "4": "Lillie Harriet",
+    "5": "Jones, Lillie Harriet"
+   },
+   "names": [],
+   "sort": "Jones, Lillie Harriet"
+  },
+  "NQMT6DX5NIOGMEGJA3": {
+   "default": "Smith, Astrid Shermanna Augusta",
+   "formats": {
+    "1": "Smith, Astrid Shermanna Augusta",
+    "2": "Astrid Shermanna Augusta Smith",
+    "4": "Astrid Shermanna Augusta",
+    "5": "Smith, Astrid Shermanna Augusta"
+   },
+   "names": [],
+   "sort": "Smith, Astrid Shermanna Augusta"
+  },
+  "PGNT6DESJOESEQNP22": {
+   "default": "Smith, Keith Lloyd",
+   "formats": {
+    "1": "Smith, Keith Lloyd",
+    "2": "Keith Lloyd Smith",
+    "4": "Keith Lloyd",
+    "5": "Smith, Keith Lloyd"
+   },
+   "names": [],
+   "sort": "Smith, Keith Lloyd"
+  },
+  "PSNT6D0DDHJOBCFJWX": {
+   "default": "Smith, Edwin Michael",
+   "formats": {
+    "1": "Smith, Edwin Michael",
+    "2": "Edwin Michael Smith",
+    "4": "Edwin Michael",
+    "5": "Smith, Edwin Michael"
+   },
+   "names": [],
+   "sort": "Smith, Edwin Michael"
+  },
+  "RDMT6D6113RO3X299I": {
+   "default": "Smith, Eric Lloyd",
+   "formats": {
+    "1": "Smith, Eric Lloyd",
+    "2": "Eric Lloyd Smith",
+    "4": "Eric Lloyd",
+    "5": "Smith, Eric Lloyd"
+   },
+   "names": [],
+   "sort": "Smith, Eric Lloyd"
+  },
+  "RRNT6D5K0MU6QUAMAY": {
+   "default": "Ericsdotter, Marta",
+   "formats": {
+    "1": "Ericsdotter, Marta",
+    "2": "Marta Ericsdotter",
+    "4": "Marta",
+    "5": "Ericsdotter, Marta"
+   },
+   "names": [],
+   "sort": "Ericsdotter, Marta"
+  },
+  "RZLT6DH4XGWLSK1Q0Z": {
+   "default": "Smith, Craig Peter",
+   "formats": {
+    "1": "Smith, Craig Peter",
+    "2": "Craig Peter Smith",
+    "4": "Craig Peter",
+    "5": "Smith, Craig Peter"
+   },
+   "names": [],
+   "sort": "Smith, Craig Peter"
+  },
+  "SKNT6D7FA4WHUUE7Z6": {
+   "default": "Smith, Amber Marie",
+   "formats": {
+    "1": "Smith, Amber Marie",
+    "2": "Amber Marie Smith",
+    "4": "Amber Marie",
+    "5": "Smith, Amber Marie"
+   },
+   "names": [],
+   "sort": "Smith, Amber Marie"
+  },
+  "SQNT6DPEBXJPNWNCPX": {
+   "default": "Smith, Lloyd",
+   "formats": {
+    "1": "Smith, Lloyd",
+    "2": "Lloyd Smith",
+    "4": "Lloyd",
+    "5": "Smith, Lloyd"
+   },
+   "names": [],
+   "sort": "Smith, Lloyd"
+  },
+  "SVNT6DMAE9YEH6MICF": {
+   "default": "Horne, Darcy",
+   "formats": {
+    "1": "Horne, Darcy",
+    "2": "Darcy Horne",
+    "4": "Darcy",
+    "5": "Horne, Darcy"
+   },
+   "names": [],
+   "sort": "Horne, Darcy"
+  },
+  "SYMT6DIHTYHLWHEE2K": {
+   "default": "Smith, Kirsti Marie",
+   "formats": {
+    "1": "Smith, Kirsti Marie",
+    "2": "Kirsti Marie Smith",
+    "4": "Kirsti Marie",
+    "5": "Smith, Kirsti Marie"
+   },
+   "names": [],
+   "sort": "Smith, Kirsti Marie"
+  },
+  "UANT6D04R90NFDKTBP": {
+   "default": "Smith, Lars Peter",
+   "formats": {
+    "1": "Smith, Lars Peter",
+    "2": "Lars Peter Smith",
+    "4": "Lars Peter",
+    "5": "Smith, Lars Peter"
+   },
+   "names": [],
+   "sort": "Smith, Lars Peter"
+  },
+  "VENT6DO89X29B69M6": {
+   "default": "Adams, Janice Ann",
+   "formats": {
+    "1": "Adams, Janice Ann",
+    "2": "Janice Ann Adams",
+    "4": "Janice Ann",
+    "5": "Adams, Janice Ann"
+   },
+   "names": [],
+   "sort": "Adams, Janice Ann"
+  },
+  "VHNT6DQCEELKZP0M2W": {
+   "default": "Hansdotter, Anna",
+   "formats": {
+    "1": "Hansdotter, Anna",
+    "2": "Anna Hansdotter",
+    "4": "Anna",
+    "5": "Hansdotter, Anna"
+   },
+   "names": [],
+   "sort": "Hansdotter, Anna"
+  },
+  "VNMT6DM95BAHK1X04I": {
+   "default": "Ohman, Marjorie",
+   "formats": {
+    "1": "Ohman, Marjorie",
+    "2": "Marjorie Ohman",
+    "4": "Marjorie",
+    "5": "Ohman, Marjorie"
+   },
+   "names": [],
+   "sort": "Ohman, Marjorie"
+  },
+  "VVMT6D4M4VVILJ8Q1S": {
+   "default": "Nielsen, Herman Julius",
+   "formats": {
+    "1": "Nielsen, Herman Julius",
+    "2": "Herman Julius Nielsen",
+    "4": "Herman Julius",
+    "5": "Nielsen, Herman Julius"
+   },
+   "names": [],
+   "sort": "Nielsen, Herman Julius"
+  },
+  "W6NT6DAWXC9FUOHYI2": {
+   "default": "Smith, Emil",
+   "formats": {
+    "1": "Smith, Emil",
+    "2": "Emil Smith",
+    "4": "Emil",
+    "5": "Smith, Emil"
+   },
+   "names": [],
+   "sort": "Smith, Emil"
+  },
+  "X4NT6DHD3QU8ADPPZT": {
+   "default": "Smith, Ingeman",
+   "formats": {
+    "1": "Smith, Ingeman",
+    "2": "Ingeman Smith",
+    "4": "Ingeman",
+    "5": "Smith, Ingeman"
+   },
+   "names": [],
+   "sort": "Smith, Ingeman"
+  },
+  "XBNT6DUEXL3CM228BN": {
+   "default": "Jefferson, Elna",
+   "formats": {
+    "1": "Jefferson, Elna",
+    "2": "Elna Jefferson",
+    "4": "Elna",
+    "5": "Jefferson, Elna"
+   },
+   "names": [],
+   "sort": "Jefferson, Elna"
+  },
+  "XWNT6DP0HAPXFDCGY8": {
+   "default": "Smith, Hjalmar",
+   "formats": {
+    "1": "Smith, Hjalmar",
+    "2": "Hjalmar Smith",
+    "4": "Hjalmar",
+    "5": "Smith, Hjalmar"
+   },
+   "names": [],
+   "sort": "Smith, Hjalmar"
+  },
+  "Y5NT6DLKFG3SBM9QQ4": {
+   "default": "Perkins, Alice Paula",
+   "formats": {
+    "1": "Perkins, Alice Paula",
+    "2": "Alice Paula Perkins",
+    "4": "Alice Paula",
+    "5": "Perkins, Alice Paula"
+   },
+   "names": [],
+   "sort": "Perkins, Alice Paula"
+  },
+  "YMMT6DJYFFJ38JZTNN": {
+   "default": "Smith, Marjorie Lee",
+   "formats": {
+    "1": "Smith, Marjorie Lee",
+    "2": "Marjorie Lee Smith",
+    "4": "Marjorie Lee",
+    "5": "Smith, Marjorie Lee"
+   },
+   "names": [],
+   "sort": "Smith, Marjorie Lee"
+  },
+  "YONT6DJYH1B5NKQTR7": {
+   "default": "Smith, Ingar",
+   "formats": {
+    "1": "Smith, Ingar",
+    "2": "Ingar Smith",
+    "4": "Ingar",
+    "5": "Smith, Ingar"
+   },
+   "names": [],
+   "sort": "Smith, Ingar"
+  },
+  "YPNT6DU0BWARYZ2ZZM": {
+   "default": "Willard, Edwin",
+   "formats": {
+    "1": "Willard, Edwin",
+    "2": "Edwin Willard",
+    "4": "Edwin",
+    "5": "Willard, Edwin"
+   },
+   "names": [],
+   "sort": "Willard, Edwin"
+  },
+  "ZBMT6DX6U16KP4ESHL": {
+   "default": "Anderson, Jennifer",
+   "formats": {
+    "1": "Anderson, Jennifer",
+    "2": "Jennifer Anderson",
+    "4": "Jennifer",
+    "5": "Anderson, Jennifer"
+   },
+   "names": [],
+   "sort": "Anderson, Jennifer"
+  },
+  "ZUMT6D4W8L3JZLJ5I1": {
+   "default": "Michaels, Evelyn",
+   "formats": {
+    "1": "Michaels, Evelyn",
+    "2": "Evelyn Michaels",
+    "4": "Evelyn",
+    "5": "Michaels, Evelyn"
+   },
+   "names": [],
+   "sort": "Michaels, Evelyn"
+  },
+  "bd750d5cc7f5a094950": {
+   "default": "Erickson, Alvera C.",
+   "formats": {
+    "1": "Erickson, Alvera C.",
+    "2": "Alvera C. Erickson",
+    "4": "Alvera C.",
+    "5": "Erickson, Alvera C."
+   },
+   "names": [],
+   "sort": "Erickson, Alvera C."
+  },
+  "bd750fae3bf5fb52f41": {
+   "default": "Smith, Anna Louise",
+   "formats": {
+    "1": "Smith, Anna Louise",
+    "2": "Anna Louise Smith",
+    "4": "Anna Louise",
+    "5": "Smith, Anna Louise"
+   },
+   "names": [],
+   "sort": "Smith, Anna Louise"
+  },
+  "bd7510a06e063c4ebee": {
+   "default": "Smith, Elaine Marie",
+   "formats": {
+    "1": "Smith, Elaine Marie",
+    "2": "Elaine Marie Smith",
+    "4": "Elaine Marie",
+    "5": "Smith, Elaine Marie"
+   },
+   "names": [],
+   "sort": "Smith, Elaine Marie"
+  },
+  "bd751223f4c4504b316": {
+   "default": "Jones, Eli Harry",
+   "formats": {
+    "1": "Jones, Eli Harry",
+    "2": "Eli Harry Jones",
+    "4": "Eli Harry",
+    "5": "Jones, Eli Harry"
+   },
+   "names": [],
+   "sort": "Jones, Eli Harry"
+  },
+  "bd7515d66246e2e88dc": {
+   "default": "Morgan, Leroy Verl",
+   "formats": {
+    "1": "Morgan, Leroy Verl",
+    "2": "Leroy Verl Morgan",
+    "4": "Leroy Verl",
+    "5": "Morgan, Leroy Verl"
+   },
+   "names": [],
+   "sort": "Morgan, Leroy Verl"
+  },
+  "bd7517fd3fe2e5a5e14": {
+   "default": "Jones, Roberta Michele",
+   "formats": {
+    "1": "Jones, Roberta Michele",
+    "2": "Roberta Michele Jones",
+    "4": "Roberta Michele",
+    "5": "Jones, Roberta Michele"
+   },
+   "names": [],
+   "sort": "Jones, Roberta Michele"
+  },
+  "bd751ce66f940ce1e90": {
+   "default": "Jones, Frank Albert",
+   "formats": {
+    "1": "Jones, Frank Albert",
+    "2": "Frank Albert Jones",
+    "4": "Frank Albert",
+    "5": "Jones, Frank Albert"
+   },
+   "names": [],
+   "sort": "Jones, Frank Albert"
+  },
+  "bd751d970186c7c7b7c": {
+   "default": "Morgan, Margaret Ann",
+   "formats": {
+    "1": "Morgan, Margaret Ann",
+    "2": "Margaret Ann Morgan",
+    "4": "Margaret Ann",
+    "5": "Morgan, Margaret Ann"
+   },
+   "names": [],
+   "sort": "Morgan, Margaret Ann"
+  },
+  "bd7523ecb0767f5ad53": {
+   "default": "Shannon, Robert Alfred",
+   "formats": {
+    "1": "Shannon, Robert Alfred",
+    "2": "Robert Alfred Shannon",
+    "4": "Robert Alfred",
+    "5": "Shannon, Robert Alfred"
+   },
+   "names": [],
+   "sort": "Shannon, Robert Alfred"
+  },
+  "bd752570e6e5592b5c0": {
+   "default": "Shannon, Kelly Christine",
+   "formats": {
+    "1": "Shannon, Kelly Christine",
+    "2": "Kelly Christine Shannon",
+    "4": "Kelly Christine",
+    "5": "Shannon, Kelly Christine"
+   },
+   "names": [],
+   "sort": "Shannon, Kelly Christine"
+  },
+  "bd7525ee5481876d199": {
+   "default": "Shannon, Lisa Marie",
+   "formats": {
+    "1": "Shannon, Lisa Marie",
+    "2": "Lisa Marie Shannon",
+    "4": "Lisa Marie",
+    "5": "Shannon, Lisa Marie"
+   },
+   "names": [],
+   "sort": "Shannon, Lisa Marie"
+  },
+  "bd752686b30645aeaaf": {
+   "default": "Shannon, Matthew John",
+   "formats": {
+    "1": "Shannon, Matthew John",
+    "2": "Matthew John Shannon",
+    "4": "Matthew John",
+    "5": "Shannon, Matthew John"
+   },
+   "names": [],
+   "sort": "Shannon, Matthew John"
+  },
+  "bd7532b94e33af612c6": {
+   "default": "Smith, Warren Edward",
+   "formats": {
+    "1": "Smith, Warren Edward",
+    "2": "Warren Edward Smith",
+    "4": "Warren Edward",
+    "5": "Smith, Warren Edward"
+   },
+   "names": [],
+   "sort": "Smith, Warren Edward"
+  },
+  "bd7534a49f013482f95": {
+   "default": "Iverson, Alice Hannah",
+   "formats": {
+    "1": "Iverson, Alice Hannah",
+    "2": "Alice Hannah Iverson",
+    "4": "Alice Hannah",
+    "5": "Iverson, Alice Hannah"
+   },
+   "names": [],
+   "sort": "Iverson, Alice Hannah"
+  },
+  "bd75371353304125b3f": {
+   "default": "Watson, Evelyn Lucille",
+   "formats": {
+    "1": "Watson, Evelyn Lucille",
+    "2": "Evelyn Lucille Watson",
+    "4": "Evelyn Lucille",
+    "5": "Watson, Evelyn Lucille"
+   },
+   "names": [],
+   "sort": "Watson, Evelyn Lucille"
+  },
+  "bd7539fc2292e24045e": {
+   "default": "Smith, Marie Astri",
+   "formats": {
+    "1": "Smith, Marie Astri",
+    "2": "Marie Astri Smith",
+    "4": "Marie Astri",
+    "5": "Smith, Marie Astri"
+   },
+   "names": [],
+   "sort": "Smith, Marie Astri"
+  },
+  "bd753a6f5280a3a7985": {
+   "default": "Smith, Susan Elizabeth",
+   "formats": {
+    "1": "Smith, Susan Elizabeth",
+    "2": "Susan Elizabeth Smith",
+    "4": "Susan Elizabeth",
+    "5": "Smith, Susan Elizabeth"
+   },
+   "names": [],
+   "sort": "Smith, Susan Elizabeth"
+  },
+  "bd753c5922c1912e3b9": {
+   "default": "Smith, Karen Christine",
+   "formats": {
+    "1": "Smith, Karen Christine",
+    "2": "Karen Christine Smith",
+    "4": "Karen Christine",
+    "5": "Smith, Karen Christine"
+   },
+   "names": [],
+   "sort": "Smith, Karen Christine"
+  }
+ },
+ "places": {
+  "4ZLT6DVCWT9LTZRDCS": "Ronne, Bornholm, Denmark",
+  "61NT6D3G1JMOTO6Z7Y": "Grostorp, Kristianstad Lan, Sweden",
+  "67MT6DB6KWOVMBAXSY": "San Francisco, San Francisco Co., CA, USA",
+  "7JMT6DN2LOF54KXHTU": "Reno, Washoe Co., NV, USA",
+  "A9MT6DHVWGWRP59DEV": "Sweden",
+  "AANT6D026O5SHNUCDH": "Simrishamn, Kristianstad Lan, Sweden",
+  "AKMT6DMEYZDTG9J6DS": "Copenhagen, Denmark",
+  "BAOT6D1WY6J4O4ARRN": "San Ramon, Conta Costa Co., CA, USA",
+  "DYLT6DF4DX2MNZICJ8": "Hoya, Sweden",
+  "ELNT6DS8GN8WI7Z4SO": "Hayward, Alameda Co., CA, USA",
+  "FBNT6DL92NDY0Z5SGP": "Santa Rosa, Sonoma Co., CA, USA",
+  "GWNT6D12ZV06PK969X": "Sacramento, Sacramento Co., CA, USA",
+  "HFNT6D12ZC0KOWY69T": "Fremont, Alameda Co., CA, USA",
+  "HINT6DP8JGGL0KKB8J": "Loderup, Malmous Lan, Sweden",
+  "IEOT6DOW3RE8AQ94HH": "Bí",
+  "LTNT6DKZ5CR8PZSVUS": "San Jose, Santa Clara Co., CA, USA",
+  "PUNT6D1XHS0DJW9QP6": "UC Berkeley, CA, USA",
+  "PXMT6DBL0WSBL76WD7": "Smestorp, Kristianstad Lan, Sweden",
+  "QBOT6DN7UCCTZQ055": "Woodland, Yolo Co., CA, USA",
+  "QJMT6DGII29FWCPX2E": "Ronne Bornholm, Denmark",
+  "R8MT6DRIZVNRYDK0VN": "Tommarp, Kristianstad Lan, Sweden",
+  "RPMT6DTQR8J7LK98HJ": "Denver, Denver Co., CO, USA",
+  "S1NT6DPOBYC1JGMR1P": "Sparks, Washoe Co., NV, USA",
+  "XLNT6DUONITFPPEGVH": "Community Presbyterian Church, Danville, CA, USA",
+  "XSMT6DNISHYRCR1E78": "Gladsax, Kristianstad Lan, Sweden",
+  "cef23a81ba8c837cc364895d88": "Kristianstad Lan, Sweden",
+  "cef23c1ee8b7da58c764e88c637": "Malmous Lan, Sweden",
+  "cef2418f9333e16e00f6ce2eb14": "Denmark",
+  "cef2428d9dd233688ea3ed3cc24": "Bornholm, Denmark",
+  "cef2438892244290ca7fb5750": "USA",
+  "cef243fb5634559442323368f63": "CA, USA",
+  "cef244224d14af0273799b281e": "CO, USA",
+  "cef24468f6e3a984bf57967e95d": "NV, USA",
+  "cef245b044820b7405a1180f298": "Alameda Co., CA, USA",
+  "cef246117947f75e54c09680419": "Sacramento Co., CA, USA",
+  "cef24668db23c27d421f51c667d": "San Francisco Co., CA, USA",
+  "cef246c95c132bcf6a0255d4d17": "Santa Clara Co., CA, USA",
+  "cef2478a94b48a58d3be6a10493": "Conta Costa Co., CA, USA",
+  "cef24b7a76efa8b9d98d67ea5a": "Sonoma Co., CA, USA",
+  "cef24c2e3592e759b7797f95465": "Yolo Co., CA, USA",
+  "cef24d930653dc59ec3a36510e4": "Danville, CA, USA",
+  "cef24ffc57f28a50ea65f0af645": "Denver Co., CO, USA",
+  "cef2513e057732c3f27780750d": "Washoe Co., NV, USA"
+ },
+ "strings": {
+  "bce": "%s avant le calendrier",
+  "calendars": [
+   "",
+   "Julien",
+   "Hébraïque",
+   "Républicain",
+   "Persan",
+   "Hégirien",
+   "Suédois"
+  ],
+  "comma": ",",
+  "dhformat": "%d/%m/%Y",
+  "french": [
+   "",
+   "Vendémiaire",
+   "Brumaire",
+   "Frimaire",
+   "Nivôse",
+   "Pluviôse",
+   "Ventôse",
+   "Germinal",
+   "Floréal",
+   "Prairial",
+   "Messidor",
+   "Thermidor",
+   "Fructidor",
+   "Sansculottides"
+  ],
+  "hebrew": [
+   "",
+   "Tishri",
+   "Heshvan",
+   "Kislev",
+   "Tevet",
+   "Shevat",
+   "Adar I",
+   "Adar II",
+   "Nissan",
+   "Iyar",
+   "Sivan",
+   "Tammouz",
+   "Av",
+   "Eloul"
+  ],
+  "inflected": false,
+  "islamic": [
+   "",
+   "Mouharram",
+   "Safar",
+   "Rabî`al-awwal",
+   "Rabi`a ath-thani",
+   "joumada al oula",
+   "Joumada ath-thania",
+   "Rajab",
+   "Chaabane",
+   "Ramadan",
+   "Chawwal",
+   "Dhou al qi`da",
+   "Dhou al hijja"
+  ],
+  "long_months": [
+   "",
+   "janvier",
+   "février",
+   "mars",
+   "avril",
+   "mai",
+   "juin",
+   "juillet",
+   "août",
+   "septembre",
+   "octobre",
+   "novembre",
+   "décembre"
+  ],
+  "modifiers": [
+   "",
+   "avant ",
+   "après ",
+   "vers ",
+   "",
+   "",
+   "",
+   "de ",
+   "à "
+  ],
+  "name_keywords": {
+   "0m": "principal[pre]",
+   "0y": "patronyme[pre]",
+   "1m": "principal[nom]",
+   "1y": "patronyme[nom]",
+   "2m": "principal[con]",
+   "2y": "patronyme[con]",
+   "c": "usuel",
+   "f": "prénom",
+   "g": "nomdit",
+   "i": "Initiales",
+   "l": "nom de famille",
+   "m": "principal",
+   "n": "surnom",
+   "o": "paspatronyme",
+   "p": "préfixe",
+   "q": "nomsdefamillebrut",
+   "r": "reste",
+   "s": "suffixe",
+   "t": "titre",
+   "x": "courant",
+   "y": "patronyme"
+  },
+  "newyear": [
+   "",
+   "Mar1",
+   "Mar25",
+   "Sep1"
+  ],
+  "persian": [
+   "",
+   "Farvardin",
+   "Ordibehešt",
+   "Khordâd",
+   "Tir",
+   "Mordâd",
+   "Šahrivar",
+   "Mehr",
+   "Âbân",
+   "Âzar",
+   "Dey",
+   "Bahman",
+   "Esfand"
+  ],
+  "qualifiers": [
+   "",
+   "estimée ",
+   "calculée "
+  ],
+  "short_months": [
+   "",
+   "janv",
+   "févr",
+   "mars",
+   "avril",
+   "mai",
+   "juin",
+   "juil",
+   "août",
+   "sept",
+   "oct",
+   "nov",
+   "déc"
+  ],
+  "templates": {
+   "{date_quality}between {date_start} and {date_stop}{nonstd_calendar_and_ny}": "{date_quality}entre {date_start} et {date_stop}{nonstd_calendar_and_ny}",
+   "{date_quality}from {date_start} to {date_stop}{nonstd_calendar_and_ny}": "{date_quality}de {date_start} à {date_stop}{nonstd_calendar_and_ny}",
+   "{date_quality}{noncompound_modifier}{date}{nonstd_calendar_and_ny}": "{date_quality}{noncompound_modifier}{date}{nonstd_calendar_and_ny}",
+   "{day:d} {long_month} {year}": "{day:d} {long_month} {year}",
+   "{day:d} {short_month} {year}": "{day:d} {short_month} {year}",
+   "{long_month} {day:d}, {year}": "{long_month} {day:d}, {year}",
+   "{short_month} {day:d}, {year}": "{short_month} {day:d}, {year}"
+  }
+ }
+}

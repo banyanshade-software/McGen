@@ -13,6 +13,9 @@
     </researcher>
     <mediapath>../..</mediapath>
   </header>
+  <name-formats>
+    <format number="-1" name="Usuel" fmt_str="Given SURNAME, suffix (common)" active="1"/>
+  </name-formats>
   <tags>
     <tag handle="_tag0001" change="1798000000" name="Test" color="#ff0000000000" priority="0"/>
   </tags>
@@ -49,6 +52,21 @@
       <type>Occupation</type>
       <datespan start="1930" stop="1960"/>
       <description>Cultivateur</description>
+    </event>
+    <event handle="_ev_marriage2" change="1798000000" id="E0018">
+      <type>Marriage</type>
+      <dateval val="1945-04-07"/>
+      <place hlink="_pl_montfleury"/>
+      <citationref hlink="_cit_marriage2"/>
+    </event>
+    <event handle="_ev_death_octave" change="1798000000" id="E0019">
+      <type>Death</type>
+      <dateval val="1990-11-03"/>
+      <place hlink="_pl_valbrune"/>
+    </event>
+    <event handle="_ev_birth_clemence" change="1798000000" id="E0020">
+      <type>Birth</type>
+      <dateval val="1947"/>
     </event>
     <event handle="_ev_custom" change="1798000000" id="E0007">
       <type>Conscription</type>
@@ -111,8 +129,12 @@
       <eventref hlink="_ev_death_jean" role="Primary"/>
       <eventref hlink="_ev_occupation" role="Primary"/>
       <eventref hlink="_ev_custom" role="Primary"/>
+      <objref hlink="_o_acte_mariage">
+        <region corner1_x="15" corner1_y="25" corner2_x="35" corner2_y="45"/>
+      </objref>
       <attribute type="Nickname" value="Le petit"/>
       <parentin hlink="_f_testard_exemplar"/>
+      <noteref hlink="_n_person_anatole"/>
       <tagref hlink="_tag0001"/>
     </person>
     <person handle="_p_zephirine" change="1798000000" id="I0002">
@@ -127,6 +149,7 @@
       </name>
       <eventref hlink="_ev_birth_marie" role="Primary"/>
       <parentin hlink="_f_testard_exemplar"/>
+      <parentin hlink="_f_brosse_exemplar"/>
     </person>
     <person handle="_p_octave" change="1798000000" id="I0003">
       <gender>M</gender>
@@ -135,6 +158,7 @@
         <surname>Testard</surname>
       </name>
       <eventref hlink="_ev_birth_paul" role="Primary"/>
+      <eventref hlink="_ev_death_octave" role="Primary"/>
       <childof hlink="_f_testard_exemplar"/>
     </person>
     <person handle="_p_temoin" change="1798000000" id="I0004">
@@ -145,6 +169,7 @@
       </name>
       <eventref hlink="_ev_marriage" role="Witness"/>
       <eventref hlink="_ev_birth_jean" role="Informant"/>
+      <personref hlink="_p_octave" rel="Parrain"/>
     </person>
     <person handle="_p_dates" change="1798000000" id="I0005">
       <gender>U</gender>
@@ -163,6 +188,29 @@
       <eventref hlink="_ev_swedish" role="Primary"/>
       <eventref hlink="_ev_newyear" role="Primary"/>
     </person>
+    <person handle="_p_basile" change="1798000000" id="I0006">
+      <gender>M</gender>
+      <name type="Birth Name" display="-1">
+        <first>Basile Achille</first>
+        <call>Achille</call>
+        <surname prefix="de" connector="-">La Brosse</surname>
+        <surname prim="0">Fictier</surname>
+        <suffix>fils</suffix>
+        <title>Me</title>
+        <nick>Bazou</nick>
+      </name>
+      <parentin hlink="_f_brosse_exemplar"/>
+    </person>
+    <person handle="_p_clemence" change="1798000000" id="I0007">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Clémence</first>
+        <surname prefix="de" connector="-">La Brosse</surname>
+        <surname prim="0">Fictier</surname>
+      </name>
+      <eventref hlink="_ev_birth_clemence" role="Primary"/>
+      <childof hlink="_f_brosse_exemplar"/>
+    </person>
   </people>
   <families>
     <family handle="_f_testard_exemplar" change="1798000000" id="F0001">
@@ -171,6 +219,15 @@
       <mother hlink="_p_zephirine"/>
       <eventref hlink="_ev_marriage" role="Family"/>
       <childref hlink="_p_octave"/>
+    </family>
+    <family handle="_f_brosse_exemplar" change="1798000000" id="F0002">
+      <rel type="Married"/>
+      <father hlink="_p_basile"/>
+      <mother hlink="_p_zephirine"/>
+      <eventref hlink="_ev_marriage2" role="Family">
+        <citationref hlink="_cit_marriage2"/>
+      </eventref>
+      <childref hlink="_p_clemence" frel="Adopted"/>
     </family>
   </families>
   <citations>
@@ -189,6 +246,11 @@
         <region corner1_x="10" corner1_y="20" corner2_x="60" corner2_y="80"/>
       </objref>
       <sourceref hlink="_s_ec_valbrune"/>
+    </citation>
+    <citation handle="_cit_marriage2" change="1798000000" id="C0003">
+      <page>Mariages 1945, acte n° 4</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_s_ec_montfleury"/>
     </citation>
   </citations>
   <sources>
@@ -237,6 +299,9 @@
     </note>
     <note handle="_n_transcr_marriage" change="1798000000" id="N0002" type="Transcript">
       <text>L'an mil neuf cent trente, le vingt septembre, ont comparu Testard Anatole Gédéon et Exemplar Zéphirine…</text>
+    </note>
+    <note handle="_n_person_anatole" change="1798000000" id="N0003" type="Person Note">
+      <text>Cultivateur à Valbrune, puis maire de la commune.</text>
     </note>
   </notes>
 </database>

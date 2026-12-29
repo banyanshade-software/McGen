@@ -33,6 +33,15 @@
 - (NSInteger)stopMonth { return [self datevalAtIndex:5]; }
 - (NSInteger)stopYear { return [self datevalAtIndex:6]; }
 
+- (BOOL)slash { return [self datevalAtIndex:3] != 0; }
+- (BOOL)stopSlash { return [self datevalAtIndex:7] != 0; }
+
+- (id)newYear
+{
+    id v = self.json[@"newyear"];
+    return ([v isKindOfClass:[NSNumber class]] || [v isKindOfClass:[NSArray class]]) ? v : @0;
+}
+
 - (BOOL)isCompound
 {
     return self.modifier == MGDateModifierRange || self.modifier == MGDateModifierSpan;

@@ -2,8 +2,11 @@
 //  MGPersonSheetViewController.h
 //  McGen
 //
-//  Panneau de droite : fiche de la personne active. L0.2 : version minimale (identité,
-//  naissance, décès, famille avec noms cliquables). Fiche complète en L0.3.
+//  Panneau de droite : fiche de la personne active (specs détaillées §6.9) — en-tête avec
+//  photo, famille, détails, chronologie des faits avec leurs sources. Un seul texte
+//  (NSTextView) : sélectionnable, à la mise en page fluide ; les noms sont des liens
+//  « mcgen://person/<handle> » et les titres de section des liens de repli.
+//  La petite carte (L0.7) et l'aperçu des actes au survol (L0.4) viendront s'y ajouter.
 //
 
 #import <Cocoa/Cocoa.h>
@@ -11,7 +14,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MGPersonSheetViewController : NSViewController
+@interface MGPersonSheetViewController : NSViewController <NSTextViewDelegate>
 
 - (instancetype)initWithSession:(MGTreeSession *)session;
 
@@ -19,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) void (^personChosen)(NSString *handle);
 
 - (void)showPerson:(nullable NSString *)handle;
+
+/// Texte affiché (pour les tests et l'accessibilité).
+@property (nonatomic, readonly) NSAttributedString *renderedText;
 
 @end
 

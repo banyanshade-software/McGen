@@ -22,14 +22,14 @@
     XCTAssertEqualObjects(db.treeName, @"cases");
     XCTAssertEqual(db.schemaVersion, 21);
     XCTAssertTrue(db.readOnly);
-    XCTAssertEqual([db countOfKind:MGObjectKindPerson], 5u);
-    XCTAssertEqual([db countOfKind:MGObjectKindFamily], 1u);
-    XCTAssertEqual([db countOfKind:MGObjectKindEvent], 17u);
+    XCTAssertEqual([db countOfKind:MGObjectKindPerson], 7u);
+    XCTAssertEqual([db countOfKind:MGObjectKindFamily], 2u);
+    XCTAssertEqual([db countOfKind:MGObjectKindEvent], 20u);
     XCTAssertEqual([db countOfKind:MGObjectKindPlace], 4u);
-    XCTAssertEqual([db countOfKind:MGObjectKindCitation], 2u);
+    XCTAssertEqual([db countOfKind:MGObjectKindCitation], 3u);
     XCTAssertEqual([db countOfKind:MGObjectKindSource], 2u);
     XCTAssertEqual([db countOfKind:MGObjectKindMedia], 1u);
-    XCTAssertEqual([db countOfKind:MGObjectKindNote], 2u);
+    XCTAssertEqual([db countOfKind:MGObjectKindNote], 3u);
     XCTAssertEqual([db countOfKind:MGObjectKindRepository], 1u);
     XCTAssertEqual([db countOfKind:MGObjectKindTag], 1u);
 }
@@ -241,7 +241,7 @@
 {
     MGGrampsDatabase *db = MGOpenFixture(self, @"cases");
     NSArray<MGPersonSummary *> *summaries = [db personSummaries];
-    XCTAssertEqual(summaries.count, 5u);
+    XCTAssertEqual(summaries.count, 7u);
     MGPersonSummary *jean = nil;
     for (MGPersonSummary *s in summaries) if ([s.grampsID isEqualToString:@"I0001"]) jean = s;
     XCTAssertEqualObjects(jean.givenName, @"Anatole Gédéon");

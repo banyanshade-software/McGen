@@ -567,6 +567,7 @@ Journalisation : `os_log`, sous-système `fr.mcgen` **[Défaut]**, catégories `
 - **Fixtures** : bases générées par un script Python exécuté avec le Python de Gramps.app (`gramps.gen` importable), couvrant tous les types d'objets, des dates exotiques, des médias relatifs et absolus, des objets à clés inconnues ; plus une copie anonymisée d'une base réelle.
 - **Aller-retour** : base modifiée par McGen → contrôle par Gramps en ligne de commande (outil « Vérifier et réparer » : `GRAMPSHOME=<répertoire> /Applications/Gramps.app/Contents/MacOS/Gramps -y -O <arbre> -a tool -p name=check` **[vérifié]** ; Gramps répond « Aucune erreur trouvée… » ; un `GRAMPSHOME` temporaire isole la configuration de l'utilisateur) → aucune correction attendue. Contrôle complémentaire : export XML Gramps de la base avant et après une modification nulle → identique.
 - **Concurrence** : base ouverte dans Gramps → McGen détecte le verrou ; et inversement.
+- **Affichage** **[fait en L0.3]** : `Fixtures/make-expected.sh` installe dans un `GRAMPSHOME` temporaire un petit outil Gramps en ligne de commande (`tools/gramps-oracle`), qui écrit dans `Fixtures/expected/<base>.json` ce que Gramps affiche en français : chaque date dans les 9 formats, chaque nom dans tous les formats (y compris personnalisés), chaque lieu. `MGDisplayFormatterTests` compare `MGDisplayFormatter` à ces textes (plus de 50 000 sur la base d'exemple) : aucun écart toléré.
 
 ### 11.3 Intégration continue
 

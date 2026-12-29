@@ -4,6 +4,7 @@
 //
 
 #import "MGTreeSession.h"
+#import "MGGrampsConfig.h"
 
 static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
 
@@ -19,6 +20,8 @@ static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
         _lock = lock;
         _isCloud = isCloud;
         _history = [[MGNavigationHistory alloc] init];
+        _formatter = [[MGDisplayFormatter alloc] initWithConfig:[MGGrampsConfig defaultConfig] database:database];
+        _factService = [[MGFactService alloc] initWithDatabase:database];
 
         NSArray<MGPersonSummary *> *summaries = [database personSummaries];
         NSMutableDictionary *byHandle = [NSMutableDictionary dictionaryWithCapacity:summaries.count];
