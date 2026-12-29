@@ -35,6 +35,7 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 @implementation MGPersonSheetViewController {
     NSMutableAttributedString *_text;
+    NSArray<NSTextBlock *> *_cellBlocks;   // cellule où placer les paragraphes (colonne de gauche de l'en-tête)
     CGFloat _renderedWidth;
 }
 
@@ -201,6 +202,11 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 - (void)newParagraph:(NSParagraphStyle *)style
 {
+    if (_cellBlocks && !style.textBlocks.count) {
+        NSMutableParagraphStyle *ps = [style mutableCopy];
+        ps.textBlocks = _cellBlocks;
+        style = ps;
+    }
     NSUInteger start = _text.length;
     [self append:@"\n" attributes:self.body];
     // Le style s'applique au paragraphe qui vient de se terminer.
@@ -333,11 +339,10 @@ static NSString *const MGLinkScheme = @"mcgen";
         NSArray<MGFact *> *facts = [self.session.factService factsForPersonHandle:person.handle includeContext:YES];
         MGFamilyInfo *family = [self.session.factService familyInfoForPersonHandle:person.handle];
         MGFactService *service = self.session.factService;
-        [self renderHeader:person facts:facts];
+        [self renderHeader:person facts:facts family:family];
         [self renderActs:[service actsForPersonHandle:person.handle facts:facts]];
         [self renderOccupations:[service occupationsForPersonHandle:person.handle facts:facts]];
         [self renderChronology:facts person:person];
-        [self renderFamily:family person:person];
         [self renderDetails:person];
     }
     [self.textView.textStorage setAttributedString:_text];
@@ -360,9 +365,9 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 #pragma mark En-tête
 
-/// En-tête : nom, sexe · n° · étiquettes, naissance et décès ; à droite, la petite carte des
-/// lieux de la personne (carrée), s'il y en a.
-- (void)renderHeader:(MGPerson *)person facts:(NSArray<MGFact *> *)facts
+/// En-tête : nom, sexe · n° · étiquettes, naissance et décès, puis la famille ; à droite, la
+/// petite carte des lieux de la personne (carrée), s'il y en a.
+- (void)renderHeader:(MGPerson *)person facts:(NSArray<MGFact *> *)facts family:(MGFamilyInfo *)family
 {
     NSArray *pins = [self mapPinsForFacts:facts];
     NSTextTableBlock *textCell = nil, *mapCell = nil;
@@ -417,6 +422,10 @@ static NSString *const MGLinkScheme = @"mcgen";
             [self newParagraph:style(2)];
         }
     }
+    // La famille, juste sous le nom (dans la colonne de gauche quand il y a une carte).
+    _cellBlocks = textCell ? @[textCell] : nil;
+    [self renderFamily:family person:person];
+    _cellBlocks = nil;
     if (mapCell) {
         [self appendMapForPerson:person pins:pins side:side cell:mapCell];
         // Fin du tableau : paragraphe vide hors bloc.
