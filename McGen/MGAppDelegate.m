@@ -222,6 +222,8 @@ static const NSUInteger MGMaxRecentDatabases = 10;
     NSMenu *editMenu = [[NSMenu alloc] initWithTitle:@"Édition"];
     [editMenu addItemWithTitle:@"Copier" action:@selector(copy:) keyEquivalent:@"c"];
     [editMenu addItemWithTitle:@"Tout sélectionner" action:@selector(selectAll:) keyEquivalent:@"a"];
+    [editMenu addItem:[NSMenuItem separatorItem]];
+    [editMenu addItemWithTitle:@"Rechercher une personne…" action:@selector(findPerson:) keyEquivalent:@"f"];
     [mainMenu addItemWithTitle:@"Édition" action:nil keyEquivalent:@""].submenu = editMenu;
 
     NSMenu *viewMenu = [[NSMenu alloc] initWithTitle:@"Présentation"];

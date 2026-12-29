@@ -34,6 +34,8 @@ typedef NS_ENUM(NSInteger, MGLeftPane) {
 - (IBAction)goHome:(nullable id)sender;
 /// sender : NSSegmentedControl (segment choisi) ou NSMenuItem (tag = MGLeftPane).
 - (IBAction)selectLeftPane:(nullable id)sender;
+/// ⌘F : onglet Liste, focus sur le champ de recherche.
+- (IBAction)findPerson:(nullable id)sender;
 
 @end
 

@@ -28,13 +28,8 @@ static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
         NSMutableDictionary *byHandle = [NSMutableDictionary dictionaryWithCapacity:summaries.count];
         for (MGPersonSummary *s in summaries) byHandle[s.handle] = s;
         _summariesByHandle = byHandle;
-        _sortedSummaries = [summaries sortedArrayUsingComparator:^NSComparisonResult(MGPersonSummary *a, MGPersonSummary *b) {
-            NSComparisonResult r = [a.surname localizedStandardCompare:b.surname];
-            if (r != NSOrderedSame) return r;
-            r = [a.givenName localizedStandardCompare:b.givenName];
-            if (r != NSOrderedSame) return r;
-            return [a.grampsID localizedStandardCompare:b.grampsID];
-        }];
+        _personIndex = [[MGPersonIndex alloc] initWithSummaries:summaries];
+        _sortedSummaries = _personIndex.orderedPersons;
     }
     return self;
 }

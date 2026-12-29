@@ -2,8 +2,9 @@
 //  MGPersonListViewController.h
 //  McGen
 //
-//  Onglet « Liste » du panneau de gauche : index des personnes (L0.2, version simple ;
-//  regroupement par patronyme et recherche en L0.5).
+//  Onglet « Liste » du panneau de gauche (specs détaillées §6.7) : index des personnes groupé
+//  par patronyme, avec un champ de recherche incrémentale au-dessus (nom, prénoms, identifiant,
+//  année ; insensible à la casse et aux accents).
 //
 
 #import <Cocoa/Cocoa.h>
@@ -11,7 +12,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MGPersonListViewController : NSViewController
+@interface MGPersonListViewController : NSViewController <NSSearchFieldDelegate>
 
 - (instancetype)initWithSession:(MGTreeSession *)session;
 
@@ -20,6 +21,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Sélectionne et rend visible une personne (sans rappeler personChosen).
 - (void)revealPerson:(nullable NSString *)handle;
+
+/// Donne le focus au champ de recherche (⌘F).
+- (void)focusSearchField;
+
+/// Recherche courante (pour les tests) et groupes affichés.
+@property (nonatomic, copy) NSString *searchText;
+@property (nonatomic, readonly) NSArray<MGPersonGroup *> *displayedGroups;
 
 @end
 

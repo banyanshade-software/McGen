@@ -22,6 +22,22 @@ NSString *const MGSQLiteErrorCodeKey = @"MGSQLiteErrorCode";
 @end
 
 @implementation MGPersonSummary
+- (instancetype)initWithHandle:(NSString *)handle grampsID:(NSString *)grampsID givenName:(NSString *)givenName
+                       surname:(NSString *)surname gender:(MGGender)gender
+                     birthDate:(MGDate *)birthDate deathDate:(MGDate *)deathDate
+{
+    self = [super init];
+    if (self) {
+        _handle = [handle copy];
+        _grampsID = [grampsID copy];
+        _givenName = [givenName copy];
+        _surname = [surname copy];
+        _gender = gender;
+        _birthDate = birthDate;
+        _deathDate = deathDate;
+    }
+    return self;
+}
 - (NSString *)description
 {
     return [NSString stringWithFormat:@"<MGPersonSummary %@ %@ %@>", self.grampsID, self.surname, self.givenName];

@@ -35,6 +35,9 @@ FOUNDATION_EXPORT NSString *const MGSQLiteErrorCodeKey;
 @property (nonatomic, readonly) MGGender gender;
 @property (nonatomic, readonly, nullable) MGDate *birthDate;
 @property (nonatomic, readonly, nullable) MGDate *deathDate;
+- (instancetype)initWithHandle:(NSString *)handle grampsID:(NSString *)grampsID givenName:(NSString *)givenName
+                       surname:(NSString *)surname gender:(MGGender)gender
+                     birthDate:(nullable MGDate *)birthDate deathDate:(nullable MGDate *)deathDate;
 @end
 
 /// Lien inverse : l'objet `handle` (de classe Gramps `grampsClass`) référence l'objet demandé.

@@ -405,11 +405,11 @@ static NSString *const MGLinkScheme = @"mcgen";
     if (img) {
         switch ([loader availabilityOfMedia:img.media]) {
             case MGMediaMissing:
-                emptyText = @"Image introuvable";
+                emptyText = size.width < 80 ? @"⚠︎" : @"Image introuvable";
                 break;
             case MGMediaRemote:
                 if (![loader imageForMedia:img.media maxPixelSize:MGActImagePreviewPixelSize]) {
-                    emptyText = @"Chargement…";
+                    emptyText = size.width < 80 ? @"…" : @"Chargement…";
                     __weak typeof(self) weakSelf = self;
                     [loader loadRemoteMedia:img.media completion:^(BOOL success) {
                         typeof(self) strongSelf = weakSelf;
@@ -423,7 +423,7 @@ static NSString *const MGLinkScheme = @"mcgen";
                 // fallthrough : déjà chargée
             case MGMediaAvailable:
                 image = [loader copyImageForMediaRef:img.mediaRef media:img.media region:YES maxPixelSize:MGActImagePreviewPixelSize];
-                if (!image) emptyText = @"Image illisible";
+                if (!image) emptyText = size.width < 80 ? @"⚠︎" : @"Image illisible";
                 break;
         }
     }

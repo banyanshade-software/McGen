@@ -263,6 +263,13 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     [[NSUserDefaults standardUserDefaults] setInteger:pane forKey:MGLeftPaneDefaultsKey];
 }
 
+- (IBAction)findPerson:(id)sender
+{
+    // La recherche est dans l'onglet Liste.
+    [self showLeftPane:MGLeftPaneList];
+    [self.listController focusSearchField];
+}
+
 - (IBAction)selectLeftPane:(id)sender
 {
     NSInteger pane = [sender isKindOfClass:[NSSegmentedControl class]] ? [sender selectedSegment] : [sender tag];

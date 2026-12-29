@@ -12,6 +12,7 @@
 #import "MGDisplayFormatter.h"
 #import "MGFactService.h"
 #import "MGActImageLoader.h"
+#import "MGPersonIndex.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -34,6 +35,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) MGActImageLoader *actImages;
 
 /// Index des personnes, trié par nom puis prénoms.
+/// Index des personnes (groupes par patronyme, recherche).
+@property (nonatomic, readonly) MGPersonIndex *personIndex;
+/// Toutes les personnes, dans l'ordre de l'index.
 @property (nonatomic, readonly) NSArray<MGPersonSummary *> *sortedSummaries;
 - (nullable MGPersonSummary *)summaryForHandle:(NSString *)handle;
 
