@@ -6,6 +6,8 @@
 #import "MGPersonSheetViewController.h"
 #import "MGFactDescriber.h"
 #import "MGGrampsEnums.h"
+#import <objc/runtime.h>
+#import <ImageIO/ImageIO.h>
 
 static NSString *const MGCollapsedSectionsKey = @"MGSheetCollapsedSections";
 static NSString *const MGLinkScheme = @"mcgen";
@@ -18,6 +20,7 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 @implementation MGPersonSheetViewController {
     NSMutableAttributedString *_text;
+    CGFloat _renderedWidth;
 }
 
 - (instancetype)initWithSession:(MGTreeSession *)session
@@ -46,6 +49,18 @@ static NSString *const MGLinkScheme = @"mcgen";
     tv.automaticLinkDetectionEnabled = NO;
     self.textView = tv;
     self.view = scroll;
+}
+
+- (void)viewDidLayout
+{
+    [super viewDidLayout];
+    // La taille des cases d'actes suit la largeur du panneau.
+    CGFloat w = self.view.bounds.size.width;
+    if (self.currentHandle && fabs(w - _renderedWidth) > 12) {
+        NSPoint origin = self.textView.enclosingScrollView.contentView.bounds.origin;
+        [self render];
+        [self.textView scrollPoint:origin];
+    }
 }
 
 - (NSAttributedString *)renderedText
@@ -134,6 +149,14 @@ static NSString *const MGLinkScheme = @"mcgen";
     NSString *arg = url.path.length > 1 ? [url.path substringFromIndex:1] : @"";
     if ([url.host isEqualToString:@"person"] && arg.length) {
         if (self.personChosen) self.personChosen(arg);
+    } else if ([url.host isEqualToString:@"transcript"] && arg.length) {
+        MGNote *note = [self.session.database noteWithHandle:arg];
+        if (note) [self showTranscript:note atCharIndex:charIndex];
+    } else if ([url.host isEqualToString:@"media"] && arg.length) {
+        // En attendant la visionneuse (L0.4) : ouverture dans l'application par défaut.
+        MGMedia *media = [self.session.database mediaWithHandle:arg];
+        NSURL *file = media ? [self.session.database resolvedURLForMediaPath:media.path] : nil;
+        if (file.isFileURL) [[NSWorkspace sharedWorkspace] openURL:file];
     } else if ([url.host isEqualToString:@"toggle"] && arg.length) {
         NSMutableArray *collapsed = [[[NSUserDefaults standardUserDefaults] arrayForKey:MGCollapsedSectionsKey] ?: @[] mutableCopy];
         if ([collapsed containsObject:arg]) [collapsed removeObject:arg];
@@ -188,16 +211,20 @@ static NSString *const MGLinkScheme = @"mcgen";
 - (void)render
 {
     _text = [[NSMutableAttributedString alloc] init];
+    _renderedWidth = self.view.bounds.size.width;
     MGPerson *person = self.currentHandle ? [self.session.database personWithHandle:self.currentHandle] : nil;
     if (!person) {
         [self append:@"Aucune personne sélectionnée." attributes:self.secondary];
     } else {
         NSArray<MGFact *> *facts = [self.session.factService factsForPersonHandle:person.handle includeContext:YES];
         MGFamilyInfo *family = [self.session.factService familyInfoForPersonHandle:person.handle];
+        MGFactService *service = self.session.factService;
         [self renderHeader:person];
+        [self renderActs:[service actsForPersonHandle:person.handle facts:facts]];
+        [self renderOccupations:[service occupationsForPersonHandle:person.handle facts:facts]];
+        [self renderChronology:facts person:person];
         [self renderFamily:family person:person];
         [self renderDetails:person];
-        [self renderChronology:facts person:person];
     }
     [self.textView.textStorage setAttributedString:_text];
 }
@@ -219,60 +246,11 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 #pragma mark En-tête
 
-- (NSImage *)photoOf:(MGPerson *)person
-{
-    for (MGMediaRef *ref in person.mediaRefs) {
-        MGMedia *media = [self.session.database mediaWithHandle:ref.ref];
-        if (!media.isImage) continue;
-        NSURL *url = [self.session.database resolvedURLForMediaPath:media.path];
-        NSImage *image = url.isFileURL ? [[NSImage alloc] initWithContentsOfURL:url] : nil;
-        if (!image) continue;
-        NSBitmapImageRep *rep = (NSBitmapImageRep *)[image.representations firstObject];
-        NSSize pixels = [rep isKindOfClass:[NSBitmapImageRep class]] ? NSMakeSize(rep.pixelsWide, rep.pixelsHigh) : image.size;
-        CGRect r = ref.normalizedRegion;   // origine en haut à gauche
-        NSRect crop = NSMakeRect(r.origin.x * image.size.width, (1 - r.origin.y - r.size.height) * image.size.height,
-                                 r.size.width * image.size.width, r.size.height * image.size.height);
-        if (crop.size.width < 1 || crop.size.height < 1 || pixels.width < 1) continue;
-        CGFloat side = 88;
-        CGFloat scale = side / MAX(crop.size.width, crop.size.height);
-        NSSize size = NSMakeSize(round(crop.size.width * scale), round(crop.size.height * scale));
-        return [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect dst) {
-            NSBezierPath *clip = [NSBezierPath bezierPathWithRoundedRect:dst xRadius:6 yRadius:6];
-            [clip addClip];
-            [image drawInRect:dst fromRect:crop operation:NSCompositingOperationSourceOver fraction:1];
-            return YES;
-        }];
-    }
-    return nil;
-}
-
 - (void)renderHeader:(MGPerson *)person
 {
-    NSImage *photo = [self photoOf:person];
-    NSTextTable *table = nil;
-    NSTextTableBlock *textCell = nil;
-    if (photo) {
-        table = [[NSTextTable alloc] init];
-        table.numberOfColumns = 2;
-        table.collapsesBorders = YES;
-        NSTextTableBlock *photoCell = [[NSTextTableBlock alloc] initWithTable:table startingRow:0 rowSpan:1 startingColumn:0 columnSpan:1];
-        [photoCell setContentWidth:photo.size.width + 14 type:NSTextBlockAbsoluteValueType];
-        photoCell.verticalAlignment = NSTextBlockTopAlignment;
-        NSTextAttachment *att = [[NSTextAttachment alloc] init];
-        att.image = photo;
-        [_text appendAttributedString:[NSAttributedString attributedStringWithAttachment:att]];
-        NSMutableParagraphStyle *ps = [[NSMutableParagraphStyle alloc] init];
-        ps.textBlocks = @[photoCell];
-        [self newParagraph:ps];
-        textCell = [[NSTextTableBlock alloc] initWithTable:table startingRow:0 rowSpan:1 startingColumn:1 columnSpan:1];
-        textCell.verticalAlignment = NSTextBlockTopAlignment;
-    }
     NSParagraphStyle *(^style)(CGFloat) = ^NSParagraphStyle *(CGFloat after) {
-        NSMutableParagraphStyle *ps = [[self paragraphWithSpacingBefore:0 after:after indent:0] mutableCopy];
-        if (textCell) ps.textBlocks = @[textCell];
-        return ps;
+        return [self paragraphWithSpacingBefore:0 after:after indent:0];
     };
-
     [self append:[self.session.formatter displayPerson:person] ?: @"" attributes:@{
         NSFontAttributeName: [NSFont systemFontOfSize:20 weight:NSFontWeightSemibold],
         NSForegroundColorAttributeName: [NSColor labelColor]}];
@@ -307,10 +285,247 @@ static NSString *const MGLinkScheme = @"mcgen";
             [self newParagraph:style(2)];
         }
     }
-    if (table) {
-        // Fin du tableau : paragraphe vide hors bloc.
+}
+
+#pragma mark Actes
+
+/// Image (réduite) d'un média, mise en cache : les actes numérisés sont souvent très grands.
+- (nullable CGImageRef)cgImageForMedia:(MGMedia *)media CF_RETURNS_NOT_RETAINED
+{
+    static NSCache *cache;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ cache = [[NSCache alloc] init]; cache.countLimit = 64; });
+    NSURL *url = [self.session.database resolvedURLForMediaPath:media.path];
+    if (!url.isFileURL) return NULL;
+    id cached = [cache objectForKey:url];
+    if (cached == [NSNull null]) return NULL;
+    if (cached) return (__bridge CGImageRef)cached;
+    CGImageRef image = NULL;
+    CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
+    if (src) {
+        NSDictionary *opts = @{(id)kCGImageSourceCreateThumbnailFromImageAlways: @YES,
+                               (id)kCGImageSourceCreateThumbnailWithTransform: @YES,
+                               (id)kCGImageSourceThumbnailMaxPixelSize: @2000};
+        image = CGImageSourceCreateThumbnailAtIndex(src, 0, (__bridge CFDictionaryRef)opts);
+        CFRelease(src);
+    }
+    if (!image) { [cache setObject:[NSNull null] forKey:url]; return NULL; }
+    [cache setObject:(__bridge_transfer id)image forKey:url];
+    return image;
+}
+
+/// Case d'acte de la taille demandée : l'image (zone de la référence) ajustée, sur fond encadré ;
+/// sans image, une case vide avec `emptyText`.
+- (NSImage *)boxForImage:(nullable MGFactImage *)img size:(NSSize)size emptyText:(NSString *)emptyText
+{
+    CGImageRef cg = img ? [self cgImageForMedia:img.media] : NULL;
+    CGRect crop = CGRectZero;
+    if (cg) {
+        CGRect r = img.mediaRef.normalizedRegion;   // origine en haut à gauche, comme CGImage
+        CGFloat w = CGImageGetWidth(cg), h = CGImageGetHeight(cg);
+        crop = CGRectIntegral(CGRectMake(r.origin.x * w, r.origin.y * h, r.size.width * w, r.size.height * h));
+        if (crop.size.width < 1 || crop.size.height < 1) crop = CGRectMake(0, 0, w, h);
+        CGImageRef cropped = CGImageCreateWithImageInRect(cg, crop);
+        cg = cropped ? (CGImageRef)CFAutorelease(cropped) : cg;
+    }
+    CGImageRef image = cg ? (CGImageRef)CFRetain(cg) : NULL;
+    NSImage *result = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect dst) {
+        NSRect box = NSInsetRect(dst, 0.5, 0.5);
+        NSBezierPath *frame = [NSBezierPath bezierPathWithRoundedRect:box xRadius:5 yRadius:5];
+        [[NSColor quaternaryLabelColor] setFill];
+        [frame fill];
+        if (image) {
+            CGFloat w = CGImageGetWidth(image), h = CGImageGetHeight(image);
+            CGFloat scale = MIN((box.size.width - 4) / w, (box.size.height - 4) / h);
+            NSRect r = NSMakeRect(NSMidX(box) - w * scale / 2, NSMidY(box) - h * scale / 2, w * scale, h * scale);
+            CGContextRef ctx = [NSGraphicsContext currentContext].CGContext;
+            CGContextSetInterpolationQuality(ctx, kCGInterpolationHigh);
+            CGContextDrawImage(ctx, NSRectToCGRect(r), image);
+        } else {
+            CGFloat dash[] = {4, 3};
+            [frame setLineDash:dash count:2 phase:0];
+            [[NSColor tertiaryLabelColor] setStroke];
+            [frame stroke];
+            NSMutableParagraphStyle *ps = [[NSMutableParagraphStyle alloc] init];
+            ps.alignment = NSTextAlignmentCenter;
+            NSDictionary *attrs = @{NSFontAttributeName: [NSFont systemFontOfSize:11],
+                                    NSForegroundColorAttributeName: [NSColor tertiaryLabelColor],
+                                    NSParagraphStyleAttributeName: ps};
+            NSRect textRect = [emptyText boundingRectWithSize:NSMakeSize(box.size.width - 8, box.size.height)
+                                                      options:NSStringDrawingUsesLineFragmentOrigin attributes:attrs];
+            [emptyText drawInRect:NSMakeRect(NSMinX(box) + 4, NSMidY(box) - textRect.size.height / 2, box.size.width - 8, textRect.size.height)
+                   withAttributes:attrs];
+        }
+        return YES;
+    }];
+    if (image) {
+        // Libère l'image avec le NSImage (le bloc de dessin peut être rappelé à chaque affichage).
+        objc_setAssociatedObject(result, _cmd, (__bridge_transfer id)image, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    return result;
+}
+
+- (NSURL *)linkURLWithHost:(NSString *)host argument:(NSString *)arg
+{
+    NSURLComponents *c = [[NSURLComponents alloc] init];
+    c.scheme = MGLinkScheme;
+    c.host = host;
+    c.path = [@"/" stringByAppendingString:arg];
+    return c.URL;
+}
+
+- (NSURL *)mediaURL:(MGMedia *)media { return [self linkURLWithHost:@"media" argument:media.handle]; }
+
+/// Transcription dans une bulle ancrée sur le lien cliqué (en attendant l'aperçu des actes, L0.4).
+- (void)showTranscript:(MGNote *)note atCharIndex:(NSUInteger)charIndex
+{
+    NSTextView *tv = self.textView;
+    NSRange effective;
+    [tv.textStorage attribute:NSLinkAttributeName atIndex:charIndex effectiveRange:&effective];
+    NSRange glyphs = [tv.layoutManager glyphRangeForCharacterRange:effective actualCharacterRange:NULL];
+    NSRect anchor = [tv.layoutManager boundingRectForGlyphRange:glyphs inTextContainer:tv.textContainer];
+    anchor = NSOffsetRect(anchor, tv.textContainerOrigin.x, tv.textContainerOrigin.y);
+
+    NSScrollView *scroll = [NSTextView scrollableTextView];
+    scroll.frame = NSMakeRect(0, 0, 460, 320);
+    scroll.drawsBackground = NO;
+    NSTextView *text = scroll.documentView;
+    text.editable = NO;
+    text.drawsBackground = NO;
+    text.textContainerInset = NSMakeSize(10, 10);
+    NSFont *font = note.format == 1 ? [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular] : [NSFont systemFontOfSize:13];
+    [text.textStorage setAttributedString:[[NSAttributedString alloc] initWithString:note.text ?: @""
+        attributes:@{NSFontAttributeName: font, NSForegroundColorAttributeName: [NSColor labelColor]}]];
+    // Hauteur ajustée au texte, dans la limite de 320 points.
+    [text.layoutManager ensureLayoutForTextContainer:text.textContainer];
+    CGFloat h = [text.layoutManager usedRectForTextContainer:text.textContainer].size.height + 22;
+    scroll.frame = NSMakeRect(0, 0, 460, MIN(MAX(h, 60), 320));
+
+    NSViewController *vc = [[NSViewController alloc] init];
+    vc.view = scroll;
+    NSPopover *popover = [[NSPopover alloc] init];
+    popover.behavior = NSPopoverBehaviorTransient;
+    popover.contentViewController = vc;
+    popover.contentSize = scroll.frame.size;
+    [popover showRelativeToRect:anchor ofView:tv preferredEdge:NSRectEdgeMaxY];
+}
+
+/// Infobulle d'un acte : titre et date du fait, source et n° d'acte.
+- (NSString *)tooltipForAct:(MGActSlot *)slot { return [self tooltipForFact:slot.fact image:slot.image]; }
+
+- (NSString *)tooltipForFact:(nullable MGFact *)fact image:(nullable MGFactImage *)image
+{
+    NSMutableArray *lines = [NSMutableArray array];
+    if (fact) {
+        NSString *date = [self.session.formatter stringFromDate:fact.date];
+        NSString *title = [MGFactDescriber titleForFact:fact relativeGender:MGGenderUnknown];
+        [lines addObject:date.length ? [NSString stringWithFormat:@"%@ — %@", title, date] : title];
+    }
+    MGCitation *citation = image.citation;
+    if (citation) {
+        MGSource *source = citation.sourceHandle ? [self.session.database sourceWithHandle:citation.sourceHandle] : nil;
+        NSMutableArray *parts = [NSMutableArray array];
+        if (source.title.length) [parts addObject:source.title];
+        if (citation.page.length) [parts addObject:citation.page];
+        if (parts.count) [lines addObject:[parts componentsJoinedByString:@", "]];
+    }
+    if (image.media.mediaDescription.length) [lines addObject:image.media.mediaDescription];
+    if (image) [lines addObject:@"Cliquer pour ouvrir l’image"];
+    return [lines componentsJoinedByString:@"\n"];
+}
+
+- (void)appendActImage:(MGActSlot *)slot size:(NSSize)size emptyText:(NSString *)emptyText
+{
+    NSTextAttachment *att = [[NSTextAttachment alloc] init];
+    att.image = [self boxForImage:slot.image size:size emptyText:emptyText];
+    NSMutableAttributedString *s = [[NSAttributedString attributedStringWithAttachment:att] mutableCopy];
+    NSMutableDictionary *attrs = [NSMutableDictionary dictionary];
+    NSString *tip = [self tooltipForAct:slot];
+    if (tip.length) attrs[NSToolTipAttributeName] = tip;
+    if (slot.image) attrs[NSLinkAttributeName] = [self mediaURL:slot.image.media];
+    [s addAttributes:attrs range:NSMakeRange(0, s.length)];
+    [_text appendAttributedString:s];
+}
+
+- (CGFloat)contentWidth
+{
+    CGFloat w = self.textView.enclosingScrollView.contentSize.width;
+    if (w < 100) w = 420;
+    return w - 2 * self.textView.textContainerInset.width - 2 * self.textView.textContainer.lineFragmentPadding;
+}
+
+- (void)renderActs:(MGPersonActs *)acts
+{
+    CGFloat gap = 10;
+    if (_text.length) {
+        // Un peu d'air entre l'en-tête et les cases.
+        NSRange last = [_text.string paragraphRangeForRange:NSMakeRange(_text.length - 1, 0)];
+        NSMutableParagraphStyle *ps = [[_text attribute:NSParagraphStyleAttributeName atIndex:last.location effectiveRange:NULL] mutableCopy];
+        ps.paragraphSpacing = 12;
+        [_text addAttribute:NSParagraphStyleAttributeName value:ps range:last];
+    }
+    CGFloat boxWidth = floor(MIN(MAX((self.contentWidth - 2 * gap) / 3 - 1, 80), 260));
+    NSSize boxSize = NSMakeSize(boxWidth, round(boxWidth * 0.75));
+    NSTextTable *table = [[NSTextTable alloc] init];
+    table.numberOfColumns = 3;
+    table.collapsesBorders = YES;
+    table.layoutAlgorithm = NSTextTableFixedLayoutAlgorithm;
+    NSArray *defaults = @[@"Naissance", @"Mariage", @"Décès"];
+    NSInteger column = 0;
+    for (MGActSlot *slot in acts.keyActs) {
+        NSTextTableBlock *cell = [[NSTextTableBlock alloc] initWithTable:table startingRow:0 rowSpan:1 startingColumn:column columnSpan:1];
+        [cell setContentWidth:boxWidth type:NSTextBlockAbsoluteValueType];
+        if (column < 2) [cell setWidth:gap type:NSTextBlockAbsoluteValueType forLayer:NSTextBlockPadding edge:NSMaxXEdge];
+        cell.verticalAlignment = NSTextBlockTopAlignment;
+        NSMutableParagraphStyle *ps = [[NSMutableParagraphStyle alloc] init];
+        ps.textBlocks = @[cell];
+        ps.alignment = NSTextAlignmentCenter;
+
+        NSString *empty = slot.fact ? @"Pas d’image de l’acte" : @"Aucun acte";
+        [self appendActImage:slot size:boxSize emptyText:empty];
+        [self newParagraph:ps];
+
+        NSMutableParagraphStyle *caption = [ps mutableCopy];
+        caption.paragraphSpacingBefore = 3;
+        NSString *title = slot.fact.type.localizedName.length ? slot.fact.type.localizedName : defaults[column];
+        [self append:title attributes:slot.fact ? self.strong : self.secondary];
+        [self newParagraph:caption];
+        NSString *date = slot.fact ? [self.session.formatter stringFromDate:slot.fact.date] : nil;
+        NSMutableParagraphStyle *dateStyle = [ps mutableCopy];
+        [self append:date.length ? date : @" " attributes:self.small];
+        [self newParagraph:dateStyle];
+        column++;
+    }
+    // Miniatures des autres actes, sous les trois cases.
+    if (acts.otherActs.count) {
+        NSSize thumb = NSMakeSize(54, 54);
+        for (MGActSlot *slot in acts.otherActs) {
+            [self appendActImage:slot size:thumb emptyText:@""];
+            [self append:@" " attributes:self.body];
+        }
+        [self newParagraph:[self paragraphWithSpacingBefore:8 after:0 indent:0]];
+    } else {
         [self newParagraph:[self paragraphWithSpacingBefore:0 after:0 indent:0]];
     }
+}
+
+#pragma mark Professions
+
+/// Synthèse : les intitulés distincts, sans dates ni lieux (le détail est dans la chronologie).
+- (void)renderOccupations:(NSArray<MGOccupation *> *)occupations
+{
+    NSMutableArray *titles = [NSMutableArray array];
+    NSMutableSet *seen = [NSMutableSet set];
+    for (MGOccupation *o in occupations) {
+        NSString *key = o.title.localizedLowercaseString;
+        if (!o.title.length || [seen containsObject:key]) continue;
+        [seen addObject:key];
+        [titles addObject:o.title];
+    }
+    if (!titles.count) return;
+    [self appendLabel:titles.count > 1 ? @"Professions" : @"Profession"];
+    [self append:[titles componentsJoinedByString:@", "] attributes:self.body];
+    [self newParagraph:[self paragraphWithSpacingBefore:10 after:0 indent:0]];
 }
 
 #pragma mark Famille
@@ -508,12 +723,39 @@ static NSString *const MGLinkScheme = @"mcgen";
                 [self append:line attributes:self.small];
                 [self newParagraph:bodyStyle];
             }
-            NSMutableArray *acts = [NSMutableArray array];
-            if (fact.transcriptions.count) [acts addObject:fact.transcriptions.count > 1 ? [NSString stringWithFormat:@"%lu transcriptions", (unsigned long)fact.transcriptions.count] : @"transcription"];
-            if (fact.images.count) [acts addObject:fact.images.count > 1 ? [NSString stringWithFormat:@"%lu images", (unsigned long)fact.images.count] : @"image"];
-            if (acts.count) {
-                [self append:[NSString stringWithFormat:@"Acte : %@", [acts componentsJoinedByString:@", "]] attributes:@{
-                    NSFontAttributeName: self.smallFont, NSForegroundColorAttributeName: [NSColor systemBrownColor]}];
+            // Actes : chaque transcription et chaque image est un lien.
+            NSMutableArray<NSDictionary *> *links = [NSMutableArray array];
+            NSUInteger nt = fact.transcriptions.count, ni = 0;
+            for (MGFactImage *img in fact.images) if (img.media.isImage) ni++;
+            NSUInteger k = 0;
+            for (MGNote *n in fact.transcriptions) {
+                k++;
+                [links addObject:@{@"title": nt > 1 ? [NSString stringWithFormat:@"transcription %lu", (unsigned long)k] : @"transcription",
+                                   @"url": [self linkURLWithHost:@"transcript" argument:n.handle],
+                                   @"tip": @"Afficher la transcription"}];
+            }
+            k = 0;
+            for (MGFactImage *img in fact.images) {
+                if (!img.media.isImage) continue;
+                k++;
+                [links addObject:@{@"title": ni > 1 ? [NSString stringWithFormat:@"image %lu", (unsigned long)k] : @"image",
+                                   @"url": [self mediaURL:img.media],
+                                   @"tip": [self tooltipForFact:fact image:img]}];
+            }
+            if (links.count) {
+                NSDictionary *actAttrs = @{NSFontAttributeName: self.smallFont, NSForegroundColorAttributeName: [NSColor systemBrownColor]};
+                [self append:@"Acte : " attributes:actAttrs];
+                BOOL firstLink = YES;
+                for (NSDictionary *l in links) {
+                    if (!firstLink) [self append:@", " attributes:actAttrs];
+                    firstLink = NO;
+                    [self append:l[@"title"] attributes:@{
+                        NSFontAttributeName: self.smallFont,
+                        NSForegroundColorAttributeName: [NSColor systemBrownColor],
+                        NSUnderlineStyleAttributeName: @(NSUnderlineStyleSingle),
+                        NSLinkAttributeName: l[@"url"],
+                        NSToolTipAttributeName: l[@"tip"]}];
+                }
                 [self newParagraph:bodyStyle];
             }
             for (MGNote *n in fact.notes) {

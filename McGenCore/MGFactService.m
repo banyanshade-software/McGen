@@ -33,6 +33,28 @@
 @implementation MGFactParticipant
 @end
 
+@interface MGActSlot ()
+@property (nonatomic, readwrite) MGActKind kind;
+@property (nonatomic, readwrite, nullable) MGFact *fact;
+@property (nonatomic, readwrite, nullable) MGFactImage *image;
+@end
+@implementation MGActSlot
+@end
+
+@interface MGPersonActs ()
+@property (nonatomic, readwrite) NSArray<MGActSlot *> *keyActs;
+@property (nonatomic, readwrite) NSArray<MGActSlot *> *otherActs;
+@end
+@implementation MGPersonActs
+@end
+
+@interface MGOccupation ()
+@property (nonatomic, readwrite) NSString *title;
+@property (nonatomic, readwrite, nullable) MGFact *fact;
+@end
+@implementation MGOccupation
+@end
+
 @interface MGFact ()
 @property (nonatomic, readwrite) MGEvent *event;
 @property (nonatomic, readwrite, nullable) MGEventRef *eventRef;
@@ -420,6 +442,125 @@
     info.siblings = siblings;
     info.unions = unions;
     return info;
+}
+
+#pragma mark - Actes et professions
+
+static NSString *ImageKey(MGFactImage *img)
+{
+    CGRect r = img.mediaRef.normalizedRegion;
+    return [NSString stringWithFormat:@"%@|%g,%g,%g,%g", img.media.handle, r.origin.x, r.origin.y, r.size.width, r.size.height];
+}
+
+static MGFactImage *FirstImage(MGFact *fact)
+{
+    for (MGFactImage *img in fact.images) if (img.media.isImage) return img;
+    return nil;
+}
+
+- (MGPersonActs *)actsForPersonHandle:(NSString *)handle facts:(NSArray<MGFact *> *)facts
+{
+    MGGrampsDatabase *db = self.database;
+    MGPerson *person = [db personWithHandle:handle];
+    if (!facts) facts = [self factsForPersonHandle:handle includeContext:NO];
+    NSMutableArray<MGFact *> *mine = [NSMutableArray array];
+    for (MGFact *f in facts) if (f.isPrimary) [mine addObject:f];
+
+    // Premier fait d'un des types demandés (par ordre de préférence) ; un fait avec image
+    // l'emporte sur un fait sans image du même rang.
+    MGFact *(^pick)(NSArray<NSNumber *> *, MGFact *) = ^MGFact *(NSArray<NSNumber *> *types, MGFact *preferred) {
+        if (preferred && FirstImage(preferred)) return preferred;
+        MGFact *fallback = preferred;
+        for (NSNumber *t in types) {
+            for (MGFact *f in mine) {
+                if (f.type.value != t.integerValue) continue;
+                if (FirstImage(f)) return f;
+                if (!fallback) fallback = f;
+            }
+        }
+        return fallback;
+    };
+    MGFact *birth = person.birthRef ? [self factForEventRef:person.birthRef personHandle:handle] : nil;
+    MGFact *death = person.deathRef ? [self factForEventRef:person.deathRef personHandle:handle] : nil;
+    MGFact *marriage = nil;
+    for (NSString *fh in person.familyHandles) {
+        MGFamily *family = [db familyWithHandle:fh];
+        for (MGFact *f in mine) {
+            if (f.origin == MGFactOriginFamily && [f.family.handle isEqualToString:family.handle]
+                && f.type.value == MGEventTypeMarriage) { marriage = f; break; }
+        }
+        if (marriage) break;
+    }
+    birth = pick(@[@(MGEventTypeBirth), @(MGEventTypeBaptism), @(MGEventTypeChristening)], birth);
+    marriage = pick(@[@(MGEventTypeMarriage)], marriage);
+    death = pick(@[@(MGEventTypeDeath), @(MGEventTypeBurial), @(MGEventTypeCremation)], death);
+
+    NSMutableArray *keys = [NSMutableArray array];
+    NSMutableSet *shownImages = [NSMutableSet set];
+    NSMutableSet *usedEvents = [NSMutableSet set];
+    MGActKind kinds[3] = {MGActKindBirth, MGActKindMarriage, MGActKindDeath};
+    MGFact *chosen[3] = {birth, marriage, death};
+    for (int i = 0; i < 3; i++) {
+        MGActSlot *slot = [[MGActSlot alloc] init];
+        slot.kind = kinds[i];
+        slot.fact = chosen[i];
+        slot.image = chosen[i] ? FirstImage(chosen[i]) : nil;
+        if (slot.image) [shownImages addObject:ImageKey(slot.image)];
+        if (chosen[i]) [usedEvents addObject:chosen[i].event.handle];
+        [keys addObject:slot];
+    }
+
+    NSMutableArray *others = [NSMutableArray array];
+    for (MGFact *f in facts) {
+        if (f.origin == MGFactOriginContext) continue;
+        for (MGFactImage *img in f.images) {
+            if (!img.media.isImage || [shownImages containsObject:ImageKey(img)]) continue;
+            [shownImages addObject:ImageKey(img)];
+            MGActSlot *slot = [[MGActSlot alloc] init];
+            slot.kind = MGActKindOther;
+            slot.fact = f;
+            slot.image = img;
+            [others addObject:slot];
+        }
+    }
+    for (MGMediaRef *mr in person.mediaRefs) {
+        MGMedia *media = [db mediaWithHandle:mr.ref];
+        if (!media.isImage) continue;
+        MGFactImage *img = [[MGFactImage alloc] init];
+        img.media = media;
+        img.mediaRef = mr;
+        if ([shownImages containsObject:ImageKey(img)]) continue;
+        [shownImages addObject:ImageKey(img)];
+        MGActSlot *slot = [[MGActSlot alloc] init];
+        slot.kind = MGActKindOther;
+        slot.image = img;
+        [others addObject:slot];
+    }
+    MGPersonActs *acts = [[MGPersonActs alloc] init];
+    acts.keyActs = keys;
+    acts.otherActs = others;
+    return acts;
+}
+
+- (NSArray<MGOccupation *> *)occupationsForPersonHandle:(NSString *)handle facts:(NSArray<MGFact *> *)facts
+{
+    if (!facts) facts = [self factsForPersonHandle:handle includeContext:NO];
+    NSMutableArray *result = [NSMutableArray array];
+    for (MGFact *f in facts) {
+        if (!f.isPrimary || f.type.value != MGEventTypeOccupation) continue;
+        MGOccupation *o = [[MGOccupation alloc] init];
+        o.title = f.eventDescription.length ? f.eventDescription : (f.type.localizedName ?: @"Profession");
+        o.fact = f;
+        [result addObject:o];
+    }
+    MGPerson *person = [self.database personWithHandle:handle];
+    for (MGAttribute *a in person.attributes) {
+        if (a.type.value != 15 /* AttributeType.OCCUPATION */ || !a.value.length) continue;
+        MGOccupation *o = [[MGOccupation alloc] init];
+        o.title = a.value;
+        [result addObject:o];
+    }
+    return result;
 }
 
 @end

@@ -126,6 +126,36 @@ typedef NS_ENUM(NSInteger, MGRelative) {
 @property (nonatomic, readonly) NSArray<MGUnion *> *unions;
 @end
 
+#pragma mark - Actes et professions
+
+typedef NS_ENUM(NSInteger, MGActKind) {
+    MGActKindBirth,      ///< naissance, à défaut baptême
+    MGActKindMarriage,   ///< mariage de la première union
+    MGActKindDeath,      ///< décès, à défaut inhumation
+    MGActKindOther,
+};
+
+/// Un acte à montrer en tête de fiche : le fait et sa première image (l'un ou l'autre peut manquer).
+@interface MGActSlot : NSObject
+@property (nonatomic, readonly) MGActKind kind;
+@property (nonatomic, readonly, nullable) MGFact *fact;
+@property (nonatomic, readonly, nullable) MGFactImage *image;
+@end
+
+@interface MGPersonActs : NSObject
+/// Toujours trois cases : naissance/baptême, mariage, décès.
+@property (nonatomic, readonly) NSArray<MGActSlot *> *keyActs;
+/// Images des autres faits de la personne (et médias attachés directement à la personne),
+/// sans doublon ni image déjà montrée dans une case.
+@property (nonatomic, readonly) NSArray<MGActSlot *> *otherActs;
+@end
+
+/// Une profession : événement « Profession » ou attribut « Profession ».
+@interface MGOccupation : NSObject
+@property (nonatomic, readonly) NSString *title;
+@property (nonatomic, readonly, nullable) MGFact *fact;
+@end
+
 #pragma mark - Service
 
 @interface MGFactService : NSObject
@@ -144,6 +174,12 @@ typedef NS_ENUM(NSInteger, MGRelative) {
 - (nullable MGFact *)factForEventRef:(MGEventRef *)ref personHandle:(NSString *)handle;
 
 - (MGFamilyInfo *)familyInfoForPersonHandle:(NSString *)handle;
+
+/// Actes de la personne. `facts` : faits déjà calculés (sans contexte), ou nil.
+- (MGPersonActs *)actsForPersonHandle:(NSString *)handle facts:(nullable NSArray<MGFact *> *)facts;
+
+/// Professions (événements puis attributs), dans l'ordre chronologique.
+- (NSArray<MGOccupation *> *)occupationsForPersonHandle:(NSString *)handle facts:(nullable NSArray<MGFact *> *)facts;
 
 /// Ordre logique d'un type d'événement quand la date manque (naissance d'abord, inhumation à la fin).
 + (NSInteger)logicalOrderOfEventType:(NSInteger)type;

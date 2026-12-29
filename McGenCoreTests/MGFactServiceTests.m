@@ -210,4 +210,37 @@
     XCTAssertGreaterThan(checked, 100u);
 }
 
+- (void)testKeyActsAndOtherImages
+{
+    MGPersonActs *acts = [self.service actsForPersonHandle:[self handleOf:@"I0001"] facts:nil];
+    XCTAssertEqual(acts.keyActs.count, 3u);
+    MGActSlot *birth = acts.keyActs[0], *marriage = acts.keyActs[1], *death = acts.keyActs[2];
+    XCTAssertEqual(birth.kind, MGActKindBirth);
+    XCTAssertEqualObjects(birth.fact.event.grampsID, @"E0001");
+    XCTAssertNil(birth.image);
+    XCTAssertEqualObjects(marriage.fact.event.grampsID, @"E0004");
+    XCTAssertEqualObjects(marriage.image.media.grampsID, @"O0001");
+    XCTAssertEqualObjects(marriage.image.citation.grampsID, @"C0002");
+    XCTAssertEqualObjects(death.fact.event.grampsID, @"E0002");
+    // La photo attachée à la personne (autre zone de la même image) vient en miniature.
+    XCTAssertEqual(acts.otherActs.count, 1u);
+    XCTAssertNil(acts.otherActs[0].fact);
+    XCTAssertEqualObjects(acts.otherActs[0].image.media.grampsID, @"O0001");
+
+    // Sans mariage ni décès : cases vides.
+    MGPersonActs *clemence = [self.service actsForPersonHandle:[self handleOf:@"I0007"] facts:nil];
+    XCTAssertNil(clemence.keyActs[1].fact);
+    XCTAssertNil(clemence.keyActs[2].fact);
+    XCTAssertEqualObjects(clemence.keyActs[0].fact.event.grampsID, @"E0020");
+}
+
+- (void)testOccupations
+{
+    NSArray<MGOccupation *> *occ = [self.service occupationsForPersonHandle:[self handleOf:@"I0001"] facts:nil];
+    XCTAssertEqual(occ.count, 1u);
+    XCTAssertEqualObjects(occ[0].title, @"Cultivateur");
+    XCTAssertEqualObjects(occ[0].fact.event.grampsID, @"E0006");
+    XCTAssertEqual([self.service occupationsForPersonHandle:[self handleOf:@"I0002"] facts:nil].count, 0u);
+}
+
 @end

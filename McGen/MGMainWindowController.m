@@ -13,6 +13,7 @@ static NSToolbarItemIdentifier const MGToolbarNavigation = @"navigation";
 static NSToolbarItemIdentifier const MGToolbarHome = @"home";
 static NSToolbarItemIdentifier const MGToolbarPane = @"pane";
 static NSToolbarItemIdentifier const MGToolbarStatus = @"status";
+static NSToolbarItemIdentifier const MGToolbarSplit = @"split";
 static NSString *const MGLeftPaneDefaultsKey = @"MGLeftPaneTab";
 static void *MGHistoryContext = &MGHistoryContext;
 
@@ -154,7 +155,10 @@ static void *MGHistoryContext = &MGHistoryContext;
 
 - (NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
 {
-    return @[MGToolbarNavigation, MGToolbarHome, NSToolbarFlexibleSpaceItemIdentifier, MGToolbarPane, NSToolbarFlexibleSpaceItemIdentifier];
+    // Le choix de la vue est au-dessus du panneau de gauche, qu'il commande ; la navigation
+    // (personne active) au-dessus de la fiche. Le séparateur suit celui des deux panneaux.
+    return @[NSToolbarFlexibleSpaceItemIdentifier, MGToolbarPane, NSToolbarFlexibleSpaceItemIdentifier,
+             MGToolbarSplit, MGToolbarNavigation, MGToolbarHome, NSToolbarFlexibleSpaceItemIdentifier];
 }
 
 - (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
@@ -172,6 +176,11 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)identifier willBeInsertedIntoToolbar:(BOOL)flag
 {
+    if ([identifier isEqualToString:MGToolbarSplit]) {
+        return [NSTrackingSeparatorToolbarItem trackingSeparatorToolbarItemWithIdentifier:identifier
+                                                                                splitView:self.splitController.splitView
+                                                                           dividerIndex:0];
+    }
     NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:identifier];
     if ([identifier isEqualToString:MGToolbarNavigation]) {
         NSSegmentedControl *nav = [NSSegmentedControl segmentedControlWithImages:@[
