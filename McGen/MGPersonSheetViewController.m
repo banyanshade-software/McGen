@@ -333,10 +333,9 @@ static NSString *const MGLinkScheme = @"mcgen";
         NSArray<MGFact *> *facts = [self.session.factService factsForPersonHandle:person.handle includeContext:YES];
         MGFamilyInfo *family = [self.session.factService familyInfoForPersonHandle:person.handle];
         MGFactService *service = self.session.factService;
-        [self renderHeader:person];
+        [self renderHeader:person facts:facts];
         [self renderActs:[service actsForPersonHandle:person.handle facts:facts]];
         [self renderOccupations:[service occupationsForPersonHandle:person.handle facts:facts]];
-        [self renderMap:facts person:person];
         [self renderChronology:facts person:person];
         [self renderFamily:family person:person];
         [self renderDetails:person];
@@ -361,10 +360,28 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 #pragma mark En-tête
 
-- (void)renderHeader:(MGPerson *)person
+/// En-tête : nom, sexe · n° · étiquettes, naissance et décès ; à droite, la petite carte des
+/// lieux de la personne (carrée), s'il y en a.
+- (void)renderHeader:(MGPerson *)person facts:(NSArray<MGFact *> *)facts
 {
+    NSArray *pins = [self mapPinsForFacts:facts];
+    NSTextTableBlock *textCell = nil, *mapCell = nil;
+    CGFloat side = floor(MIN(230, MAX(150, self.contentWidth * 0.36)));
+    if (pins.count) {
+        NSTextTable *table = [[NSTextTable alloc] init];
+        table.numberOfColumns = 2;
+        table.collapsesBorders = YES;
+        textCell = [[NSTextTableBlock alloc] initWithTable:table startingRow:0 rowSpan:1 startingColumn:0 columnSpan:1];
+        textCell.verticalAlignment = NSTextBlockTopAlignment;
+        [textCell setWidth:12 type:NSTextBlockAbsoluteValueType forLayer:NSTextBlockPadding edge:NSMaxXEdge];
+        mapCell = [[NSTextTableBlock alloc] initWithTable:table startingRow:0 rowSpan:1 startingColumn:1 columnSpan:1];
+        [mapCell setContentWidth:side type:NSTextBlockAbsoluteValueType];
+        mapCell.verticalAlignment = NSTextBlockTopAlignment;
+    }
     NSParagraphStyle *(^style)(CGFloat) = ^NSParagraphStyle *(CGFloat after) {
-        return [self paragraphWithSpacingBefore:0 after:after indent:0];
+        NSMutableParagraphStyle *ps = [[self paragraphWithSpacingBefore:0 after:after indent:0] mutableCopy];
+        if (textCell) ps.textBlocks = @[textCell];
+        return ps;
     };
     [self append:[self.session.formatter displayPerson:person] ?: @"" attributes:@{
         NSFontAttributeName: [NSFont systemFontOfSize:20 weight:NSFontWeightSemibold],
@@ -399,6 +416,11 @@ static NSString *const MGLinkScheme = @"mcgen";
             if (age) [self append:[NSString stringWithFormat:@" (à %@)", age] attributes:self.secondary];
             [self newParagraph:style(2)];
         }
+    }
+    if (mapCell) {
+        [self appendMapForPerson:person pins:pins side:side cell:mapCell];
+        // Fin du tableau : paragraphe vide hors bloc.
+        [self newParagraph:[self paragraphWithSpacingBefore:0 after:0 indent:0]];
     }
 }
 
@@ -790,13 +812,13 @@ static MGMapPinKind PinKind(MGFact *fact)
     return pins;
 }
 
-- (void)renderMap:(NSArray<MGFact *> *)facts person:(MGPerson *)person
+/// Petite carte carrée et sa légende, dans la cellule de droite de l'en-tête.
+- (void)appendMapForPerson:(MGPerson *)person pins:(NSArray<NSDictionary *> *)pins side:(CGFloat)side cell:(NSTextTableBlock *)cell
 {
-    NSArray *pins = [self mapPinsForFacts:facts];
-    if (!pins.count) return;   // masquée si aucun lieu n'a de coordonnées
-    if (![self appendSection:@"lieux" title:@"Lieux"]) return;
-    CGFloat width = floor(MIN(self.contentWidth, 640));
-    NSSize size = NSMakeSize(width, round(width * 0.42));
+    CGFloat width = side;
+    NSSize size = NSMakeSize(side, side);
+    NSMutableParagraphStyle *cellStyle = [[NSMutableParagraphStyle alloc] init];
+    cellStyle.textBlocks = @[cell];
     BOOL dark = [[self.view.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]]
                  isEqualToString:NSAppearanceNameDarkAqua];
     // Zone : celle de la base, gardée tant qu'elle contient tous les lieux de la personne et de ses
@@ -827,7 +849,9 @@ static MGMapPinKind PinKind(MGFact *fact)
     }
     [a addAttribute:NSToolTipAttributeName value:[tip componentsJoinedByString:@"\n"] range:NSMakeRange(0, a.length)];
     [_text appendAttributedString:a];
-    [self newParagraph:[self paragraphWithSpacingBefore:0 after:4 indent:0]];
+    NSMutableParagraphStyle *imageStyle = [cellStyle mutableCopy];
+    imageStyle.paragraphSpacing = 3;
+    [self newParagraph:imageStyle];
 
     // Légende des couleurs présentes.
     NSMutableOrderedSet *kinds = [NSMutableOrderedSet orderedSet];
@@ -844,8 +868,8 @@ static MGMapPinKind PinKind(MGFact *fact)
         [self append:@"● " attributes:@{NSFontAttributeName: self.smallFont, NSForegroundColorAttributeName: PinColor(k.integerValue)}];
         [self append:names[k.integerValue] attributes:self.small];
     }
-    if (approximate) [self append:@"   ◌ position approximative (lieu englobant)" attributes:self.small];
-    [self newParagraph:[self paragraphWithSpacingBefore:0 after:0 indent:0]];
+    if (approximate) [self append:@"   ◌ approximatif" attributes:self.small];
+    [self newParagraph:cellStyle];
 }
 
 /// Lieux de la personne, plus ceux de la naissance et du décès de ses parents et enfants.
