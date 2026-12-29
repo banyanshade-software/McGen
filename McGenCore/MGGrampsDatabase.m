@@ -19,9 +19,37 @@ NSString *const MGSQLiteErrorCodeKey = @"MGSQLiteErrorCode";
 @property (nonatomic, readwrite) MGGender gender;
 @property (nonatomic, readwrite, nullable) MGDate *birthDate;
 @property (nonatomic, readwrite, nullable) MGDate *deathDate;
+@property (nonatomic, readwrite) NSString *callName;
+@property (nonatomic, readwrite) NSArray<NSString *> *parentFamilyHandles;
+@property (nonatomic, readwrite) NSArray<NSString *> *familyHandles;
+@end
+
+@implementation MGFamilyLink
+- (instancetype)initWithHandle:(NSString *)handle father:(NSString *)father mother:(NSString *)mother children:(NSArray<NSString *> *)children
+{
+    self = [super init];
+    if (self) {
+        _handle = [handle copy];
+        _fatherHandle = father.length ? [father copy] : nil;
+        _motherHandle = mother.length ? [mother copy] : nil;
+        _childHandles = [children copy] ?: @[];
+    }
+    return self;
+}
 @end
 
 @implementation MGPersonSummary
+- (instancetype)initWithHandle:(NSString *)handle grampsID:(NSString *)grampsID givenName:(NSString *)givenName
+                       surname:(NSString *)surname gender:(MGGender)gender
+                parentFamilies:(NSArray<NSString *> *)parentFamilies families:(NSArray<NSString *> *)families
+{
+    self = [self initWithHandle:handle grampsID:grampsID givenName:givenName surname:surname gender:gender birthDate:nil deathDate:nil];
+    if (self) {
+        _parentFamilyHandles = [parentFamilies copy];
+        _familyHandles = [families copy];
+    }
+    return self;
+}
 - (instancetype)initWithHandle:(NSString *)handle grampsID:(NSString *)grampsID givenName:(NSString *)givenName
                        surname:(NSString *)surname gender:(MGGender)gender
                      birthDate:(MGDate *)birthDate deathDate:(MGDate *)deathDate
@@ -35,6 +63,9 @@ NSString *const MGSQLiteErrorCodeKey = @"MGSQLiteErrorCode";
         _gender = gender;
         _birthDate = birthDate;
         _deathDate = deathDate;
+        _callName = @"";
+        _parentFamilyHandles = @[];
+        _familyHandles = @[];
     }
     return self;
 }
@@ -369,7 +400,8 @@ static id ParseJSON(NSData *data)
     NSMutableDictionary<NSString *, NSMutableArray *> *deathEvents = [NSMutableDictionary dictionary];
     [self query:@"SELECT handle, gramps_id, given_name, surname, gender, json_data FROM person"
        bindings:@[] error:NULL row:^(sqlite3_stmt *stmt, BOOL *stop) {
-        MGPersonSummary *s = [[MGPersonSummary alloc] init];
+        MGPersonSummary *s = [[MGPersonSummary alloc] initWithHandle:@"" grampsID:@"" givenName:@"" surname:@""
+                                                              gender:MGGenderUnknown birthDate:nil deathDate:nil];
         s.handle = ColumnString(stmt, 0) ?: @"";
         s.grampsID = ColumnString(stmt, 1) ?: @"";
         s.givenName = ColumnString(stmt, 2) ?: @"";
@@ -378,6 +410,9 @@ static id ParseJSON(NSData *data)
         id json = ParseJSON(ColumnData(stmt, 5));
         if ([json isKindOfClass:[NSDictionary class]]) {
             MGPerson *person = [[MGPerson alloc] initWithJSON:json];
+            s.callName = person.primaryName.call ?: @"";
+            s.parentFamilyHandles = person.parentFamilyHandles ?: @[];
+            s.familyHandles = person.familyHandles ?: @[];
             NSString *birth = person.birthRef.ref, *death = person.deathRef.ref;
             if (birth.length) {
                 if (!birthEvents[birth]) birthEvents[birth] = [NSMutableArray array];
@@ -407,6 +442,19 @@ static id ParseJSON(NSData *data)
         }];
     }
     return summaries;
+}
+
+- (NSArray<MGFamilyLink *> *)familyLinks
+{
+    NSMutableArray *links = [NSMutableArray array];
+    [self query:@"SELECT handle, json_data FROM family" bindings:@[] error:NULL row:^(sqlite3_stmt *stmt, BOOL *stop) {
+        id json = ParseJSON(ColumnData(stmt, 1));
+        if (![json isKindOfClass:[NSDictionary class]]) return;
+        MGFamily *f = [[MGFamily alloc] initWithJSON:json];
+        [links addObject:[[MGFamilyLink alloc] initWithHandle:ColumnString(stmt, 0) ?: f.handle father:f.fatherHandle
+                                                       mother:f.motherHandle children:f.childHandles]];
+    }];
+    return links;
 }
 
 #pragma mark - Médias

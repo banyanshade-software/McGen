@@ -4,6 +4,7 @@
 //
 
 #import "MGMainWindowController.h"
+#import "MGTreeViewController.h"
 #import "MGPersonListViewController.h"
 #import "MGPersonSheetViewController.h"
 
@@ -55,6 +56,7 @@ static void *MGHistoryContext = &MGHistoryContext;
 @property (nonatomic, strong) MGTreeSession *session;
 @property (nonatomic, strong) NSSplitViewController *splitController;
 @property (nonatomic, strong) NSTabViewController *leftTabs;
+@property (nonatomic, strong) MGTreeViewController *treeController;
 @property (nonatomic, strong) MGPersonListViewController *listController;
 @property (nonatomic, strong) MGPersonSheetViewController *sheetController;
 @property (nonatomic, strong) NSSegmentedControl *navigationControl;
@@ -103,6 +105,8 @@ static void *MGHistoryContext = &MGHistoryContext;
 - (void)buildContent
 {
     __weak typeof(self) weakSelf = self;
+    self.treeController = [[MGTreeViewController alloc] initWithSession:self.session];
+    self.treeController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
     self.listController = [[MGPersonListViewController alloc] initWithSession:self.session];
     self.listController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
     self.sheetController = [[MGPersonSheetViewController alloc] initWithSession:self.session];
@@ -111,7 +115,7 @@ static void *MGHistoryContext = &MGHistoryContext;
     self.leftTabs = [[NSTabViewController alloc] init];
     self.leftTabs.tabStyle = NSTabViewControllerTabStyleUnspecified;
     NSArray *panes = @[
-        [[MGPlaceholderViewController alloc] initWithText:@"Vue Arbre (ancêtres et descendants)\nà venir — L0.6"],
+        self.treeController,
         [[MGPlaceholderViewController alloc] initWithText:@"Roue des ancêtres\nà venir — L0.7"],
         self.listController,
         [[MGPlaceholderViewController alloc] initWithText:@"Carte des lieux\nà venir — V1"],
@@ -239,6 +243,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     NSString *current = self.session.history.current;
     [self.sheetController showPerson:current];
     [self.listController revealPerson:current];
+    [self.treeController showPerson:current animated:YES];
     [self updateNavigationControls];
 }
 

@@ -35,9 +35,28 @@ FOUNDATION_EXPORT NSString *const MGSQLiteErrorCodeKey;
 @property (nonatomic, readonly) MGGender gender;
 @property (nonatomic, readonly, nullable) MGDate *birthDate;
 @property (nonatomic, readonly, nullable) MGDate *deathDate;
+/// Prénom usuel (primary_name.call), vide s'il n'est pas renseigné.
+@property (nonatomic, readonly) NSString *callName;
+/// Familles où la personne est enfant (la première : parents principaux), et conjoint.
+@property (nonatomic, readonly) NSArray<NSString *> *parentFamilyHandles;
+@property (nonatomic, readonly) NSArray<NSString *> *familyHandles;
 - (instancetype)initWithHandle:(NSString *)handle grampsID:(NSString *)grampsID givenName:(NSString *)givenName
                        surname:(NSString *)surname gender:(MGGender)gender
                      birthDate:(nullable MGDate *)birthDate deathDate:(nullable MGDate *)deathDate;
+/// Pour les tests du graphe : avec les familles.
+- (instancetype)initWithHandle:(NSString *)handle grampsID:(NSString *)grampsID givenName:(NSString *)givenName
+                       surname:(NSString *)surname gender:(MGGender)gender
+                parentFamilies:(NSArray<NSString *> *)parentFamilies families:(NSArray<NSString *> *)families;
+@end
+
+/// Famille réduite au graphe : parents et enfants (dans l'ordre de Gramps).
+@interface MGFamilyLink : NSObject
+@property (nonatomic, readonly) NSString *handle;
+@property (nonatomic, readonly, nullable) NSString *fatherHandle;
+@property (nonatomic, readonly, nullable) NSString *motherHandle;
+@property (nonatomic, readonly) NSArray<NSString *> *childHandles;
+- (instancetype)initWithHandle:(NSString *)handle father:(nullable NSString *)father mother:(nullable NSString *)mother
+                      children:(NSArray<NSString *> *)children;
 @end
 
 /// Lien inverse : l'objet `handle` (de classe Gramps `grampsClass`) référence l'objet demandé.
@@ -105,6 +124,8 @@ FOUNDATION_EXPORT NSString *const MGSQLiteErrorCodeKey;
 
 /// Index de toutes les personnes (handle, identifiant, noms, sexe, naissance, décès).
 - (NSArray<MGPersonSummary *> *)personSummaries;
+/// Toutes les familles, réduites au graphe familial (une requête).
+- (NSArray<MGFamilyLink *> *)familyLinks;
 
 #pragma mark Médias
 

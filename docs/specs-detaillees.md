@@ -412,7 +412,7 @@ Règles de collecte :
 ### 6.5 Vue Arbre (`MGTreeView` + `MGTreeLayout`)
 
 - **Layout** (pur, testable) : la personne active au centre, les ancêtres vers le haut et les descendants vers le bas **[Défaut : orientation verticale]**. Les conjoints de la personne active sont placés à côté d'elle, et les descendants regroupés par union.
-- **Échelle** : facteur `s(g) = max(s_min, r^|g|)` pour la génération relative `g` (`r = 0,75`, `s_min = 0,35` **[Défaut]**), appliqué à la taille des cases et du texte.
+- **Échelle** : facteur `s(g) = max(s_min, r^|g|)` pour la génération relative `g` (`r = 0,82`, `s_min = 0,45`, police de base 15 pt **[Défaut]** ; les valeurs initiales 0,75 / 0,35 faisaient passer le texte sous 8 pt dès les grands-parents), appliqué à la taille des cases et du texte. À la dernière génération de descendants affichée, une fratrie trop large passe à la ligne pour tenir dans la largeur de la vue [fait en L0.6].
 - **Limite** : on ajoute des générations tant que (a) l'échelle reste ≥ `s_min`, (b) la largeur de la génération tient dans la vue avec une taille de police ≥ 8 pt, (c) `|g| ≤ 6` **[Défaut]**. Une génération tronquée est signalée par un repère « … » cliquable (recentre sur la branche).
 - **Case** : nom en capitales, prénom usuel, années « 1882–1956 », couleur selon le sexe (couleurs Gramps de `gramps.ini` `[colors]` **[Défaut]**), repère si la personne a d'autres unions.
 - **Interaction** : survol = surbrillance + infobulle (dates et lieux complets) ; clic = `goToPerson:` ; double-clic (V1) = édition.

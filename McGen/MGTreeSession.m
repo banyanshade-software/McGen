@@ -29,6 +29,7 @@ static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
         for (MGPersonSummary *s in summaries) byHandle[s.handle] = s;
         _summariesByHandle = byHandle;
         _personIndex = [[MGPersonIndex alloc] initWithSummaries:summaries];
+        _familyGraph = [[MGFamilyGraph alloc] initWithSummaries:summaries families:[database familyLinks]];
         _sortedSummaries = _personIndex.orderedPersons;
     }
     return self;
