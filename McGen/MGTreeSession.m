@@ -23,6 +23,7 @@ static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
         _formatter = [[MGDisplayFormatter alloc] initWithConfig:[MGGrampsConfig defaultConfig] database:database];
         _factService = [[MGFactService alloc] initWithDatabase:database];
         _actImages = [[MGActImageLoader alloc] initWithDatabase:database];
+        _placeLocator = [[MGPlaceLocator alloc] initWithDatabase:database];
 
         NSArray<MGPersonSummary *> *summaries = [database personSummaries];
         NSMutableDictionary *byHandle = [NSMutableDictionary dictionaryWithCapacity:summaries.count];
@@ -33,6 +34,14 @@ static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
         _sortedSummaries = _personIndex.orderedPersons;
     }
     return self;
+}
+
+@synthesize mapRegions = _mapRegions;
+
+- (MGMapRegions *)mapRegions
+{
+    if (!_mapRegions) _mapRegions = [[MGMapRegions alloc] initWithDatabase:self.database locator:self.placeLocator];
+    return _mapRegions;
 }
 
 - (MGPersonSummary *)summaryForHandle:(NSString *)handle

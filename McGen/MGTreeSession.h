@@ -14,6 +14,8 @@
 #import "MGActImageLoader.h"
 #import "MGPersonIndex.h"
 #import "MGFamilyGraph.h"
+#import "MGPlaceLocator.h"
+#import "MGMapRegions.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -36,6 +38,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) MGActImageLoader *actImages;
 
 /// Index des personnes, trié par nom puis prénoms.
+/// Coordonnées des lieux (carte).
+@property (nonatomic, readonly) MGPlaceLocator *placeLocator;
+/// Régions de la base pour la zone de la petite carte (calculées à la première demande).
+@property (nonatomic, readonly) MGMapRegions *mapRegions;
 /// Graphe familial (arbre, roue).
 @property (nonatomic, readonly) MGFamilyGraph *familyGraph;
 /// Index des personnes (groupes par patronyme, recherche).

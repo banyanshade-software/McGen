@@ -426,6 +426,7 @@ Règles de collecte :
 - Couleurs : par branche (paternelle / maternelle) ou par sexe **[Défaut : sexe]**.
 - Clic sur un secteur → `goToPerson:` ; animation de rotation et de redistribution des secteurs.
 - Roue des descendants : V1.
+- [fait en L0.7] Père à gauche, mère à droite (comme l'arbre). Comme pour l'arbre, la roue va au-delà du texte lisible : texte le long de l'anneau pour les secteurs larges, selon le rayon ensuite, puis secteurs colorés seuls (infobulle au survol) tant qu'ils restent visibles (arc ≥ 1,2 pt, anneau ≥ 4 pt), jusqu'à 16 générations. Transition : fondu enchaîné.
 
 ### 6.7 Vue Liste (`MGPersonListView`)
 
@@ -446,7 +447,7 @@ Règles de collecte :
 `NSScrollView` verticale contenant des sections repliables (état mémorisé) :
 
 1. **En-tête** : photo (premier `MediaRef` image de la personne), nom complet formaté (`name-format` de Gramps), sexe, naissance et décès (date, lieu), âge.
-2. **Petite carte** : `MKMapView` non interactive (clic = bascule vers la vue Carte de gauche filtrée sur la personne, en V1), avec les lieux des faits. Masquée si aucun lieu n'a de coordonnées.
+2. **Petite carte** : `MKMapView` non interactive (clic = bascule vers la vue Carte de gauche filtrée sur la personne, en V1), avec les lieux des faits. Masquée si aucun lieu n'a de coordonnées. [fait en L0.7] Image `MKMapSnapshotter` (section repliable « Lieux », avant la chronologie), un repère par lieu coloré selon le fait (naissance, mariage, décès, autre), repère creux pour une position empruntée au lieu englobant ; coordonnées lues comme `conv_lat_lon` de Gramps.
 3. **Famille** : parents (par famille parentale, avec le type de filiation si différent de « naissance »), frères et sœurs (y compris demi-frères et demi-sœurs, signalés), conjoints (avec date et lieu du mariage), puis les enfants de chaque union.
 4. **Détails** : noms alternatifs, attributs, associations (`person_ref_list`), étiquettes, notes de la personne.
 5. **Chronologie** : faits de `MGFactService`, une ligne par fait : date | type (et rôle si non principal) | lieu | description | indicateurs d'actes | personnes liées.

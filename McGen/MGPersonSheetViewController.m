@@ -10,6 +10,8 @@
 #import "MGActPreviewViewController.h"
 #import "MGActViewerWindowController.h"
 #import <objc/runtime.h>
+#import <MapKit/MapKit.h>
+#import <CoreImage/CoreImage.h>
 
 static NSString *const MGCollapsedSectionsKey = @"MGSheetCollapsedSections";
 static NSString *const MGLinkScheme = @"mcgen";
@@ -24,6 +26,11 @@ static NSString *const MGLinkScheme = @"mcgen";
 @property (nonatomic, strong, nullable) NSPopover *previewPopover;
 @property (nonatomic, strong, nullable) NSTimer *hoverTimer;
 @property (nonatomic, strong, nullable) MGActViewerWindowController *viewer;
+/// Cartes déjà calculées (« personne|largeur|sombre » → image), et calculs en cours.
+@property (nonatomic, strong) NSCache<NSString *, NSImage *> *mapCache;
+@property (nonatomic, strong) NSMutableSet<NSString *> *mapsInProgress;
+/// Zone affichée par la petite carte (gardée tant qu'elle contient les lieux de la personne).
+@property (nonatomic) MGGeoBox mapBox;
 @end
 
 @implementation MGPersonSheetViewController {
@@ -329,6 +336,7 @@ static NSString *const MGLinkScheme = @"mcgen";
         [self renderHeader:person];
         [self renderActs:[service actsForPersonHandle:person.handle facts:facts]];
         [self renderOccupations:[service occupationsForPersonHandle:person.handle facts:facts]];
+        [self renderMap:facts person:person];
         [self renderChronology:facts person:person];
         [self renderFamily:family person:person];
         [self renderDetails:person];
@@ -731,6 +739,214 @@ static NSString *const MGLinkScheme = @"mcgen";
         [_text appendAttributedString:s];
     }
     [self newParagraph:style];
+}
+
+#pragma mark Petite carte
+
+typedef NS_ENUM(NSInteger, MGMapPinKind) { MGMapPinBirth, MGMapPinMarriage, MGMapPinDeath, MGMapPinOther };
+
+static NSColor *PinColor(MGMapPinKind kind)
+{
+    switch (kind) {
+        case MGMapPinBirth: return [NSColor systemGreenColor];
+        case MGMapPinMarriage: return [NSColor systemPurpleColor];
+        case MGMapPinDeath: return [NSColor colorWithWhite:0.2 alpha:1];
+        case MGMapPinOther: return [NSColor systemOrangeColor];
+    }
+    return [NSColor systemOrangeColor];
+}
+
+static MGMapPinKind PinKind(MGFact *fact)
+{
+    switch (fact.type.value) {
+        case MGEventTypeBirth: case MGEventTypeBaptism: case MGEventTypeChristening: return MGMapPinBirth;
+        case MGEventTypeMarriage: return MGMapPinMarriage;
+        case MGEventTypeDeath: case MGEventTypeBurial: case MGEventTypeCremation: return MGMapPinDeath;
+        default: return MGMapPinOther;
+    }
+}
+
+/// Lieux des faits de la personne (hors faits de contexte) : un repère par lieu, de la couleur du
+/// premier fait qui s'y rattache (naissance, mariage, décès, autre).
+- (NSArray<NSDictionary *> *)mapPinsForFacts:(NSArray<MGFact *> *)facts
+{
+    NSMutableArray *pins = [NSMutableArray array];
+    NSMutableDictionary<NSString *, NSMutableDictionary *> *byPlace = [NSMutableDictionary dictionary];
+    for (MGFact *f in facts) {
+        if (f.origin == MGFactOriginContext || !f.placeHandle.length) continue;
+        MGPlaceLocation *loc = [self.session.placeLocator locationOfPlace:f.placeHandle];
+        if (!loc) continue;
+        NSString *title = [self.session.formatter displayPlaceOfEvent:f.event] ?: @"";
+        NSMutableDictionary *pin = byPlace[f.placeHandle];
+        NSString *label = [MGFactDescriber titleForFact:f relativeGender:MGGenderUnknown];
+        if (pin) {
+            [pin[@"facts"] addObject:label];
+            continue;
+        }
+        pin = [@{@"location": loc, @"kind": @(PinKind(f)), @"title": title, @"facts": [NSMutableArray arrayWithObject:label]} mutableCopy];
+        byPlace[f.placeHandle] = pin;
+        [pins addObject:pin];
+    }
+    return pins;
+}
+
+- (void)renderMap:(NSArray<MGFact *> *)facts person:(MGPerson *)person
+{
+    NSArray *pins = [self mapPinsForFacts:facts];
+    if (!pins.count) return;   // masquée si aucun lieu n'a de coordonnées
+    if (![self appendSection:@"lieux" title:@"Lieux"]) return;
+    CGFloat width = floor(MIN(self.contentWidth, 640));
+    NSSize size = NSMakeSize(width, round(width * 0.42));
+    BOOL dark = [[self.view.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]]
+                 isEqualToString:NSAppearanceNameDarkAqua];
+    // Zone : celle de la base, gardée tant qu'elle contient tous les lieux de la personne et de ses
+    // parents et enfants ; sinon la plus petite région qui les contient tous.
+    self.mapBox = [self.session.mapRegions boxForCoordinates:[self neighbourhoodCoordinatesOf:person pins:pins]
+                                                     current:self.mapBox aspect:size.width / size.height];
+    MGGeoBox box = self.mapBox;
+    NSString *key = [NSString stringWithFormat:@"%@|%.0f|%d|%.3f,%.3f,%.3f,%.3f", person.handle, width, dark,
+                     box.minLatitude, box.maxLatitude, box.minLongitude, box.maxLongitude];
+    if (!self.mapCache) { self.mapCache = [[NSCache alloc] init]; self.mapCache.countLimit = 20; self.mapsInProgress = [NSMutableSet set]; }
+    NSImage *image = [self.mapCache objectForKey:key];
+    if (!image) {
+        image = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect r) {
+            [[NSColor quaternaryLabelColor] setFill];
+            [[NSBezierPath bezierPathWithRoundedRect:r xRadius:6 yRadius:6] fill];
+            return YES;
+        }];
+        [self startMapSnapshotForKey:key pins:pins box:box size:size dark:dark person:person.handle];
+    }
+    NSTextAttachment *att = [[NSTextAttachment alloc] init];
+    att.image = image;
+    NSMutableAttributedString *a = [[NSAttributedString attributedStringWithAttachment:att] mutableCopy];
+    NSMutableArray *tip = [NSMutableArray array];
+    for (NSDictionary *pin in pins) {
+        MGPlaceLocation *loc = pin[@"location"];
+        [tip addObject:[NSString stringWithFormat:@"%@ — %@%@", pin[@"title"], [pin[@"facts"] componentsJoinedByString:@", "],
+                        loc.approximate ? @" (position approximative)" : @""]];
+    }
+    [a addAttribute:NSToolTipAttributeName value:[tip componentsJoinedByString:@"\n"] range:NSMakeRange(0, a.length)];
+    [_text appendAttributedString:a];
+    [self newParagraph:[self paragraphWithSpacingBefore:0 after:4 indent:0]];
+
+    // Légende des couleurs présentes.
+    NSMutableOrderedSet *kinds = [NSMutableOrderedSet orderedSet];
+    BOOL approximate = NO;
+    for (NSDictionary *pin in pins) {
+        [kinds addObject:pin[@"kind"]];
+        approximate |= [pin[@"location"] isApproximate];
+    }
+    NSArray *names = @[@"naissance", @"mariage", @"décès", @"autre"];
+    BOOL firstKind = YES;
+    for (NSNumber *k in [kinds.array sortedArrayUsingSelector:@selector(compare:)]) {
+        if (!firstKind) [self append:@"   " attributes:self.small];
+        firstKind = NO;
+        [self append:@"● " attributes:@{NSFontAttributeName: self.smallFont, NSForegroundColorAttributeName: PinColor(k.integerValue)}];
+        [self append:names[k.integerValue] attributes:self.small];
+    }
+    if (approximate) [self append:@"   ◌ position approximative (lieu englobant)" attributes:self.small];
+    [self newParagraph:[self paragraphWithSpacingBefore:0 after:0 indent:0]];
+}
+
+/// Lieux de la personne, plus ceux de la naissance et du décès de ses parents et enfants.
+- (NSArray<NSValue *> *)neighbourhoodCoordinatesOf:(MGPerson *)person pins:(NSArray<NSDictionary *> *)pins
+{
+    NSMutableArray *coords = [NSMutableArray array];
+    void (^add)(CLLocationCoordinate2D) = ^(CLLocationCoordinate2D c) {
+        [coords addObject:[NSValue valueWithBytes:&c objCType:@encode(CLLocationCoordinate2D)]];
+    };
+    for (NSDictionary *pin in pins) add([pin[@"location"] coordinate]);
+    MGFamilyGraph *graph = self.session.familyGraph;
+    NSMutableArray *relatives = [NSMutableArray array];
+    if ([graph fatherOf:person.handle]) [relatives addObject:[graph fatherOf:person.handle]];
+    if ([graph motherOf:person.handle]) [relatives addObject:[graph motherOf:person.handle]];
+    for (MGGraphUnion *u in [graph unionsOf:person.handle]) [relatives addObjectsFromArray:u.childHandles];
+    MGGrampsDatabase *db = self.session.database;
+    for (NSString *h in relatives) {
+        MGPerson *p = [db personWithHandle:h];
+        for (MGEventRef *ref in @[p.birthRef ?: (id)[NSNull null], p.deathRef ?: (id)[NSNull null]]) {
+            if (![ref isKindOfClass:[MGEventRef class]]) continue;
+            MGEvent *e = [db eventWithHandle:ref.ref];
+            MGPlaceLocation *loc = e.placeHandle ? [self.session.placeLocator locationOfPlace:e.placeHandle] : nil;
+            if (loc) add(loc.coordinate);
+        }
+    }
+    return coords;
+}
+
+/// Fond de carte neutre : style estompé, sans points d'intérêt, couleurs très atténuées.
+static NSImage *NeutralMapImage(NSImage *image, BOOL dark)
+{
+    CGImageRef cg = [image CGImageForProposedRect:NULL context:nil hints:nil];
+    if (!cg) return image;
+    CIImage *input = [CIImage imageWithCGImage:cg];
+    CIFilter *f = [CIFilter filterWithName:@"CIColorControls"];
+    [f setValue:input forKey:kCIInputImageKey];
+    [f setValue:@0.18 forKey:kCIInputSaturationKey];
+    [f setValue:@(dark ? -0.04 : 0.06) forKey:kCIInputBrightnessKey];
+    [f setValue:@(dark ? 0.95 : 0.92) forKey:kCIInputContrastKey];
+    CIImage *output = f.outputImage;
+    if (!output) return image;
+    CIContext *context = [CIContext contextWithOptions:nil];
+    CGImageRef result = [context createCGImage:output fromRect:input.extent];
+    if (!result) return image;
+    NSImage *neutral = [[NSImage alloc] initWithCGImage:result size:image.size];
+    CGImageRelease(result);
+    return neutral;
+}
+
+- (void)startMapSnapshotForKey:(NSString *)key pins:(NSArray<NSDictionary *> *)pins box:(MGGeoBox)box size:(NSSize)size dark:(BOOL)dark person:(NSString *)handle
+{
+    if ([self.mapsInProgress containsObject:key]) return;
+    [self.mapsInProgress addObject:key];
+    MKMapSnapshotOptions *options = [[MKMapSnapshotOptions alloc] init];
+    options.region = MKCoordinateRegionMake(CLLocationCoordinate2DMake((box.minLatitude + box.maxLatitude) / 2, (box.minLongitude + box.maxLongitude) / 2),
+                                            MKCoordinateSpanMake(box.maxLatitude - box.minLatitude, box.maxLongitude - box.minLongitude));
+    options.mapType = MKMapTypeMutedStandard;
+    options.pointOfInterestFilter = [MKPointOfInterestFilter filterExcludingAllCategories];
+    options.size = size;
+    options.appearance = [NSAppearance appearanceNamed:dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+    options.showsBuildings = NO;
+    MKMapSnapshotter *snapshotter = [[MKMapSnapshotter alloc] initWithOptions:options];
+    __weak typeof(self) weakSelf = self;
+    [snapshotter startWithCompletionHandler:^(MKMapSnapshot *snapshot, NSError *error) {
+        typeof(self) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        [strongSelf.mapsInProgress removeObject:key];
+        if (!snapshot) return;
+        NSImage *base = NeutralMapImage(snapshot.image, dark);
+        NSImage *image = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect r) {
+            NSBezierPath *clip = [NSBezierPath bezierPathWithRoundedRect:r xRadius:6 yRadius:6];
+            [clip addClip];
+            [base drawInRect:r];
+            for (NSDictionary *pin in pins) {
+                MGPlaceLocation *loc = pin[@"location"];
+                NSPoint p = [snapshot pointForCoordinate:loc.coordinate];
+                NSRect dot = NSMakeRect(p.x - 6, p.y - 6, 12, 12);
+                NSBezierPath *circle = [NSBezierPath bezierPathWithOvalInRect:dot];
+                if (loc.approximate) {
+                    [[NSColor colorWithWhite:1 alpha:0.85] setFill];
+                    [circle fill];
+                    circle.lineWidth = 2.5;
+                    [PinColor([pin[@"kind"] integerValue]) setStroke];
+                    [circle stroke];
+                } else {
+                    [PinColor([pin[@"kind"] integerValue]) setFill];
+                    [circle fill];
+                    circle.lineWidth = 2;
+                    [[NSColor whiteColor] setStroke];
+                    [circle stroke];
+                }
+            }
+            return YES;
+        }];
+        [strongSelf.mapCache setObject:image forKey:key];
+        if ([strongSelf.currentHandle isEqualToString:handle]) {
+            NSPoint origin = strongSelf.textView.enclosingScrollView.contentView.bounds.origin;
+            [strongSelf render];
+            [strongSelf.textView scrollPoint:origin];
+        }
+    }];
 }
 
 - (void)renderChronology:(NSArray<MGFact *> *)facts person:(MGPerson *)person

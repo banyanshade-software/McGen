@@ -4,36 +4,11 @@
 //
 
 #import "MGTreeView.h"
-#import "MGGrampsConfig.h"
+#import "MGPersonColors.h"
 #import <QuartzCore/QuartzCore.h>
 
 static const CGFloat MGMarkerMargin = 16;       // place des repères « … » au-dessus et au-dessous de la case
 static const NSTimeInterval MGTreeAnimationDuration = 0.35;
-
-#pragma mark - Couleurs Gramps
-
-/// Couleur de gramps.ini (« colors.male-alive » = ['#clair', '#sombre']).
-static NSColor *ConfigColor(NSString *key, BOOL dark)
-{
-    id v = [[MGGrampsConfig defaultConfig] valueForConfigKey:key];
-    NSString *hex = nil;
-    if ([v isKindOfClass:[NSArray class]] && [v count] >= 2) hex = v[dark ? 1 : 0];
-    else if ([v isKindOfClass:[NSString class]]) hex = v;
-    if (![hex hasPrefix:@"#"] || hex.length < 7) return [NSColor grayColor];
-    unsigned int rgb = 0;
-    [[NSScanner scannerWithString:[hex substringWithRange:NSMakeRange(1, 6)]] scanHexInt:&rgb];
-    return [NSColor colorWithSRGBRed:((rgb >> 16) & 0xff) / 255.0 green:((rgb >> 8) & 0xff) / 255.0 blue:(rgb & 0xff) / 255.0 alpha:1];
-}
-
-static NSString *GenderKey(MGGender g)
-{
-    switch (g) {
-        case MGGenderMale: return @"male";
-        case MGGenderFemale: return @"female";
-        case MGGenderOther: return @"other";
-        default: return @"unknown";
-    }
-}
 
 #pragma mark - Case
 
@@ -206,11 +181,7 @@ static NSString *GenderKey(MGGender g)
 
 - (BOOL)reduceMotion { return [NSWorkspace sharedWorkspace].accessibilityDisplayShouldReduceMotion; }
 
-- (BOOL)isDark
-{
-    NSAppearanceName name = [self.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]];
-    return [name isEqualToString:NSAppearanceNameDarkAqua];
-}
+- (BOOL)isDark { return [MGPersonColors isDarkAppearance:self.effectiveAppearance]; }
 
 - (CGFloat)backingScale { return self.window.backingScaleFactor ?: 2; }
 
@@ -291,15 +262,11 @@ static NSString *GenderKey(MGGender g)
 {
     MGPersonSummary *s = [self.session summaryForHandle:layer.handle];
     BOOL dark = self.isDark;
-    BOOL alive = s.deathDate == nil;
-    NSString *g = GenderKey(s.gender);
     BOOL home = [layer.handle isEqualToString:self.session.database.defaultPersonHandle ?: @""];
-    layer.fill = ConfigColor(home ? @"colors.home-person" : [NSString stringWithFormat:@"colors.%@-%@", g, alive ? @"alive" : @"dead"], dark);
-    layer.border = ConfigColor([NSString stringWithFormat:@"colors.border-%@-%@", g, alive ? @"alive" : @"dead"], dark);
-    if (dark && [layer.border isEqual:[NSColor colorWithSRGBRed:0 green:0 blue:0 alpha:1]]) layer.border = [NSColor colorWithWhite:0.55 alpha:1];
-    layer.textColor = dark ? [NSColor colorWithWhite:0.95 alpha:1] : [NSColor colorWithWhite:0.1 alpha:1];
-    NSColor *accent = ConfigColor([NSString stringWithFormat:@"colors.border-%@-alive", g], NO);
-    layer.accent = [accent blendedColorWithFraction:dark ? 0.25 : 0.15 ofColor:dark ? NSColor.whiteColor : layer.fill] ?: accent;
+    layer.fill = [MGPersonColors fillForPerson:s home:home dark:dark];
+    layer.border = [MGPersonColors borderForPerson:s dark:dark];
+    layer.textColor = [MGPersonColors textColorDark:dark];
+    layer.accent = [MGPersonColors accentForPerson:s dark:dark];
 }
 
 - (MGTreeNodeLayer *)makeLayerForNode:(MGTreeNode *)node

@@ -271,6 +271,7 @@
     </placeobj>
     <placeobj handle="_pl_haute_vallee" change="1798000000" id="P0002" type="Department">
       <pname value="Haute-Vallée"/>
+      <coord long="2°45'O" lat="N45°40'"/>
       <placeref hlink="_pl_france"/>
     </placeobj>
     <placeobj handle="_pl_valbrune" change="1798000000" id="P0003" type="City">
