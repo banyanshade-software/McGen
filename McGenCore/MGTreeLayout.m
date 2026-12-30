@@ -592,7 +592,6 @@ static NSValue *Pt(CGFloat x, CGFloat y)
             CGFloat x = (first + last) / 2 - total / 2;
             for (NSDictionary *b in blocks) {
                 NSDictionary *a = b[@"a"];
-                MGGraphUnion *u = a[@"union"];
                 NSString *key = [NSString stringWithFormat:@"D%@", a[@"index"]];
                 NSArray *centers = [self placeChildren:b[@"kids"] k:1 left:x key:key];
                 CGFloat anchorY = [a[@"spouse"] boolValue] ? 0 : CGRectGetMaxY(root.frame);

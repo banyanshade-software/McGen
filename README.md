@@ -4,8 +4,18 @@ Application de généalogie **native macOS** (Objective-C, AppKit, macOS 12.7+) 
 
 Une même base peut être ouverte et modifiée indifféremment par McGen ou par Gramps : pas d'import ni d'export, même verrou, mêmes préférences.
 
-- Interface : arbre ascendant et descendant animé, roue des ancêtres, fiche de la personne avec carte, chronologie et actes (transcriptions et images).
-- État : en développement, lot **V0** (consultation en lecture seule).
+- Consultation : arbre ascendant et descendant animé, roue des ancêtres et des descendants, liste des personnes avec filtres, carte des lieux, fiche de la personne avec chronologie, sources et actes (transcriptions et images).
+- Édition : personnes, familles, faits et actes, sources, lieux, médias, notes et étiquettes, avec annulation ; création et renommage des bases ; préférences partagées avec Gramps (`gramps.ini`).
+- Cohabitation : même verrou que Gramps ; si Gramps force le verrou ou modifie la base, McGen passe en lecture seule et la relit.
+- État : **V1** terminée (consultation et édition), en période d'usage réel avant la V2.
+
+![Arbre et fiche de la personne](docs/images/arbre-et-fiche.png)
+
+| Roue des ancêtres | Carte des lieux |
+| --- | --- |
+| ![Roue des ancêtres](docs/images/roue.png) | ![Carte des lieux](docs/images/carte.png) |
+
+*Captures réalisées sur une base réelle : les noms des générations récentes sont floutés.*
 
 Documentation : [specs fonctionnelles](docs/specs-fonctionnelles.md) · [specs détaillées](docs/specs-detaillees.md) · [roadmap](docs/roadmap.md)
 

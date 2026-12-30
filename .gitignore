@@ -21,3 +21,6 @@ xcuserdata/
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Fichiers de travail locaux (captures…)
+tmp/

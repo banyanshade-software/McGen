@@ -322,8 +322,18 @@ static const NSUInteger MGMaxRecentDatabases = 10;
 
 + (NSString *)versionStringWithInfo:(NSDictionary *)info
 {
-    return [NSString stringWithFormat:@"Version %@ (Build %@)",
-            info[@"CFBundleShortVersionString"] ?: @"?", info[@"CFBundleVersion"] ?: @"?"];
+    NSString *s = [NSString stringWithFormat:NSLocalizedString(@"Version %@ (build %@)", @"À propos"),
+                   info[@"CFBundleShortVersionString"] ?: @"?", info[@"CFBundleVersion"] ?: @"?"];
+    // Date de compilation (tools/stamp-version.sh), au format long de la langue de l'utilisateur.
+    NSString *day = info[@"MGBuildDate"];
+    if (day.length) {
+        NSDateFormatter *iso = [[NSDateFormatter alloc] init];
+        iso.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+        iso.dateFormat = @"yyyy-MM-dd";
+        NSDate *date = [iso dateFromString:day];
+        if (date) s = [s stringByAppendingFormat:@" — %@", [NSDateFormatter localizedStringFromDate:date dateStyle:NSDateFormatterLongStyle timeStyle:NSDateFormatterNoStyle]];
+    }
+    return s;
 }
 
 - (MGAboutWindowController *)aboutWindowController

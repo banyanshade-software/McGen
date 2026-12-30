@@ -137,6 +137,7 @@
 				A10000000000000000000703 /* Sources (McGen) */,
 				A10000000000000000000603 /* Frameworks (McGen) */,
 				A10000000000000000000803 /* Resources (McGen) */,
+				A10000000000000000001001 /* Numéro de build et date */,
 			);
 			buildRules = (
 			);
@@ -198,6 +199,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A10000000000000000001001 /* Numéro de build et date */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Numéro de build et date";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/tools/stamp-version.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A10000000000000000000701 /* Sources (McGenCore) */ = {
