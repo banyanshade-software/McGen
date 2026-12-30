@@ -17,11 +17,15 @@
 #import "MGGrampsConfig.h"
 #import "MGDate.h"
 #import "MGEditActions.h"
+#import "MGFactActions.h"
+#import "MGDateParser.h"
 
 @interface MGCompatibilityBenchTests : XCTestCase
 @end
 
-@implementation MGCompatibilityBenchTests
+@implementation MGCompatibilityBenchTests {
+    NSMutableDictionary<NSString *, NSString *> *_named;   // « as » des actions : handles créés
+}
 
 #pragma mark Actions (au niveau du moteur, comme l'outil Gramps du banc)
 
@@ -42,6 +46,8 @@ static NSMutableDictionary *DateJSON(NSArray *ymd)
 - (BOOL)perform:(NSDictionary *)a transaction:(MGWriteTransaction *)t db:(MGGrampsDatabase *)db error:(NSError **)e
 {
     NSString *op = a[@"op"];
+    NSNumber *fact = [self performFactAction:a transaction:t db:db error:e];
+    if (fact) return fact.boolValue;
     // Actions d'édition de McGen (MGEditActions), comparées à celles de Gramps.
     NSString *(^H)(NSString *, MGObjectKind) = ^NSString *(NSString *gid, MGObjectKind k) { return HandleOf(t, db, gid, k); };
     if ([op isEqualToString:@"add_person"])
@@ -103,6 +109,81 @@ static NSMutableDictionary *DateJSON(NSArray *ymd)
     if ([op isEqualToString:@"set_default"]) return [t setDefaultPersonHandle:HandleOf(t, db, a[@"person"], MGObjectKindPerson) error:e];
     *e = [NSError errorWithDomain:@"bench" code:1 userInfo:@{NSLocalizedDescriptionKey: op}];
     return NO;
+}
+
+#pragma mark Faits et actes (L1.3)
+
+/// Handle d'un objet : « $nom » (créé par une action précédente) ou identifiant Gramps.
+- (NSString *)ref:(NSString *)value kind:(MGObjectKind)kind db:(MGGrampsDatabase *)db
+{
+    if (!value.length) return nil;
+    if ([value hasPrefix:@"$"]) return _named[[value substringFromIndex:1]];
+    return [[db objectWithGrampsID:value kind:kind] handle];
+}
+
+- (BOOL)name:(NSDictionary *)a handle:(NSString *)handle
+{
+    if (!handle) return NO;
+    if (a[@"as"]) _named[a[@"as"]] = handle;
+    return YES;
+}
+
+static NSDictionary *DateOf(NSDictionary *a)
+{
+    if (a[@"date_text"]) return [MGDateParser dateJSONFromString:a[@"date_text"]];
+    return a[@"date"] ? DateJSON(a[@"date"]) : nil;
+}
+
+/// nil si l'action n'est pas une saisie de fait.
+- (NSNumber *)performFactAction:(NSDictionary *)a transaction:(MGWriteTransaction *)t db:(MGGrampsDatabase *)db error:(NSError **)e
+{
+    NSString *op = a[@"op"];
+    NSString *(^R)(NSString *, MGObjectKind) = ^NSString *(NSString *v, MGObjectKind k) { return [self ref:v kind:k db:db]; };
+    NSInteger type = [a[@"type"] integerValue], role = [a[@"role"] integerValue];
+    if ([op isEqualToString:@"add_place"])
+        return @([self name:a handle:[t createPlaceWithName:a[@"name"] type:type enclosedBy:R(a[@"enclosed_by"], MGObjectKindPlace) error:e]]);
+    if ([op isEqualToString:@"add_event_full"] || [op isEqualToString:@"add_family_event"]) {
+        NSString *ev = [t createEventOfType:type custom:a[@"custom"] date:DateOf(a) place:R(a[@"place"], MGObjectKindPlace)
+                                description:a[@"description"] error:e];
+        if (![self name:a handle:ev]) return @NO;
+        if ([op isEqualToString:@"add_event_full"])
+            return @([t addEvent:ev toPerson:R(a[@"person"], MGObjectKindPerson) role:MGEventRolePrimary customRole:nil error:e]);
+        NSString *child = R(a[@"child_of"], MGObjectKindPerson);
+        NSString *family = [[t objectWithHandle:child kind:MGObjectKindPerson][@"parent_family_list"] firstObject];
+        return @([t addEvent:ev toFamily:family error:e]);
+    }
+    if ([op isEqualToString:@"add_participant"])
+        return @([t addEvent:R(a[@"event"], MGObjectKindEvent) toPerson:R(a[@"person"], MGObjectKindPerson) role:role customRole:a[@"custom_role"] error:e]);
+    if ([op isEqualToString:@"set_role"])
+        return @([t setRole:role customRole:a[@"custom_role"] ofPerson:R(a[@"person"], MGObjectKindPerson) inEvent:R(a[@"event"], MGObjectKindEvent) error:e]);
+    if ([op isEqualToString:@"remove_participant"])
+        return @([t removePerson:R(a[@"person"], MGObjectKindPerson) fromEvent:R(a[@"event"], MGObjectKindEvent) error:e]);
+    if ([op isEqualToString:@"update_event"])
+        return @([t updateEvent:R(a[@"event"], MGObjectKindEvent) type:type custom:a[@"custom"] date:DateOf(a)
+                          place:R(a[@"place"], MGObjectKindPlace) description:a[@"description"] error:e]);
+    if ([op isEqualToString:@"add_repository"])
+        return @([self name:a handle:[t createRepositoryWithName:a[@"name"] error:e]]);
+    if ([op isEqualToString:@"add_source"])
+        return @([self name:a handle:[t createSourceWithTitle:a[@"title"] author:a[@"author"] repository:R(a[@"repository"], MGObjectKindRepository)
+                                                   callNumber:a[@"call_number"] error:e]]);
+    if ([op isEqualToString:@"add_citation_full"])
+        return @([self name:a handle:[t addCitationToEvent:R(a[@"event"], MGObjectKindEvent) source:R(a[@"source"], MGObjectKindSource)
+                                                      page:a[@"page"] confidence:[a[@"confidence"] integerValue] error:e]]);
+    if ([op isEqualToString:@"update_citation"])
+        return @([t updateCitation:R(a[@"citation"], MGObjectKindCitation) source:nil page:a[@"page"] confidence:[a[@"confidence"] integerValue] error:e]);
+    if ([op isEqualToString:@"set_transcription"])
+        return @([self name:a handle:[t setTranscription:a[@"text"] note:R(a[@"note"], MGObjectKindNote) ofCitation:R(a[@"citation"], MGObjectKindCitation) error:e]]);
+    if ([op isEqualToString:@"add_media"]) {
+        NSURL *file = [MGRepositoryRootURL() URLByAppendingPathComponent:[@"Fixtures/bench" stringByAppendingPathComponent:a[@"file"]]];
+        return @([self name:a handle:[t addMediaFile:file storedPath:a[@"file"] toCitation:R(a[@"citation"], MGObjectKindCitation)
+                                                rect:a[@"rect"] error:e]]);
+    }
+    if ([op isEqualToString:@"set_rect"]) {
+        id rect = a[@"rect"];
+        return @([t setRect:[rect isKindOfClass:[NSArray class]] ? rect : nil ofMedia:R(a[@"media"], MGObjectKindMedia)
+                 inCitation:R(a[@"citation"], MGObjectKindCitation) error:e]);
+    }
+    return nil;
 }
 
 #pragma mark Comparaison
@@ -217,6 +298,7 @@ static NSDictionary *Snapshot(NSString *dbPath)
     NSData *data = [NSData dataWithContentsOfURL:[MGRepositoryRootURL() URLByAppendingPathComponent:@"Fixtures/bench/actions.json"]];
     NSArray *actions = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
     XCTAssertGreaterThan(actions.count, 5u);
+    _named = [NSMutableDictionary dictionary];
     for (NSDictionary *a in actions) {
         MGChangeSet *set = [writer performTransaction:a[@"op"] error:&error block:^BOOL(MGWriteTransaction *t, NSError **e) {
             return [self perform:a transaction:t db:db error:e];

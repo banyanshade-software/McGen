@@ -4,7 +4,10 @@ import os
 
 from gramps.gen.db import DbTxn
 from gramps.gen.lib import (ChildRef, ChildRefType, Citation, Event, EventRef, EventRoleType, EventType,
-                            Family, Person, Surname)
+                            Family, FamilyRelType, Media, MediaRef, Note, NoteType, Person, Place, PlaceName,
+                            PlaceRef, PlaceType, RepoRef, Repository, Source, StyledText, Surname)
+from gramps.gen.mime import get_type
+from gramps.gen.utils.file import create_checksum
 from gramps.gen.utils.id import create_id
 from gramps.gui.plug import tool
 
@@ -13,8 +16,12 @@ class McGenBench(tool.Tool):
     def __init__(self, dbstate, user, options_class, name, callback=None):
         tool.Tool.__init__(self, dbstate, options_class, name)
         db = self.db
+        if os.environ.get("MCGEN_DATES_IN"):
+            self.parse_dates(os.environ["MCGEN_DATES_IN"], os.environ["MCGEN_DATES_OUT"])
         with open(os.environ["MCGEN_BENCH_ACTIONS"], encoding="utf-8") as f:
             actions = json.load(f)
+        self.named = {}   # « as » : handles des objets créés, désignés par « $nom » ensuite
+        self.files = os.environ.get("MCGEN_BENCH_FILES", "")
         try:
             for action in actions:
                 op = action["op"]
@@ -28,8 +35,234 @@ class McGenBench(tool.Tool):
                 f.write(traceback.format_exc())
 
     @staticmethod
+    def date_state(d):
+        return {
+            "calendar": d.get_calendar(), "modifier": d.get_modifier(), "quality": d.get_quality(),
+            "dateval": list(d.dateval), "text": d.get_text(), "sortval": d.get_sort_value(),
+            "newyear": d.get_new_year(),
+        }
+
+    def parse_dates(self, inp, out):
+        # Analyse des dates par Gramps en français : référence de l'analyseur de McGen.
+        from gramps.gen.datehandler import parser
+        from gramps.gen.lib import Date
+        with open(inp, encoding="utf-8") as f:
+            texts = json.load(f)
+        result = []
+        for t in texts:
+            d = Date()
+            parser.set_date(d, t)
+            result.append({"input": t, "date": self.date_state(d)})
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=1)
+
+    def date_from(self, a):
+        from gramps.gen.lib import Date
+        from gramps.gen.datehandler import parser
+        d = Date()
+        if a.get("date_text") is not None:
+            parser.set_date(d, a["date_text"])
+        elif a.get("date"):
+            y, m, dd = a["date"]
+            d.set_yr_mon_day(y, m, dd)
+        return d
+
+    @staticmethod
     def person(db, gid):
         return db.get_person_from_gramps_id(gid)
+
+    def ref(self, db, kind, value):
+        """Handle d'un objet : « $nom » (créé par une action précédente) ou identifiant Gramps."""
+        if value is None:
+            return None
+        if value.startswith("$"):
+            return self.named[value[1:]]
+        return db.method("get_%s_from_gramps_id", kind)(value).handle
+
+    def name(self, a, handle):
+        if a.get("as"):
+            self.named[a["as"]] = handle
+
+    @staticmethod
+    def event_type(a):
+        if a.get("custom"):
+            return EventType((EventType.CUSTOM, a["custom"]))
+        return EventType(a["type"])
+
+    @staticmethod
+    def role(a):
+        if a.get("custom_role"):
+            return EventRoleType((EventRoleType.CUSTOM, a["custom_role"]))
+        return EventRoleType(a["role"])
+
+    # Saisie des faits (L1.3) : comme EditEvent, EditEventRef, EditCitation, EditNote, AddMedia ;
+    # l'enregistrement de la personne recalcule les index de naissance et de décès (EditPerson).
+
+    def new_event(self, db, trans, a):
+        ev = Event()
+        ev.set_gramps_id(db.find_next_event_gramps_id())
+        ev.set_type(self.event_type(a))
+        ev.set_date_object(self.date_from(a))
+        ev.set_description(a.get("description", ""))
+        if a.get("place"):
+            ev.set_place_handle(self.ref(db, "place", a["place"]))
+        db.add_event(ev, trans)
+        self.name(a, ev.handle)
+        return ev
+
+    def do_add_event_full(self, db, trans, a):
+        ev = self.new_event(db, trans, a)
+        person = self.person(db, a["person"])
+        ref = EventRef()
+        ref.set_reference_handle(ev.handle)
+        ref.set_role(EventRoleType(EventRoleType.PRIMARY))
+        person.add_event_ref(ref)
+        db.set_birth_death_index(person)
+        db.commit_person(person, trans)
+
+    def do_add_family_event(self, db, trans, a):
+        ev = self.new_event(db, trans, a)
+        fam = self.main_parent_family(db, self.person(db, a["child_of"]))
+        ref = EventRef()
+        ref.set_reference_handle(ev.handle)
+        ref.set_role(EventRoleType(EventRoleType.FAMILY))
+        fam.add_event_ref(ref)
+        db.commit_family(fam, trans)
+
+    def do_add_participant(self, db, trans, a):
+        person = self.person(db, a["person"])
+        ref = EventRef()
+        ref.set_reference_handle(self.ref(db, "event", a["event"]))
+        ref.set_role(self.role(a))
+        person.add_event_ref(ref)
+        db.set_birth_death_index(person)
+        db.commit_person(person, trans)
+
+    def do_set_role(self, db, trans, a):
+        person = self.person(db, a["person"])
+        eh = self.ref(db, "event", a["event"])
+        for ref in person.get_event_ref_list():
+            if ref.ref == eh:
+                ref.set_role(self.role(a))
+        db.set_birth_death_index(person)
+        db.commit_person(person, trans)
+
+    def do_remove_participant(self, db, trans, a):
+        person = self.person(db, a["person"])
+        eh = self.ref(db, "event", a["event"])
+        person.set_event_ref_list([r for r in person.get_event_ref_list() if r.ref != eh])
+        db.set_birth_death_index(person)
+        db.commit_person(person, trans)
+
+    def do_update_event(self, db, trans, a):
+        ev = db.get_event_from_handle(self.ref(db, "event", a["event"]))
+        type_changed = ev.get_type() != self.event_type(a)
+        ev.set_type(self.event_type(a))
+        ev.set_date_object(self.date_from(a))
+        ev.set_description(a.get("description", ""))
+        ev.set_place_handle(self.ref(db, "place", a["place"]) if a.get("place") else "")
+        db.commit_event(ev, trans)
+        if type_changed:
+            for cls, h in list(db.find_backlink_handles(ev.handle, ["Person"])):
+                person = db.get_person_from_handle(h)
+                before = (person.birth_ref_index, person.death_ref_index)
+                db.set_birth_death_index(person)
+                if before != (person.birth_ref_index, person.death_ref_index):
+                    db.commit_person(person, trans)
+
+    def do_add_repository(self, db, trans, a):
+        r = Repository()
+        r.set_gramps_id(db.find_next_repository_gramps_id())
+        r.set_name(a["name"])
+        db.add_repository(r, trans)
+        self.name(a, r.handle)
+
+    def do_add_source(self, db, trans, a):
+        s = Source()
+        s.set_gramps_id(db.find_next_source_gramps_id())
+        s.set_title(a["title"])
+        s.set_author(a.get("author", ""))
+        if a.get("repository"):
+            rr = RepoRef()
+            rr.set_reference_handle(self.ref(db, "repository", a["repository"]))
+            rr.set_call_number(a.get("call_number", ""))
+            s.add_repo_reference(rr)
+        db.add_source(s, trans)
+        self.name(a, s.handle)
+
+    def do_add_citation_full(self, db, trans, a):
+        ev = db.get_event_from_handle(self.ref(db, "event", a["event"]))
+        c = Citation()
+        c.set_gramps_id(db.find_next_citation_gramps_id())
+        c.set_reference_handle(self.ref(db, "source", a["source"]))
+        c.set_page(a.get("page", ""))
+        c.set_confidence_level(a["confidence"])
+        db.add_citation(c, trans)
+        ev.add_citation(c.handle)
+        db.commit_event(ev, trans)
+        self.name(a, c.handle)
+
+    def do_update_citation(self, db, trans, a):
+        c = db.get_citation_from_handle(self.ref(db, "citation", a["citation"]))
+        c.set_page(a.get("page", ""))
+        c.set_confidence_level(a["confidence"])
+        db.commit_citation(c, trans)
+
+    def do_set_transcription(self, db, trans, a):
+        c = db.get_citation_from_handle(self.ref(db, "citation", a["citation"]))
+        if a.get("note"):
+            n = db.get_note_from_handle(self.ref(db, "note", a["note"]))
+            n.set_styledtext(StyledText(a["text"]))
+            db.commit_note(n, trans)
+            return
+        n = Note()
+        n.set_gramps_id(db.find_next_note_gramps_id())
+        n.set_styledtext(StyledText(a["text"]))
+        n.set_type(NoteType(NoteType.TRANSCRIPT))
+        db.add_note(n, trans)
+        c.add_note(n.handle)
+        db.commit_citation(c, trans)
+        self.name(a, n.handle)
+
+    def do_add_media(self, db, trans, a):
+        c = db.get_citation_from_handle(self.ref(db, "citation", a["citation"]))
+        full = os.path.join(self.files, a["file"])
+        m = Media()
+        m.set_gramps_id(db.find_next_media_gramps_id())
+        m.set_path(a["file"])
+        m.set_mime_type(get_type(full))
+        m.set_description(os.path.basename(a["file"]))
+        m.set_checksum(create_checksum(full))
+        db.add_media(m, trans)
+        ref = MediaRef()
+        ref.set_reference_handle(m.handle)
+        if a.get("rect"):
+            ref.set_rectangle(tuple(a["rect"]))
+        c.add_media_reference(ref)
+        db.commit_citation(c, trans)
+        self.name(a, m.handle)
+
+    def do_set_rect(self, db, trans, a):
+        c = db.get_citation_from_handle(self.ref(db, "citation", a["citation"]))
+        mh = self.ref(db, "media", a["media"])
+        for ref in c.get_media_list():
+            if ref.ref == mh:
+                ref.set_rectangle(tuple(a["rect"]) if a.get("rect") else None)
+        db.commit_citation(c, trans)
+
+    def do_add_place(self, db, trans, a):
+        p = Place()
+        p.set_gramps_id(db.find_next_place_gramps_id())
+        name = PlaceName()
+        name.set_value(a["name"])
+        p.set_name(name)
+        p.set_type(PlaceType(a["type"]))
+        if a.get("enclosed_by"):
+            pr = PlaceRef()
+            pr.set_reference_handle(self.ref(db, "place", a["enclosed_by"]))
+            p.add_placeref(pr)
+        db.add_place(p, trans)
+        self.name(a, p.handle)
 
     def do_add_person(self, db, trans, a):
         p = Person()

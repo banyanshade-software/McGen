@@ -37,6 +37,7 @@
         case MGRelativeKindChild: return [NSString stringWithFormat:@"Ajouter un enfant à %@", n];
         case MGRelativeKindSibling: return [NSString stringWithFormat:@"Ajouter un frère ou une sœur à %@", n];
         case MGRelativeKindNewPerson: return @"Nouvelle personne";
+        case MGRelativeKindParticipant: return @"Ajouter un participant";
     }
     return @"";
 }

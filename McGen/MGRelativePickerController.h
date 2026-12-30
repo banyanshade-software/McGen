@@ -19,6 +19,7 @@ typedef NS_ENUM(NSInteger, MGRelativeKind) {
     MGRelativeKindChild,
     MGRelativeKindSibling,
     MGRelativeKindNewPerson,   ///< personne sans lien
+    MGRelativeKindParticipant, ///< participant d'un événement (témoin, parrain…)
 };
 
 @interface MGRelativeChoice : NSObject

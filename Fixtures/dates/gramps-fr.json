@@ -1,0 +1,1653 @@
+[
+ {
+  "input": "1907-05-14",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "1907-05-14",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 mai 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "14 mai 1907",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14/05/1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "14/05/1907",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "mai 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    5,
+    1907,
+    false
+   ],
+   "text": "mai 1907",
+   "sortval": 2417697,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1907,
+    false
+   ],
+   "text": "1907",
+   "sortval": 2417577,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1907-05",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    5,
+    1907,
+    false
+   ],
+   "text": "1907-05",
+   "sortval": 2417697,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 MAI 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "14 MAI 1907",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1er mai 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "1er mai 1907",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "vers 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "vers 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "env. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "env. 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "environ 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "environ 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "avant 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 1,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "avant 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "av. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 1,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "av. 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "après 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 2,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "après 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "ap. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 2,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "ap. 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "entre 1850 et 1860",
+  "date": {
+   "calendar": 0,
+   "modifier": 4,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false,
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "entre 1850 et 1860",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "de 1850 à 1860",
+  "date": {
+   "calendar": 0,
+   "modifier": 5,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false,
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "de 1850 à 1860",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "depuis 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "depuis 1850",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "jusqu'à 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "jusqu'à 1850",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "estimé 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "estimé 1850",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "calculé 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "calculé 1850",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "est. vers 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 1,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "est. vers 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "vers mai 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    5,
+    1850,
+    false
+   ],
+   "text": "vers mai 1850",
+   "sortval": 2396879,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 février 1795 (julien)",
+  "date": {
+   "calendar": 1,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    12,
+    2,
+    1795,
+    false
+   ],
+   "text": "12 février 1795 (julien)",
+   "sortval": 2376724,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 thermidor an IV",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "12 thermidor an IV",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 thermidor an 4",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "12 thermidor an 4",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1 vendémiaire an II",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "1 vendémiaire an II",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "entre 3 mars 1850 et 4 avril 1851",
+  "date": {
+   "calendar": 0,
+   "modifier": 4,
+   "quality": 0,
+   "dateval": [
+    3,
+    3,
+    1850,
+    false,
+    4,
+    4,
+    1851,
+    false
+   ],
+   "text": "entre 3 mars 1850 et 4 avril 1851",
+   "sortval": 2396820,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "de mai 1850 à juin 1851",
+  "date": {
+   "calendar": 0,
+   "modifier": 5,
+   "quality": 0,
+   "dateval": [
+    0,
+    5,
+    1850,
+    false,
+    0,
+    6,
+    1851,
+    false
+   ],
+   "text": "de mai 1850 à juin 1851",
+   "sortval": 2396879,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "avant 14 mai 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 1,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "avant 14 mai 1907",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "inconnu",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "inconnu",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "texte libre 18..",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "texte libre 18..",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 mai",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "14 mai",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1907-05-14 (julien)",
+  "date": {
+   "calendar": 1,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "1907-05-14 (julien)",
+   "sortval": 2417723,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "  1907-05-14  ",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "1907-05-14",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "juillet 1789",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    7,
+    1789,
+    false
+   ],
+   "text": "juillet 1789",
+   "sortval": 2374661,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1er janvier 1800",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "1er janvier 1800",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "31 décembre 1899",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    31,
+    12,
+    1899,
+    false
+   ],
+   "text": "31 décembre 1899",
+   "sortval": 2415020,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "vers 14 mai 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "vers 14 mai 1907",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "29 février 1900",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "29 février 1900",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "janv. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    1,
+    1850,
+    false
+   ],
+   "text": "janv. 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "févr 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    2,
+    1850,
+    false
+   ],
+   "text": "févr 1850",
+   "sortval": 2396790,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "févr. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    2,
+    1850,
+    false
+   ],
+   "text": "févr. 1850",
+   "sortval": 2396790,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "fév. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    2,
+    1850,
+    false
+   ],
+   "text": "fév. 1850",
+   "sortval": 2396790,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "sept. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    9,
+    1850,
+    false
+   ],
+   "text": "sept. 1850",
+   "sortval": 2397002,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "déc. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    12,
+    1850,
+    false
+   ],
+   "text": "déc. 1850",
+   "sortval": 2397093,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "juil. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    7,
+    1850,
+    false
+   ],
+   "text": "juil. 1850",
+   "sortval": 2396940,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "avr. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    4,
+    1850,
+    false
+   ],
+   "text": "avr. 1850",
+   "sortval": 2396849,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "aout 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "aout 1850",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "août 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    8,
+    1850,
+    false
+   ],
+   "text": "août 1850",
+   "sortval": 2396971,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 7bre 1750",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    9,
+    1750,
+    false
+   ],
+   "text": "14 7bre 1750",
+   "sortval": 2360491,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 xbre 1750",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    12,
+    12,
+    1750,
+    false
+   ],
+   "text": "12 xbre 1750",
+   "sortval": 2360580,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "vendémiaire an 4 (révolutionnaire)",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "vendémiaire an 4",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1 vendémiaire 4 (révolutionnaire)",
+  "date": {
+   "calendar": 3,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    1,
+    1,
+    4,
+    false
+   ],
+   "text": "1 vendémiaire 4 (révolutionnaire)",
+   "sortval": 2376936,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 thermidor 4 (r)",
+  "date": {
+   "calendar": 3,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    12,
+    11,
+    4,
+    false
+   ],
+   "text": "12 thermidor 4 (r)",
+   "sortval": 2377247,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 thermidor 4 (républicain)",
+  "date": {
+   "calendar": 3,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    12,
+    11,
+    4,
+    false
+   ],
+   "text": "12 thermidor 4 (républicain)",
+   "sortval": 2377247,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 thermidor an IV (révolutionnaire)",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "12 thermidor an IV",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "3 nivôse 8 (révolutionnaire)",
+  "date": {
+   "calendar": 3,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    3,
+    4,
+    8,
+    false
+   ],
+   "text": "3 nivôse 8 (révolutionnaire)",
+   "sortval": 2378489,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "3 nivose 8 (révolutionnaire)",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "3 nivose 8",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "ca 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "ca 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "~1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "~1850",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "~ 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "~ 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "c. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "c. 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "circa 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "circa 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "de 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 7,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "de 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "à 1860",
+  "date": {
+   "calendar": 0,
+   "modifier": 8,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "à 1860",
+   "sortval": 2400411,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1850/51",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "1850/51",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14.05.1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "14.05.1907",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 05 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "14 05 1907",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "est 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 1,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "est 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "calc. 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 2,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "calc. 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "estimée vers 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 1,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "estimée vers 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "calculée 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 2,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "calculée 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "comptée 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 2,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "comptée 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "entre 1850 et 1860 (julien)",
+  "date": {
+   "calendar": 1,
+   "modifier": 4,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false,
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "entre 1850 et 1860 (julien)",
+   "sortval": 2396771,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1850 (julien)",
+  "date": {
+   "calendar": 1,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "1850 (julien)",
+   "sortval": 2396771,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 mai 1907 (grégorien)",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1907,
+    false
+   ],
+   "text": "14 mai 1907 (grégorien)",
+   "sortval": 2417710,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "ent. 1850 et 1860",
+  "date": {
+   "calendar": 0,
+   "modifier": 4,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false,
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "ent. 1850 et 1860",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "ent 1850 et 1860",
+  "date": {
+   "calendar": 0,
+   "modifier": 4,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false,
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "ent 1850 et 1860",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "vers 1850 (julien)",
+  "date": {
+   "calendar": 1,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "vers 1850 (julien)",
+   "sortval": 2396771,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "après 3 février 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 2,
+   "quality": 0,
+   "dateval": [
+    3,
+    2,
+    1850,
+    false
+   ],
+   "text": "après 3 février 1850",
+   "sortval": 2396792,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "Entre 1850 Et 1860",
+  "date": {
+   "calendar": 0,
+   "modifier": 4,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false,
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "Entre 1850 Et 1860",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "VERS 1850",
+  "date": {
+   "calendar": 0,
+   "modifier": 3,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    1850,
+    false
+   ],
+   "text": "VERS 1850",
+   "sortval": 2396759,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1907-5-4",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    4,
+    5,
+    1907,
+    false
+   ],
+   "text": "1907-5-4",
+   "sortval": 2417700,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "5/1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    5,
+    1907,
+    false
+   ],
+   "text": "5/1907",
+   "sortval": 2417697,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "05/1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    0,
+    5,
+    1907,
+    false
+   ],
+   "text": "05/1907",
+   "sortval": 2417697,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "0014-05-03",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    3,
+    5,
+    14,
+    false
+   ],
+   "text": "0014-05-03",
+   "sortval": 1726296,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 mai 99",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    99,
+    false
+   ],
+   "text": "14 mai 99",
+   "sortval": 1757353,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14 mai 1907 avant notre ère",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    -1907,
+    false
+   ],
+   "text": "14 mai 1907 avant notre ère",
+   "sortval": 1025042,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "de 14 mai 1850 à 1860",
+  "date": {
+   "calendar": 0,
+   "modifier": 5,
+   "quality": 0,
+   "dateval": [
+    14,
+    5,
+    1850,
+    false,
+    0,
+    0,
+    1860,
+    false
+   ],
+   "text": "de 14 mai 1850 à 1860",
+   "sortval": 2396892,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "12 brumaire an VIII",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "12 brumaire an VIII",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "2 février 1795 (hébreu)",
+  "date": {
+   "calendar": 0,
+   "modifier": 0,
+   "quality": 0,
+   "dateval": [
+    2,
+    2,
+    1795,
+    false
+   ],
+   "text": "2 février 1795 (hébreu)",
+   "sortval": 2376703,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "le 14 mai 1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "le 14 mai 1907",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "14-05-1907",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "14-05-1907",
+   "sortval": 0,
+   "newyear": 0
+  }
+ },
+ {
+  "input": "1907.05.14",
+  "date": {
+   "calendar": 0,
+   "modifier": 6,
+   "quality": 0,
+   "dateval": [
+    0,
+    0,
+    0,
+    false
+   ],
+   "text": "1907.05.14",
+   "sortval": 0,
+   "newyear": 0
+  }
+ }
+]

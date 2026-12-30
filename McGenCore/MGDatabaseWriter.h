@@ -54,6 +54,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)removeObjectWithHandle:(NSString *)handle kind:(MGObjectKind)kind error:(NSError **)error;
 /// Supprime une personne comme delete_person_from_database de Gramps (familles vidées supprimées).
 - (BOOL)deletePersonWithHandle:(NSString *)handle error:(NSError **)error;
+/// Objets qui référencent `handle` (table reference, à jour dans la transaction) : (classe, handle).
+- (NSArray<NSArray<NSString *> *> *)backlinksTo:(NSString *)handle;
 /// Personne de référence (default-person-handle), nil pour aucune.
 - (BOOL)setDefaultPersonHandle:(nullable NSString *)handle error:(NSError **)error;
 @end

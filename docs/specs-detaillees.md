@@ -307,6 +307,14 @@ Les mêmes structures sont **lues** de manière tolérante (citation directement
 - Particularité reproduite : Gramps range les hommes dans la colonne `female` de `gender_stats` et les femmes dans `male` (`save_gender_stats` écrit le tuple (hommes, femmes, inconnus) dans les colonnes (female, male, unknown)). Il ne décompte pas une personne supprimée. Les statistiques, les types personnalisés et les compteurs, que Gramps n'écrit qu'à la fermeture, sont écrits par McGen dans la transaction.
 - Banc de compatibilité : `Fixtures/make-bench.sh` fait exécuter par Gramps les actions de `Fixtures/bench/actions.json` (référence `Fixtures/bench/gramps`) ; le test `MGCompatibilityBenchTests` exige le même résultat de McGen ; l'outil « Vérifier et réparer » de Gramps examine ensuite la base de McGen.
 
+### 4.5 ter Saisie des faits [fait en L1.3]
+
+- **Dates** (`MGDateParser`) : le texte saisi est analysé comme le fait l'analyseur français de Gramps et conservé dans `text` (comme l'éditeur de Gramps). La référence `Fixtures/dates/gramps-fr.json` est produite par Gramps lui-même (`Fixtures/make-bench.sh`) ; McGen la reproduit à l'identique, avec quelques extensions documentées (« 1er », « depuis », « jusqu'à », « estimé », dates républicaines « an IV » sans mention du calendrier). Texte non reconnu : date « texte seul », comme Gramps.
+- **Objets** (`MGFactActions`) : ceux du tableau du § 4.4. Les index de naissance et de décès sont recalculés comme à l'enregistrement d'une personne dans Gramps (`set_birth_death_index` : premier événement naissance ou décès au rôle principal). Supprimer un fait supprime l'événement (et ses références) ; retirer un participant ne supprime que sa référence.
+- **Image de l'acte** : chemin relatif au répertoire des médias si le fichier est dessous, absolu sinon ; type MIME d'après l'extension ; somme MD5 et description (nom du fichier) comme `AddMedia` ; recadrage en pourcentages entiers (`rect`). Le fichier n'est pas copié.
+- **Banc** : 20 actions de saisie de faits (lieu, événements individuels et familial, participants et rôles, dépôt, source, citation, transcription, image, recadrage, modifications) donnent une base identique à celle de Gramps.
+- **Interface** : feuille `MGFactEditorController` (fait, acte, participants, une seule action annulable), ouverte depuis la section « Faits » du mode édition ou par Personne › Ajouter un fait… (⌥⌘F).
+
 ### 4.6 Sauvegarde [Défaut]
 
 Avant la première écriture de la session : copie de `sqlite.db` via l'API de sauvegarde SQLite (`sqlite3_backup_*`) vers `<répertoire de sauvegarde Gramps>/<nom de l'arbre>-<date-heure>.db`. Le répertoire est lu dans `database.backup-path`.

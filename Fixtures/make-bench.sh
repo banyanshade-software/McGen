@@ -1,5 +1,7 @@
 #!/bin/zsh
 # Banc de compatibilité du moteur d'écriture (L1.1) :
+#  0. Gramps analyse les dates de Fixtures/dates/inputs.json (en français) : référence de
+#     l'analyseur de dates de McGen (Fixtures/dates/gramps-fr.json).
 #  1. Gramps exécute les actions de Fixtures/bench/actions.json sur une copie de la base « cases » :
 #     le résultat est enregistré dans Fixtures/bench/gramps (référence des tests de McGen).
 #  2. Si McGen a produit sa propre base pour les mêmes actions (test MGCompatibilityBenchTests,
@@ -23,7 +25,8 @@ cp "$HERE/../tools/gramps-oracle/"mcgen_bench*.py "$TMP/gramps/gramps60/plugins/
 cp -R "$HERE/db/cases" "$TMP/gramps/grampsdb/bench"
 echo bench > "$TMP/gramps/grampsdb/bench/name.txt"
 cp "$HERE/bench/actions.json" "$TMP/actions.json"
-MCGEN_BENCH_ACTIONS="$TMP/actions.json" "$GRAMPS" -y -O bench -a tool -p name=mcgen_bench >"$TMP/bench.log" 2>&1 || { cat "$TMP/bench.log" >&2; exit 1; }
+MCGEN_DATES_IN="$HERE/dates/inputs.json" MCGEN_DATES_OUT="$HERE/dates/gramps-fr.json" \
+MCGEN_BENCH_FILES="$HERE/bench" MCGEN_BENCH_ACTIONS="$TMP/actions.json" "$GRAMPS" -y -O bench -a tool -p name=mcgen_bench >"$TMP/bench.log" 2>&1 || { cat "$TMP/bench.log" >&2; exit 1; }
 if [[ -f "$TMP/actions.json.error" ]]; then echo "échec d'une action dans Gramps :" >&2; cat "$TMP/actions.json.error" >&2; exit 1; fi
 rm -rf "$HERE/bench/gramps"
 mkdir -p "$HERE/bench/gramps"

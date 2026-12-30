@@ -6,6 +6,8 @@
 #import "MGMainWindowController.h"
 #import "MGTreeViewController.h"
 #import "MGPersonEditViewController.h"
+#import "MGFactEditorController.h"
+#import "MGFactActions.h"
 #import "MGRelativePickerController.h"
 #import "MGFanViewController.h"
 #import "MGPersonListViewController.h"
@@ -409,10 +411,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     [picker beginSheetForWindow:self.window completion:^(MGRelativeChoice *choice) {
         weakSelf.activeSheet = nil;
         if (choice) [weakSelf addRelative:choice kind:kind person:current family:family ?: choice.familyHandle];
-        if (weakSelf.reenterEditingAfterPick) {
-            weakSelf.reenterEditingAfterPick = NO;
-            [weakSelf enterEditMode];
-        }
+        [weakSelf resumeEditingIfNeeded];
     }];
 }
 
@@ -431,7 +430,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
             case MGRelativeKindSpouse: return [t addSpouse:h toPerson:person error:e] != nil;
             case MGRelativeKindChild: return [t addChild:h toPerson:person family:family error:e];
             case MGRelativeKindSibling: return [t addSibling:h toPerson:person error:e];
-            case MGRelativeKindNewPerson: return YES;
+            case MGRelativeKindNewPerson: case MGRelativeKindParticipant: return YES;
         }
         return YES;
     }];
@@ -495,6 +494,70 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     else if ([action isEqualToString:@"conjoint"]) [self pickRelative:MGRelativeKindSpouse family:nil];
     else if ([action isEqualToString:@"enfant"]) [self pickRelative:MGRelativeKindChild family:family];
     else if ([action isEqualToString:@"fratrie"]) [self pickRelative:MGRelativeKindSibling family:nil];
+    else if ([action isEqualToString:@"fait-nouveau"]) [self editFactOfType:family.integerValue event:nil];
+    else if ([action isEqualToString:@"fait-modifier"]) [self editFactOfType:0 event:family];
+    else if ([action isEqualToString:@"fait-supprimer"]) [self deleteFact:family participant:parts.count > 2 && [parts[2] isEqualToString:@"participant"]];
+}
+
+/// Fin d'une feuille ouverte depuis le mode édition : l'éditeur rouvre.
+- (void)resumeEditingIfNeeded
+{
+    if (!self.reenterEditingAfterPick) return;
+    self.reenterEditingAfterPick = NO;
+    [self enterEditMode];
+}
+
+/// Saisie d'un fait (nouveau si `event` est nil).
+- (void)editFactOfType:(NSInteger)type event:(nullable NSString *)event
+{
+    NSString *current = self.session.history.current;
+    if (!current || !self.session.isEditable) { [self resumeEditingIfNeeded]; return; }
+    MGFactEditorController *editor = event
+        ? [[MGFactEditorController alloc] initWithSession:self.session person:current event:event]
+        : [[MGFactEditorController alloc] initWithSession:self.session person:current newEventOfType:type family:nil];
+    self.activeSheet = editor;
+    __weak typeof(self) weakSelf = self;
+    [editor beginSheetForWindow:self.window completion:^(BOOL saved) {
+        weakSelf.activeSheet = nil;
+        [weakSelf resumeEditingIfNeeded];
+    }];
+}
+
+- (IBAction)addFact:(id)sender
+{
+    BOOL editing = self.editController != nil;
+    if (editing && ![self.editController save]) return;   // l'enregistrement quitte le mode édition
+    self.reenterEditingAfterPick = editing;
+    [self editFactOfType:12 event:nil];
+}
+
+/// Supprime un fait (l'événement, avec ses références), ou retire la personne d'un événement où
+/// elle n'est que participante.
+- (void)deleteFact:(NSString *)event participant:(BOOL)participant
+{
+    NSString *current = self.session.history.current;
+    MGEvent *ev = [self.session.database objectWithHandle:event kind:MGObjectKindEvent];
+    if (!current || !ev) { [self resumeEditingIfNeeded]; return; }
+    NSAlert *alert = [[NSAlert alloc] init];
+    NSString *what = ev.type.localizedName ?: @"ce fait";
+    alert.messageText = participant ? [NSString stringWithFormat:@"Retirer %@ de l'événement « %@ » ?", [self currentName], what]
+                                    : [NSString stringWithFormat:@"Supprimer le fait « %@ » ?", what];
+    alert.informativeText = participant ? @"L'événement reste attaché aux autres personnes."
+                                        : @"L'événement est supprimé pour toutes les personnes qui y figurent ; son acte (citation) reste dans la base. Vous pourrez annuler (⌘Z).";
+    [alert addButtonWithTitle:participant ? @"Retirer" : @"Supprimer"];
+    [alert addButtonWithTitle:@"Annuler"];
+    alert.buttons.firstObject.hasDestructiveAction = YES;
+    __weak typeof(self) weakSelf = self;
+    [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
+        if (r == NSAlertFirstButtonReturn) {
+            [weakSelf.session performAction:participant ? @"Retirer de l'événement" : @"Supprimer le fait" window:weakSelf.window
+                                      block:^BOOL(MGWriteTransaction *t, NSError **e) {
+                return participant ? [t removePerson:current fromEvent:event error:e]
+                                   : [t removeObjectWithHandle:event kind:MGObjectKindEvent error:e];
+            }];
+        }
+        [weakSelf resumeEditingIfNeeded];
+    }];
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item
@@ -504,7 +567,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     NSString *cur = self.session.history.current;
     if (a == @selector(addFather:)) return self.session.isEditable && cur && ![self.session.familyGraph fatherOf:cur];
     if (a == @selector(addMother:)) return self.session.isEditable && cur && ![self.session.familyGraph motherOf:cur];
-    if (a == @selector(toggleEditMode:)) return self.session.isEditable && cur != nil;
+    if (a == @selector(toggleEditMode:) || a == @selector(addFact:)) return self.session.isEditable && cur != nil;
     if (a == @selector(editPerson:) || a == @selector(addFather:) || a == @selector(addMother:) || a == @selector(addSpouse:)
         || a == @selector(addChild:) || a == @selector(addSibling:) || a == @selector(deletePerson:) || a == @selector(setHomePerson:)) {
         return self.session.isEditable && self.session.history.current != nil;

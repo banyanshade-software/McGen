@@ -6,6 +6,8 @@
 #import "MGPersonEditViewController.h"
 #import "MGGrampsJSON.h"
 #import "MGEditActions.h"
+#import "MGFactService.h"
+#import "MGDisplayFormatter.h"
 
 @interface MGPersonEditViewController ()
 @property (nonatomic, strong) MGTreeSession *session;
@@ -206,6 +208,55 @@
     famTitle.font = [NSFont systemFontOfSize:12 weight:NSFontWeightSemibold];
     NSStackView *relativesRow = [NSStackView stackViewWithViews:relativeButtons];
 
+    // Faits : liste, modification, suppression, ajout.
+    NSTextField *factsTitle = [NSTextField labelWithString:@"Faits"];
+    factsTitle.font = [NSFont systemFontOfSize:12 weight:NSFontWeightSemibold];
+    NSGridView *factsGrid = [[NSGridView alloc] init];
+    factsGrid.rowSpacing = 4;
+    factsGrid.columnSpacing = 10;
+    MGDisplayFormatter *fmt = self.session.formatter;
+    for (MGFact *fact in [self.session.factService factsForPersonHandle:self.handle includeContext:NO]) {
+        NSString *what = fact.type.localizedName ?: @"Fait";
+        if (fact.origin == MGFactOriginParticipant && fact.role) what = [NSString stringWithFormat:@"%@ (%@)", what, fact.role.localizedName.lowercaseString];
+        if (fact.origin == MGFactOriginFamily && fact.spouseHandle)
+            what = [NSString stringWithFormat:@"%@ avec %@", what, [MGTreeSession displayNameForSummary:[self.session summaryForHandle:fact.spouseHandle]]];
+        NSMutableArray *bits = [NSMutableArray array];
+        NSString *date = [fmt stringFromDate:fact.date];
+        if (date.length) [bits addObject:date];
+        NSString *place = [fmt displayPlaceOfEvent:fact.event];
+        if (place.length) [bits addObject:place];
+        NSTextField *label = [NSTextField labelWithString:what];
+        label.font = [NSFont systemFontOfSize:12 weight:NSFontWeightMedium];
+        NSTextField *detail = [NSTextField labelWithString:[bits componentsJoinedByString:@", "]];
+        detail.font = [NSFont systemFontOfSize:12];
+        detail.textColor = [NSColor secondaryLabelColor];
+        detail.lineBreakMode = NSLineBreakByTruncatingTail;
+        [detail setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+        NSButton *edit = [NSButton buttonWithTitle:@"modifier" target:self action:@selector(relativeButton:)];
+        edit.identifier = [@"fait-modifier:" stringByAppendingString:fact.event.handle];
+        edit.bezelStyle = NSBezelStyleInline;
+        edit.controlSize = NSControlSizeSmall;
+        NSButton *del = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"trash" accessibilityDescription:@"Supprimer"]
+                                           target:self action:@selector(relativeButton:)];
+        del.identifier = [NSString stringWithFormat:@"fait-supprimer:%@:%@", fact.event.handle, fact.origin == MGFactOriginParticipant ? @"participant" : @"fait"];
+        del.bordered = NO;
+        del.toolTip = fact.origin == MGFactOriginParticipant ? @"Retirer la personne de cet événement" : @"Supprimer ce fait";
+        [factsGrid addRowWithViews:@[label, detail, edit, del]];
+    }
+    if (!factsGrid.numberOfRows) [factsGrid addRowWithViews:@[[NSTextField labelWithString:@"Aucun fait."]]];
+    for (NSInteger i = 0; i < factsGrid.numberOfRows; i++) [factsGrid rowAtIndex:i].yPlacement = NSGridCellPlacementCenter;
+    NSPopUpButton *addFact = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
+    addFact.controlSize = NSControlSizeSmall;
+    addFact.bezelStyle = NSBezelStyleRecessed;
+    [addFact addItemWithTitle:@"+ Ajouter un fait"];
+    NSArray *factTypes = @[@[@"Naissance", @12], @[@"Baptême", @15], @[@"Mariage", @1], @[@"Décès", @13], @[@"Inhumation", @19],
+                           @[@"Profession", @37], @[@"Résidence", @42], @[@"Recensement", @21], @[@"Autre…", @0]];
+    for (NSArray *ft in factTypes) {
+        NSMenuItem *it = [addFact.menu addItemWithTitle:ft[0] action:@selector(addFactItem:) keyEquivalent:@""];
+        it.target = self;
+        it.tag = [ft[1] integerValue];
+    }
+
     NSButton *cancel = [NSButton buttonWithTitle:@"Annuler" target:self action:@selector(cancelButton:)];
     cancel.keyEquivalent = @"\e";
     NSButton *ok = [NSButton buttonWithTitle:@"Enregistrer" target:self action:@selector(saveButton:)];
@@ -219,7 +270,7 @@
         [filiationGrid columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
         [views addObjectsFromArray:@[filTitle, filiationGrid]];
     }
-    [views addObjectsFromArray:@[famTitle, relativesRow, buttons]];
+    [views addObjectsFromArray:@[factsTitle, factsGrid, addFact, famTitle, relativesRow, buttons]];
     NSStackView *main = [NSStackView stackViewWithViews:views];
     main.orientation = NSUserInterfaceLayoutOrientationVertical;
     main.alignment = NSLayoutAttributeLeading;
@@ -228,6 +279,8 @@
     [main setCustomSpacing:16 afterView:heading];
     [main setCustomSpacing:16 afterView:grid];
     [main setCustomSpacing:18 afterView:relativesRow];
+    [main setCustomSpacing:16 afterView:addFact];
+    [main setCustomSpacing:4 afterView:factsTitle];
     main.edgeInsets = NSEdgeInsetsMake(18, 20, 18, 20);
     main.translatesAutoresizingMaskIntoConstraints = NO;
     // Le formulaire défile dans le panneau.
@@ -328,6 +381,11 @@
 }
 
 #pragma mark Actions
+
+- (void)addFactItem:(NSMenuItem *)sender
+{
+    if (self.relativeRequested) self.relativeRequested([NSString stringWithFormat:@"fait-nouveau:%ld", (long)sender.tag]);
+}
 
 - (void)relativeButton:(NSButton *)sender
 {
