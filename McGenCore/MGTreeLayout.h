@@ -52,7 +52,7 @@ typedef NS_ENUM(NSInteger, MGTreeNodeRole) {
 @property (nonatomic, readonly) CGRect frame;
 @property (nonatomic, readonly) CGFloat scale;
 /// Chemin unique dans l'arbre (« R », « S0 », « AFM », « D0.2 ») ; une même personne peut
-/// apparaître plusieurs fois (implexe).
+/// apparaître plusieurs fois parmi les ancêtres (implexe), une seule fois parmi les descendants.
 @property (nonatomic, readonly) NSString *key;
 @property (nonatomic, readonly) BOOL hasHiddenAncestors;
 @property (nonatomic, readonly) BOOL hasHiddenDescendants;
@@ -68,6 +68,9 @@ typedef NS_ENUM(NSInteger, MGTreeNodeRole) {
 @interface MGTreeEdge : NSObject
 @property (nonatomic, readonly) NSArray<NSValue *> *points;   ///< CGPoint (NSValue valueWithBytes)
 @property (nonatomic, readonly) CGFloat scale;                ///< pour l'épaisseur
+/// Liaison vers un enfant déjà dessiné sous son autre parent (les deux parents descendent de
+/// la personne active : l'arbre est alors un graphe) ; tracée en pointillé.
+@property (nonatomic, readonly, getter=isShared) BOOL shared;
 - (CGPoint)pointAtIndex:(NSUInteger)index;
 @end
 

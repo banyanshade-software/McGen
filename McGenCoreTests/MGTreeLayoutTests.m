@@ -281,6 +281,29 @@ static CGFloat MidX(MGTreeNode *n) { return CGRectGetMidX(n.frame); }
     XCTAssertLessThan(MidX([wife nodeWithKey:@"S0"]), 0);         // le mari à gauche de l'épouse
 }
 
+- (void)testDescendantsMarriedTogetherAreDrawnOnce
+{
+    // R → A → C et R → B → D ; C épouse D (cousins) : leur enfant E et son fils G ne sont
+    // dessinés qu'une fois, avec une liaison en pointillé depuis le second parent.
+    MGFamilyGraph *g = [self graphWithFamilies:@[@[@"F0", @"R", @"W", @[@"A", @"B"]], @[@"F1", @"A", @"X", @[@"C"]],
+                                                 @[@"F2", @"Y", @"B", @[@"D"]], @[@"F3", @"C", @"D", @[@"E"]], @[@"F4", @"E", @"Z", @[@"G"]]]];
+    MGTreeLayoutResult *r = [[self layoutFor:g] layoutForRoot:@"R" ancestors:0 descendants:4];
+    XCTAssertEqual([r nodesWithHandle:@"E"].count, 1u);
+    XCTAssertEqual([r nodesWithHandle:@"G"].count, 1u);
+    XCTAssertEqual([r nodesWithHandle:@"C"].count, 1u);
+    XCTAssertEqual([r nodesWithHandle:@"D"].count, 1u);
+    NSUInteger shared = 0;
+    for (MGTreeEdge *e in r.edges) if (e.isShared) shared++;
+    XCTAssertEqual(shared, 1u);
+    MGTreeNode *c = [r nodesWithHandle:@"C"].firstObject, *d = [r nodesWithHandle:@"D"].firstObject;
+    XCTAssertFalse(c.hasHiddenDescendants);
+    XCTAssertFalse(d.hasHiddenDescendants);
+    // Pas de chevauchement.
+    for (MGTreeNode *a in r.nodes) for (MGTreeNode *b in r.nodes) {
+        if (a != b) XCTAssertFalse(CGRectIntersectsRect(CGRectInset(a.frame, 0.5, 0.5), b.frame), @"%@ / %@", a.key, b.key);
+    }
+}
+
 - (void)testLargeFamilyWraps
 {
     NSMutableArray *kids = [NSMutableArray array];

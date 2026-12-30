@@ -321,12 +321,14 @@ static const NSTimeInterval MGTreeAnimationDuration = 0.35;
     l.transform = CATransform3DMakeScale(k, k, 1);
 }
 
-/// Tracé des liaisons ; `fine` : celles des générations lointaines (petites cases), en trait fin.
-- (CGPathRef)newEdgesPath:(MGTreeLayoutResult *)result fine:(BOOL)fine CF_RETURNS_RETAINED
+/// Tracé des liaisons : 0 normales, 1 fines (générations lointaines, petites cases),
+/// 2 enfants communs de deux descendants (pointillé).
+- (CGPathRef)newEdgesPath:(MGTreeLayoutResult *)result kind:(int)kind CF_RETURNS_RETAINED
 {
     CGMutablePathRef path = CGPathCreateMutable();
     for (MGTreeEdge *e in result.edges) {
-        if ((e.scale < 0.22) != fine) continue;
+        int k = e.isShared ? 2 : (e.scale < 0.22 ? 1 : 0);
+        if (k != kind) continue;
         for (NSUInteger i = 0; i < e.points.count; i++) {
             CGPoint p = [e pointAtIndex:i];
             if (i == 0) CGPathMoveToPoint(path, NULL, p.x, -p.y);
@@ -401,9 +403,11 @@ static const NSTimeInterval MGTreeAnimationDuration = 0.35;
 
     // Liaisons : fondu enchaîné entre l'ancien et le nouveau tracé.
     CALayer *edges = [CALayer layer];
-    for (int fine = 0; fine < 2; fine++) {
+    for (int kind = 0; kind < 3; kind++) {
+        BOOL fine = kind == 1;
         CAShapeLayer *shape = [CAShapeLayer layer];
-        CGPathRef path = [self newEdgesPath:result fine:fine];
+        CGPathRef path = [self newEdgesPath:result kind:kind];
+        if (kind == 2) shape.lineDashPattern = @[@4, @3];
         shape.path = path;
         CGPathRelease(path);
         shape.fillColor = nil;

@@ -549,8 +549,8 @@ static NSString *const MGLinkScheme = @"mcgen";
         ps.paragraphSpacing = 12;
         [_text addAttribute:NSParagraphStyleAttributeName value:ps range:last];
     }
-    CGFloat boxWidth = floor(MIN(MAX((self.contentWidth - 2 * gap) / 3 - 1, 80), 260));
-    NSSize boxSize = NSMakeSize(boxWidth, round(boxWidth * 0.75));
+    CGFloat boxWidth = floor(MIN(MAX((self.contentWidth - 2 * gap) / 3 - 1, 80), 170));
+    NSSize boxSize = NSMakeSize(boxWidth, round(boxWidth * 0.62));
     NSTextTable *table = [[NSTextTable alloc] init];
     table.numberOfColumns = 3;
     table.collapsesBorders = YES;

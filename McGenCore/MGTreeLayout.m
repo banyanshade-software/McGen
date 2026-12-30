@@ -62,6 +62,10 @@
 @property (nonatomic, readwrite) CGFloat scale;
 @end
 
+@interface MGTreeEdge ()
+@property (nonatomic, readwrite, getter=isShared) BOOL shared;
+@end
+
 @implementation MGTreeEdge
 - (CGPoint)pointAtIndex:(NSUInteger)index
 {
@@ -103,6 +107,8 @@ static NSValue *Pt(CGFloat x, CGFloat y)
 }
 
 @implementation MGTreeLayout {
+    NSMutableDictionary<NSString *, NSString *> *_owner;   // descendant → parent sous lequel il est dessiné
+    NSMutableArray<NSArray *> *_sharedLinks;                // (case du second parent, enfant)
     MGFamilyGraph *_graph;
     CGFloat _wrapWidth;   // largeur disponible : repli des fratries, réduction des ancêtres (0 : aucune)
     CGFloat _ancestorScale[32];   // échelle de chaque génération d'ancêtres (réduite pour tenir en largeur)
@@ -212,7 +218,9 @@ static NSValue *Pt(CGFloat x, CGFloat y)
     NSUInteger blocks = 0;
     for (MGGraphUnion *u in [_graph unionsOf:root]) {
         if (!u.childHandles.count) continue;
-        total += [self childrenWidth:u.childHandles k:1];
+        NSArray *kids = [self ownChildren:u.childHandles of:root];
+        if (!kids.count) continue;
+        total += [self childrenWidth:kids k:1];
         blocks++;
     }
     if (blocks > 1) total += [self gap:1] * 2.5 * (blocks - 1);
@@ -348,11 +356,41 @@ static NSValue *Pt(CGFloat x, CGFloat y)
 
 #pragma mark Descendants
 
+- (NSArray<NSString *> *)allChildrenOf:(NSString *)handle
+{
+    NSMutableArray *kids = [NSMutableArray array];
+    for (MGGraphUnion *u in [_graph unionsOf:handle]) {
+        for (NSString *c in u.childHandles) if (![kids containsObject:c]) [kids addObject:c];
+    }
+    return kids;
+}
+
+/// Enfants dessinés sous `handle` : un descendant atteint par deux chemins (deux descendants
+/// mariés ensemble) n'est dessiné qu'une fois, sous le premier parent rencontré.
 - (NSArray<NSString *> *)childrenOf:(NSString *)handle
 {
     NSMutableArray *kids = [NSMutableArray array];
-    for (MGGraphUnion *u in [_graph unionsOf:handle]) [kids addObjectsFromArray:u.childHandles];
+    for (NSString *c in [self allChildrenOf:handle]) if ([_owner[c] isEqualToString:handle]) [kids addObject:c];
     return kids;
+}
+
+- (NSArray<NSString *> *)ownChildren:(NSArray<NSString *> *)children of:(NSString *)handle
+{
+    NSMutableArray *kids = [NSMutableArray array];
+    for (NSString *c in children) if ([_owner[c] isEqualToString:handle]) [kids addObject:c];
+    return kids;
+}
+
+/// Parcours dans l'ordre de placement : le premier parent qui atteint un descendant le dessine.
+- (void)assignOwnersFrom:(NSString *)handle k:(NSInteger)k seen:(NSMutableSet *)seen
+{
+    if (k >= _D) return;
+    for (NSString *c in [self allChildrenOf:handle]) {
+        if ([seen containsObject:c]) continue;
+        [seen addObject:c];
+        _owner[c] = handle;
+        [self assignOwnersFrom:c k:k + 1 seen:seen];
+    }
 }
 
 - (CGFloat)descendantWidth:(NSString *)handle k:(NSInteger)k
@@ -422,10 +460,17 @@ static NSValue *Pt(CGFloat x, CGFloat y)
 /// pour une rangée repliée, un tronc à gauche dessert les lignes suivantes.
 - (void)linkFrom:(CGPoint)anchor toChildren:(NSArray<NSArray<NSNumber *> *> *)rows k:(NSInteger)k
 {
+    [self linkFrom:anchor below:anchor.y toChildren:rows k:k];
+}
+
+/// `parentsBottom` : bas des cases des parents ; la barre passe à mi-chemin entre ce bas et le
+/// haut des enfants (et non le long des cases quand le trait part du milieu du couple).
+- (void)linkFrom:(CGPoint)anchor below:(CGFloat)parentsBottom toChildren:(NSArray<NSArray<NSNumber *> *> *)rows k:(NSInteger)k
+{
     NSArray<NSNumber *> *centers = rows.firstObject;
     if (!centers.count) return;
     CGFloat childTop = [self rowY:k] - [self boxH:k] / 2;
-    CGFloat busY = (anchor.y + childTop) / 2;
+    CGFloat busY = (MAX(anchor.y, parentsBottom) + childTop) / 2;
     CGFloat s = [self s:k];
     [self addEdge:@[Pt(anchor.x, anchor.y), Pt(anchor.x, busY)] scale:s];
     CGFloat minX = MIN(anchor.x, centers.firstObject.doubleValue), maxX = MAX(anchor.x, centers.lastObject.doubleValue);
@@ -453,12 +498,17 @@ static NSValue *Pt(CGFloat x, CGFloat y)
     MGTreeNode *n = [self addNode:handle role:MGTreeNodeDescendant generation:k centerX:cx scale:[self s:k] key:key];
     n.hasOtherUnions = [_graph unionsOf:handle].count > 1;
     NSArray *kids = [self childrenOf:handle];
+    if (k < _D) {
+        for (NSString *c in [self allChildrenOf:handle]) {
+            if (_owner[c] && ![_owner[c] isEqualToString:handle]) [_sharedLinks addObject:@[n, c]];
+        }
+    }
     if (k < _D && kids.count) {
         CGFloat cw = [self childrenWidth:kids k:k + 1];
         NSArray *centers = [self placeChildren:kids k:k + 1 left:cx - cw / 2 key:key];
         [self linkFrom:CGPointMake(cx, CGRectGetMaxY(n.frame)) toChildren:centers k:k + 1];
     } else {
-        n.hasHiddenDescendants = kids.count > 0;
+        n.hasHiddenDescendants = [self allChildrenOf:handle].count > 0 && k >= _D;
     }
     return cx;
 }
@@ -471,6 +521,9 @@ static NSValue *Pt(CGFloat x, CGFloat y)
     _D = MAX(0, MIN(descendants, self.metrics.maxGenerations));
     _nodes = [NSMutableArray array];
     _edges = [NSMutableArray array];
+    _owner = [NSMutableDictionary dictionary];
+    _sharedLinks = [NSMutableArray array];
+    [self assignOwnersFrom:handle k:0 seen:[NSMutableSet setWithObject:handle]];
     [self computeAncestorScalesFor:handle];
     [self computeDescendantScalesFor:handle];
     [self computeRows];
@@ -527,9 +580,10 @@ static NSValue *Pt(CGFloat x, CGFloat y)
         CGFloat total = 0;
         for (NSDictionary *a in sorted) {
             MGGraphUnion *u = a[@"union"];
-            if (!u.childHandles.count) continue;
-            CGFloat w = [self childrenWidth:u.childHandles k:1];
-            [blocks addObject:@{@"a": a, @"w": @(w)}];
+            NSArray *kids = [self ownChildren:u.childHandles of:handle];
+            if (!kids.count) continue;
+            CGFloat w = [self childrenWidth:kids k:1];
+            [blocks addObject:@{@"a": a, @"w": @(w), @"kids": kids}];
             total += w;
         }
         if (blocks.count) {
@@ -540,14 +594,27 @@ static NSValue *Pt(CGFloat x, CGFloat y)
                 NSDictionary *a = b[@"a"];
                 MGGraphUnion *u = a[@"union"];
                 NSString *key = [NSString stringWithFormat:@"D%@", a[@"index"]];
-                NSArray *centers = [self placeChildren:u.childHandles k:1 left:x key:key];
+                NSArray *centers = [self placeChildren:b[@"kids"] k:1 left:x key:key];
                 CGFloat anchorY = [a[@"spouse"] boolValue] ? 0 : CGRectGetMaxY(root.frame);
-                [self linkFrom:CGPointMake([a[@"x"] doubleValue], anchorY) toChildren:centers k:1];
+                [self linkFrom:CGPointMake([a[@"x"] doubleValue], anchorY) below:CGRectGetMaxY(root.frame) toChildren:centers k:1];
                 x += [b[@"w"] doubleValue] + unionGap;
             }
         }
     } else {
         root.hasHiddenDescendants = [_graph hasChildren:handle];
+    }
+
+    // Enfants communs de deux descendants : liaison en pointillé depuis le second parent.
+    for (NSArray *link in _sharedLinks) {
+        MGTreeNode *parent = link[0], *child = nil;
+        for (MGTreeNode *m in _nodes) if (m.role == MGTreeNodeDescendant && [m.handle isEqualToString:link[1]]) { child = m; break; }
+        if (!child) continue;
+        CGFloat px = CGRectGetMidX(parent.frame), py = CGRectGetMaxY(parent.frame);
+        CGFloat cx = CGRectGetMidX(child.frame), cy = CGRectGetMinY(child.frame);
+        CGFloat busY = py + (cy - py) * 0.62;
+        if (cy <= py) busY = py + self.metrics.verticalGap * parent.scale * 0.3;
+        [self addEdge:@[Pt(px, py), Pt(px, busY), Pt(cx, busY), Pt(cx, cy)] scale:child.scale];
+        _edges.lastObject.shared = YES;
     }
 
     // Ancêtres : bloc des parents centré au-dessus de la personne.
