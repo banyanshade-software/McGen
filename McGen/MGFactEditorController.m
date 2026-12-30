@@ -756,7 +756,7 @@ static NSTextField *SectionTitle(NSString *s)
     NSString *family = familyType ? (self.eventFamily ?: self.unionPopup.selectedItem.representedObject) : nil;
     NSInteger role = self.rolePopup.hidden ? self.originalRole : self.rolePopup.selectedItem.tag;
     MGGender gender = [self.session summaryForHandle:self.person].gender;
-    NSURL *mediaBase = self.db.resolvedMediaBaseURL;
+    NSString *storedImage = newImage ? [self.session storedPathForMediaFile:newImage] : nil;
     NSArray<MGParticipantRow *> *participants = [self.participants copy];
     NSDictionary *originalRoles = self.originalRoles;
     NSString *person = self.person;
@@ -831,7 +831,7 @@ static NSTextField *SectionTitle(NSString *s)
         if ((note || transcription.length) && ![t setTranscription:transcription note:note ofCitation:c error:e]) return NO;
         NSArray *rect = CGRectIsNull(region) ? nil : [MGWriteTransaction rectFromNormalizedRegion:region];
         if (newImage) {
-            NSString *stored = [MGWriteTransaction storedPathForFile:newImage mediaBase:mediaBase];
+            NSString *stored = storedImage;
             if (![t addMediaFile:newImage storedPath:stored toCitation:c rect:rect error:e]) return NO;
         } else if (regionChanged && ![t setRect:rect ofMedia:media inCitation:c error:e]) {
             return NO;

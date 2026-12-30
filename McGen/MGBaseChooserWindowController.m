@@ -15,6 +15,7 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
 @property (nonatomic, strong) NSTableView *tableView;
 @property (nonatomic, strong) NSButton *openButton;
 @property (nonatomic, strong) NSButton *duplicateButton;
+@property (nonatomic, strong) NSButton *renameButton;
 @property (nonatomic, strong) NSTextField *pathLabel;
 @property (nonatomic, copy) NSArray<MGTreeInfo *> *trees;
 @end
@@ -79,7 +80,10 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
     self.openButton.keyEquivalent = @"\r";
     self.duplicateButton = [NSButton buttonWithTitle:@"Copier…" target:self action:@selector(copySelected:)];
     self.duplicateButton.toolTip = @"Faire une copie de la base sélectionnée (par exemple pour faire des essais)";
-    NSStackView *buttons = [NSStackView stackViewWithViews:@[other, self.duplicateButton, [NSView new], cancel, self.openButton]];
+    NSButton *create = [NSButton buttonWithTitle:@"Nouvelle…" target:self action:@selector(createTree:)];
+    create.toolTip = @"Créer une base vide, qui s'ouvre aussi dans Gramps";
+    self.renameButton = [NSButton buttonWithTitle:@"Renommer…" target:self action:@selector(renameSelected:)];
+    NSStackView *buttons = [NSStackView stackViewWithViews:@[create, self.duplicateButton, self.renameButton, other, [NSView new], cancel, self.openButton]];
     [buttons setHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
     buttons.translatesAutoresizingMaskIntoConstraints = NO;
 
@@ -133,6 +137,8 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
     MGTreeInfo *tree = [self selectedTree];
     self.openButton.enabled = tree.isSupportedBackend;
     self.duplicateButton.enabled = tree.isSupportedBackend && tree.lastModified != nil;
+    self.renameButton.enabled = tree != nil && !tree.lockOwner;
+    self.renameButton.toolTip = tree.lockOwner ? @"Base ouverte : renommez-la depuis Réglages › Base ouverte, ou fermez-la d'abord" : nil;
     if (tree) self.pathLabel.stringValue = tree.directoryURL.path;
 }
 
@@ -177,6 +183,70 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
             [weakSelf.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
             [weakSelf.tableView scrollRowToVisible:(NSInteger)row];
         }
+    }];
+}
+
+- (void)selectTreeAtURL:(NSURL *)url
+{
+    NSUInteger row = [self.trees indexOfObjectPassingTest:^BOOL(MGTreeInfo *t, NSUInteger i, BOOL *stop) {
+        return [t.directoryURL.path.stringByStandardizingPath isEqualToString:url.path.stringByStandardizingPath];
+    }];
+    if (row == NSNotFound) return;
+    [self.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+    [self.tableView scrollRowToVisible:(NSInteger)row];
+}
+
+/// Demande un nom (feuille) ; `completion` reçoit le nom saisi, non vide.
+- (void)askName:(NSString *)message info:(NSString *)info initial:(NSString *)initial button:(NSString *)button
+     completion:(void (^)(NSString *name))completion
+{
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = message;
+    alert.informativeText = info;
+    NSTextField *field = [NSTextField textFieldWithString:initial];
+    field.frame = NSMakeRect(0, 0, 300, 24);
+    alert.accessoryView = field;
+    [alert addButtonWithTitle:button];
+    [alert addButtonWithTitle:@"Annuler"];
+    alert.window.initialFirstResponder = field;
+    [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
+        NSString *name = [field.stringValue stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+        if (response == NSAlertFirstButtonReturn && name.length) completion(name);
+    }];
+}
+
+- (void)createTree:(id)sender
+{
+    __weak typeof(self) weakSelf = self;
+    [self askName:@"Nouvelle base" info:[NSString stringWithFormat:@"La base sera créée dans %@ et pourra aussi être ouverte par Gramps.",
+                                         [self.databasesDirectoryURL.path stringByAbbreviatingWithTildeInPath]]
+          initial:[MGTreeInfo suggestedNewNameWithExistingNames:[self.trees valueForKey:@"name"]] button:@"Créer"
+       completion:^(NSString *name) {
+        NSError *error = nil;
+        NSURL *url = [MGTreeInfo createTreeNamed:name inDirectory:weakSelf.databasesDirectoryURL error:&error];
+        if (!url) {
+            [[NSAlert alertWithError:error] beginSheetModalForWindow:weakSelf.window completionHandler:nil];
+            return;
+        }
+        [weakSelf reload];
+        [weakSelf selectTreeAtURL:url];
+    }];
+}
+
+- (void)renameSelected:(id)sender
+{
+    MGTreeInfo *tree = [self selectedTree];
+    if (!tree) return;
+    __weak typeof(self) weakSelf = self;
+    [self askName:[NSString stringWithFormat:@"Renommer la base « %@ »", tree.name] info:@"Le nouveau nom apparaîtra aussi dans Gramps."
+          initial:tree.name button:@"Renommer" completion:^(NSString *name) {
+        NSError *error = nil;
+        if (![MGTreeInfo renameTreeAtURL:tree.directoryURL to:name error:&error]) {
+            [[NSAlert alertWithError:error] beginSheetModalForWindow:weakSelf.window completionHandler:nil];
+            return;
+        }
+        [weakSelf reload];
+        [weakSelf selectTreeAtURL:tree.directoryURL];
     }];
 }
 

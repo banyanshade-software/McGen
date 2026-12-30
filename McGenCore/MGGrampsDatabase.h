@@ -89,6 +89,8 @@ FOUNDATION_EXPORT NSString *const MGSQLiteErrorCodeKey;
 @property (nonatomic, readonly) BOOL readOnly;
 /// Nom de l'arbre (name.txt).
 @property (nonatomic, readonly) NSString *treeName;
+/// Relit name.txt (après un renommage).
+- (void)reloadTreeName;
 @property (nonatomic, readonly) NSInteger schemaVersion;
 
 #pragma mark Métadonnées

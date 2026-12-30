@@ -13,6 +13,7 @@
 #import "MGTreeOpener.h"
 #import "MGTreeInfo.h"
 #import "MGGrampsConfig.h"
+#import "MGPreferencesWindowController.h"
 
 static NSString *const MGLastDatabasePathKey = @"MGLastDatabasePath";
 static NSString *const MGRecentDatabasesKey = @"MGRecentDatabases";
@@ -20,6 +21,7 @@ static const NSUInteger MGMaxRecentDatabases = 10;
 
 @interface MGAppDelegate () <MGBaseChooserDelegate, NSMenuDelegate>
 @property (nonatomic, strong) MGAboutWindowController *aboutWindowController;
+@property (nonatomic, strong, nullable) MGPreferencesWindowController *preferences;
 @property (nonatomic, strong) MGBaseChooserWindowController *chooser;
 @property (nonatomic, strong) NSMutableArray<MGMainWindowController *> *mainWindows;
 @property (nonatomic, strong) NSMenu *recentMenu;
@@ -47,8 +49,11 @@ static const NSUInteger MGMaxRecentDatabases = 10;
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
     // Réouverture de la dernière base ; à défaut, fenêtre de choix.
+    [[NSUserDefaults standardUserDefaults] registerDefaults:@{MGReopenLastDatabaseKey: @YES}];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mainWindowChanged:)
+                                                 name:NSWindowDidBecomeMainNotification object:nil];
     NSString *last = [[NSUserDefaults standardUserDefaults] stringForKey:MGLastDatabasePathKey];
-    if (last && [MGGrampsDatabase isGrampsDatabaseDirectory:[NSURL fileURLWithPath:last isDirectory:YES]]) {
+    if (last && [[NSUserDefaults standardUserDefaults] boolForKey:MGReopenLastDatabaseKey] && [MGGrampsDatabase isGrampsDatabaseDirectory:[NSURL fileURLWithPath:last isDirectory:YES]]) {
         if ([self openTreeAtURL:[NSURL fileURLWithPath:last isDirectory:YES] quiet:YES]) return;
     }
     [self showBaseChooser:nil];
@@ -75,6 +80,7 @@ static const NSUInteger MGMaxRecentDatabases = 10;
 - (void)mainWindowDidClose:(NSNotification *)notification
 {
     [self.mainWindows removeObject:notification.object];
+    if (self.preferences) self.preferences.session = [self activeSession];
     if (!self.terminating && !self.mainWindows.count) [self showBaseChooser:nil];
     [self.chooser reload];
 }
@@ -194,6 +200,8 @@ static const NSUInteger MGMaxRecentDatabases = 10;
     [appMenu addItemWithTitle:[NSString stringWithFormat:@"À propos de %@", appName]
                        action:@selector(showAboutWindow:) keyEquivalent:@""].target = self;
     [appMenu addItem:[NSMenuItem separatorItem]];
+    [appMenu addItemWithTitle:@"Réglages…" action:@selector(showPreferences:) keyEquivalent:@","].target = self;
+    [appMenu addItem:[NSMenuItem separatorItem]];
     NSMenuItem *services = [appMenu addItemWithTitle:@"Services" action:nil keyEquivalent:@""];
     services.submenu = [[NSMenu alloc] initWithTitle:@"Services"];
     NSApp.servicesMenu = services.submenu;
@@ -297,6 +305,27 @@ static const NSUInteger MGMaxRecentDatabases = 10;
         _aboutWindowController.appWebsiteURL = [NSURL URLWithString:@"https://github.com/banyanshade-software/McGen"];
     }
     return _aboutWindowController;
+}
+
+#pragma mark - Préférences
+
+- (MGTreeSession *)activeSession
+{
+    for (MGMainWindowController *wc in self.mainWindows) if (wc.window.isMainWindow) return wc.session;
+    return self.mainWindows.lastObject.session;
+}
+
+- (IBAction)showPreferences:(id)sender
+{
+    if (!self.preferences) self.preferences = [[MGPreferencesWindowController alloc] init];
+    self.preferences.session = [self activeSession];
+    [self.preferences showWindow:sender];
+    [self.preferences.window makeKeyAndOrderFront:sender];
+}
+
+- (void)mainWindowChanged:(NSNotification *)note
+{
+    if (self.preferences) self.preferences.session = [self activeSession];
 }
 
 - (IBAction)showAboutWindow:(id)sender

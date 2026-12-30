@@ -1,0 +1,80 @@
+{
+ "_comment": "repr() de Python 3 (comme Gramps écrit gramps.ini), pour MGGrampsConfigWriteTests.",
+ "cases": [
+  {
+   "value": "",
+   "repr": "''"
+  },
+  {
+   "value": "simple",
+   "repr": "'simple'"
+  },
+  {
+   "value": "l'arbre",
+   "repr": "\"l'arbre\""
+  },
+  {
+   "value": "il dit \"oui\"",
+   "repr": "'il dit \"oui\"'"
+  },
+  {
+   "value": "l'a dit \"x\"",
+   "repr": "'l\\'a dit \"x\"'"
+  },
+  {
+   "value": "a\\b",
+   "repr": "'a\\\\b'"
+  },
+  {
+   "value": "ligne\nsuivante",
+   "repr": "'ligne\\nsuivante'"
+  },
+  {
+   "value": "tab\tici",
+   "repr": "'tab\\tici'"
+  },
+  {
+   "value": "Généalogie — été",
+   "repr": "'Généalogie — été'"
+  },
+  {
+   "value": "~/Library/Application Support/gramps/grampsdb",
+   "repr": "'~/Library/Application Support/gramps/grampsdb'"
+  },
+  {
+   "value": "\u0001ctl",
+   "repr": "'\\x01ctl'"
+  },
+  {
+   "value": "%s, %s",
+   "repr": "'%s, %s'"
+  },
+  {
+   "value": true,
+   "repr": "True"
+  },
+  {
+   "value": false,
+   "repr": "False"
+  },
+  {
+   "value": 0,
+   "repr": "0"
+  },
+  {
+   "value": -12,
+   "repr": "-12"
+  },
+  {
+   "value": [
+    "#b8cee6",
+    "#1f344a"
+   ],
+   "repr": "['#b8cee6', '#1f344a']"
+  },
+  {
+   "value": [],
+   "repr": "[]"
+  }
+ ]
+}

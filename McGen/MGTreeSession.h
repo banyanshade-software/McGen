@@ -25,6 +25,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// l'index, le graphe et les caches rechargés. userInfo[MGChangeSetKey] : le changement.
 extern NSNotificationName const MGTreeSessionDidReloadNotification;
 
+/// Postée après une modification des préférences partagées (gramps.ini) par McGen : chaque
+/// session met à jour ses formats d'affichage puis poste MGTreeSessionDidReloadNotification.
+extern NSNotificationName const MGGrampsPreferencesDidChangeNotification;
+
 @interface MGTreeSession : NSObject
 
 - (instancetype)initWithDatabase:(MGGrampsDatabase *)database
@@ -68,6 +72,12 @@ extern NSNotificationName const MGTreeSessionDidReloadNotification;
 - (nullable NSString *)initialPersonHandle;
 /// Mémorise la personne active pour la prochaine ouverture de cette base.
 - (void)rememberActivePerson;
+
+/// Préférences métadonnées de la base modifiées hors action (nom de la base) : vues rechargées.
+- (void)noteBaseInfoChanged;
+/// Chemin à enregistrer pour un fichier de média, selon behavior.addmedia-relative-path de
+/// Gramps : relatif au répertoire des médias si l'option est cochée et le fichier dessous, sinon absolu.
+- (NSString *)storedPathForMediaFile:(NSURL *)fileURL;
 
 /// Retire le verrou et ferme la base.
 - (void)close;

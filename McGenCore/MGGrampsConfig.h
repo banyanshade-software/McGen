@@ -5,7 +5,8 @@
 //  Lecture de la configuration utilisateur de Gramps (gramps.ini), partagée avec McGen.
 //  Format : sections INI, valeurs au format littéral Python ('texte', 0, True, ['a', 'b']).
 //  Une ligne « ;;clé=valeur » est une valeur par défaut commentée (non modifiée par l'utilisateur).
-//  V0 : lecture seule.
+//  V1 : écriture d'une clé en ne modifiant que sa ligne (comme une édition à la main) ; le
+//  reste du fichier est conservé tel quel.
 //
 
 #import <Foundation/Foundation.h>
@@ -44,6 +45,24 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSString *personIDPrefix;   ///< preferences.iprefix
 @property (nonatomic, readonly) NSInteger nameFormat;       ///< preferences.name-format
 @property (nonatomic, readonly) NSInteger dateFormat;       ///< preferences.date-format
+
+#pragma mark Écriture
+
+/// Écrit une clé dans le fichier (relu juste avant, s'il a changé) : seule sa ligne est modifiée
+/// (ou ajoutée à sa place alphabétique, section créée au besoin), puis le fichier est remplacé
+/// de façon atomique. Comme Gramps, une valeur égale à la valeur par défaut est écrite en
+/// commentaire « ;; ». Valeurs : NSString, NSNumber (entier ou booléen), NSArray de chaînes.
+- (BOOL)setConfigValue:(id)value forKey:(NSString *)key error:(NSError **)error;
+
+/// Relit le fichier s'il a été modifié depuis la dernière lecture (Gramps ouvert en parallèle).
+/// Renvoie YES si les valeurs ont changé.
+- (BOOL)reloadIfChanged;
+
+/// Texte INI où la clé vaut `literal` (avec « ;; » si `isDefault`), seule sa ligne changeant.
++ (NSString *)INIText:(NSString *)text bySettingKey:(NSString *)key literal:(NSString *)literal isDefault:(BOOL)isDefault;
+
+/// Littéral Python (repr) d'une valeur : 'texte', 12, True, ['a', 'b'].
++ (nullable NSString *)pythonLiteralForValue:(id)value;
 
 /// Analyse d'un littéral Python simple (chaîne, entier, réel, booléen, None, liste, tuple).
 + (nullable id)parsePythonLiteral:(NSString *)literal;

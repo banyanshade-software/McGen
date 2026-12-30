@@ -74,6 +74,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// la citation, avec la zone de recadrage `rect` (en pourcentages, x1 y1 x2 y2) ou nil.
 - (nullable NSString *)addMediaFile:(NSURL *)fileURL storedPath:(NSString *)storedPath toCitation:(NSString *)citation
                                rect:(nullable NSArray<NSNumber *> *)rect error:(NSError **)error;
+/// relative_path de Gramps : chemin de `fileURL` relatif au répertoire `base` (avec « .. » si le
+/// fichier est ailleurs) ; chemin absolu si le répertoire n'existe pas.
++ (NSString *)relativePathForFile:(NSURL *)fileURL base:(NSURL *)base;
 
 /// Change le recadrage d'une image de la citation (nil : image entière).
 - (BOOL)setRect:(nullable NSArray<NSNumber *> *)rect ofMedia:(NSString *)media inCitation:(NSString *)citation error:(NSError **)error;

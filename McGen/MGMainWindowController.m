@@ -390,6 +390,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
 
 - (void)sessionDidReload:(NSNotification *)note
 {
+    self.window.title = self.session.database.treeName;
     NSString *current = self.session.history.current;
     [self.listController reloadIndex];
     [self.treeController reloadData];

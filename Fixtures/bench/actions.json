@@ -408,5 +408,26 @@
   "tags": [
    "$tc"
   ]
+ },
+ {
+  "op": "set_mediapath",
+  "path": "/Users/exemple/Généalogie/médias"
+ },
+ {
+  "op": "set_mediapath",
+  "path": ""
+ },
+ {
+  "op": "set_mediapath",
+  "path": "~/Généalogie/actes"
+ },
+ {
+  "op": "set_researcher",
+  "name": "Chercheur Fictif",
+  "addr": "1 rue de l'Exemple",
+  "city": "Montfleury",
+  "postal": "99001",
+  "country": "France",
+  "email": "chercheur@example.org"
  }
 ]

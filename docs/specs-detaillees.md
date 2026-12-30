@@ -326,6 +326,17 @@ Les mêmes structures sont **lues** de manière tolérante (citation directement
 - **Filtres de la liste des personnes** : sexe, vivants ou décédés, étiquette. « Décédé » : un événement de décès, ou une naissance il y a plus de 110 ans (âge maximal par défaut de Gramps) ; sans aucune date, la personne compte comme vivante.
 - **Banc** : 20 actions de plus (lieux, sources, dépôts, médias, notes, étiquettes), base identique à celle de Gramps.
 
+### 4.5 quinquies Bases et préférences [fait en L1.5]
+
+- **Nouvelle base** (fenêtre de choix des bases, « Nouvelle… ») : comme Gramps (`create_new_db_cli`), un répertoire nommé d'après l'heure en hexadécimal dans le répertoire des bases, `name.txt` et `database.txt` (« sqlite ») sans fin de ligne ; McGen y crée aussitôt `sqlite.db`, identique à celui que Gramps écrit à la première ouverture (schéma 21 et métadonnées d'une base neuve ; référence `Fixtures/newdb/gramps-empty.json`, produite par Gramps). Nom proposé : « Arbre familial 1 », « 2 »… comme Gramps.
+- **Renommer** : `name.txt` (comme `rename_database`) ; refusé dans la fenêtre de choix si la base est verrouillée ; la base ouverte se renomme depuis Réglages › Base ouverte.
+- **Réglages** (⌘,) :
+  - *McGen* : rouvrir la dernière base au lancement (`MGReopenLastDatabase`, oui par défaut).
+  - *Gramps* (`gramps.ini`) : répertoire des bases, format des noms, format des dates, ajout d'images (chemins relatifs, dossier proposé). Écriture d'**une seule ligne** : la ligne existante (commentée ou non) est remplacée, ou ajoutée à sa place alphabétique (section créée au besoin) ; une valeur égale à la valeur par défaut est écrite « ;; », comme Gramps ; littéral au format `repr` de Python (référence `Fixtures/config/repr.json`) ; le fichier est relu juste avant l'écriture et remplacé de façon atomique. Gramps ouvert réécrit ses préférences en quittant : la fenêtre le signale.
+  - *Base ouverte* (métadonnées, annulables) : nom, répertoire des médias (`media-path`, vide = aucun), chercheur (`researcher`), avec « Reprendre celui des préférences de Gramps » (`researcher.*`, comme l'éditeur du propriétaire de Gramps).
+- **Chemins des médias** : comme `AddMedia` de Gramps, relatifs au répertoire des médias (`relative_path`, avec « .. ») seulement si `behavior.addmedia-relative-path` est coché, absolus sinon.
+- **Banc** : `Fixtures/make-bench.sh` vérifie aussi, avec Gramps, une base vide créée par McGen, et un `gramps.ini` écrit par Gramps puis modifié par McGen (valeurs relues par Gramps identiques) ; le répertoire des médias et le chercheur font partie des actions comparées.
+
 ### 4.6 Sauvegarde [Défaut]
 
 Avant la première écriture de la session : copie de `sqlite.db` via l'API de sauvegarde SQLite (`sqlite3_backup_*`) vers `<répertoire de sauvegarde Gramps>/<nom de l'arbre>-<date-heure>.db`. Le répertoire est lu dans `database.backup-path`.

@@ -146,6 +146,8 @@ static NSDictionary *DateOf(NSDictionary *a)
                             @"family": @(MGObjectKindFamily), @"event": @(MGObjectKindEvent)};
     MGObjectKind kind = (MGObjectKind)[kinds[a[@"kind"] ?: @"person"] integerValue];
     NSInteger type = [a[@"type"] integerValue];
+    if ([op isEqualToString:@"set_mediapath"]) return @([t setMediaPath:a[@"path"] error:e]);
+    if ([op isEqualToString:@"set_researcher"]) return @([t setResearcher:a error:e]);
     if ([op isEqualToString:@"update_place"])
         return @([t updatePlace:R(a[@"place"], MGObjectKindPlace) name:a[@"name"] type:type
                      enclosedBy:([a[@"enclosed_by"] isKindOfClass:[NSString class]] ? R(a[@"enclosed_by"], MGObjectKindPlace) : nil)

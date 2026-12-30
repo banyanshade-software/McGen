@@ -288,6 +288,24 @@ static NSString *GenderColumn(NSInteger gender)
     self.metadataChanges[key] = @[self.metadataChanges[key][0], doc ?: [NSNull null]];
 }
 
+- (BOOL)setMediaPath:(NSString *)path error:(NSError **)error
+{
+    [self setMetadata:path.length ? @{@"type": @"str", @"value": path} : @{@"type": @"NoneType", @"value": [NSNull null]}
+               forKey:@"media-path"];
+    return YES;
+}
+
+- (BOOL)setResearcher:(NSDictionary<NSString *, NSString *> *)fields error:(NSError **)error
+{
+    // Ordre des clés de Researcher (gramps.gen.lib.researcher, comme dans une base neuve).
+    NSMutableDictionary *value = [NSMutableDictionary dictionary];
+    for (NSString *k in @[@"street", @"locality", @"city", @"county", @"state", @"country", @"postal", @"phone", @"name", @"addr", @"email"])
+        value[k] = [fields[k] isKindOfClass:[NSString class]] ? fields[k] : @"";
+    value[@"_class"] = @"Researcher";
+    [self setMetadata:@{@"type": @"Researcher", @"value": value} forKey:@"researcher"];
+    return YES;
+}
+
 #pragma mark Enregistrement et suppression
 
 - (BOOL)commitObject:(NSDictionary *)json kind:(MGObjectKind)kind error:(NSError **)error

@@ -299,6 +299,22 @@ static NSMutableArray *MutableList(NSMutableDictionary *obj, NSString *key)
     return path;
 }
 
++ (NSString *)relativePathForFile:(NSURL *)fileURL base:(NSURL *)base
+{
+    NSString *original = fileURL.URLByStandardizingPath.path;
+    BOOL dir = NO;
+    if (!base || ![[NSFileManager defaultManager] fileExistsAtPath:base.path isDirectory:&dir] || !dir) return original;
+    NSPredicate *nonEmpty = [NSPredicate predicateWithFormat:@"length > 0"];
+    NSArray *b = [[base.URLByStandardizingPath.path componentsSeparatedByString:@"/"] filteredArrayUsingPredicate:nonEmpty];
+    NSArray *t = [[original componentsSeparatedByString:@"/"] filteredArrayUsingPredicate:nonEmpty];
+    NSUInteger i = 0;
+    while (i < MIN(b.count, t.count) && [b[i] isEqualToString:t[i]]) i++;
+    NSMutableArray *rel = [NSMutableArray array];
+    for (NSUInteger k = i; k < b.count; k++) [rel addObject:@".."];
+    [rel addObjectsFromArray:[t subarrayWithRange:NSMakeRange(i, t.count - i)]];
+    return rel.count ? [rel componentsJoinedByString:@"/"] : @".";
+}
+
 + (NSString *)checksumOfFile:(NSURL *)fileURL
 {
     NSInputStream *in = [NSInputStream inputStreamWithURL:fileURL];

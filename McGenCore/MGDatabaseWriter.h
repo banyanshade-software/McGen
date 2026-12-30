@@ -60,6 +60,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSArray<NSArray<NSString *> *> *)backlinksTo:(NSString *)handle;
 /// Personne de référence (default-person-handle), nil pour aucune.
 - (BOOL)setDefaultPersonHandle:(nullable NSString *)handle error:(NSError **)error;
+/// Répertoire de base des médias (metadata « media-path », set_mediapath de Gramps) ; nil ou vide : aucun.
+- (BOOL)setMediaPath:(nullable NSString *)path error:(NSError **)error;
+/// Chercheur de la base (metadata « researcher ») : clés street, locality, city, county, state,
+/// country, postal, phone, name, addr, email (les absentes sont vides).
+- (BOOL)setResearcher:(NSDictionary<NSString *, NSString *> *)fields error:(NSError **)error;
 @end
 
 @interface MGDatabaseWriter : NSObject

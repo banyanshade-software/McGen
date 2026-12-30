@@ -17,6 +17,16 @@ class McGenBench(tool.Tool):
     def __init__(self, dbstate, user, options_class, name, callback=None):
         tool.Tool.__init__(self, dbstate, options_class, name)
         db = self.db
+        if os.environ.get("MCGEN_CONFIG_SAVE"):
+            # gramps.ini tel que Gramps l'écrit (la ligne de commande ne l'enregistre pas).
+            from gramps.gen.config import config
+            config.save()
+        if os.environ.get("MCGEN_CONFIG_DUMP"):
+            # Valeurs lues par Gramps dans un gramps.ini modifié par McGen.
+            from gramps.gen.config import config
+            keys = os.environ["MCGEN_CONFIG_KEYS"].split(",")
+            with open(os.environ["MCGEN_CONFIG_DUMP"], "w", encoding="utf-8") as f:
+                json.dump({k: config.get(k) for k in keys}, f, ensure_ascii=False)
         if os.environ.get("MCGEN_DATES_IN"):
             self.parse_dates(os.environ["MCGEN_DATES_IN"], os.environ["MCGEN_DATES_OUT"])
         with open(os.environ["MCGEN_BENCH_ACTIONS"], encoding="utf-8") as f:
@@ -532,6 +542,26 @@ class McGenBench(tool.Tool):
 
     def do_set_default(self, db, trans, a):
         db.set_default_person_handle(self.person(db, a["person"]).handle)
+
+    # --- L1.5 : métadonnées de la base (préférences de la base de Gramps) ---
+
+    def do_set_mediapath(self, db, trans, a):
+        # EditPreferences.set_mediapath : chemin vide → None.
+        db.set_mediapath(a["path"] if a["path"].strip() else None)
+
+    def do_set_researcher(self, db, trans, a):
+        from gramps.gen.lib import Researcher
+        r = Researcher()
+        r.set_name(a.get("name", ""))
+        r.set_address(a.get("addr", ""))
+        r.set_locality(a.get("locality", ""))
+        r.set_city(a.get("city", ""))
+        r.set_state(a.get("state", ""))
+        r.set_country(a.get("country", ""))
+        r.set_postal_code(a.get("postal", ""))
+        r.set_phone(a.get("phone", ""))
+        r.set_email(a.get("email", ""))
+        db.set_researcher(r)
 
 
 class McGenBenchOptions(tool.ToolOptions):

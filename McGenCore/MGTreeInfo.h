@@ -43,6 +43,24 @@ NS_ASSUME_NONNULL_BEGIN
 /// Renvoie le répertoire créé.
 + (nullable NSURL *)copyTreeAtURL:(NSURL *)directoryURL name:(NSString *)name error:(NSError **)error;
 
+#pragma mark Création et renommage
+
+/// Nom proposé pour une nouvelle base, comme Gramps : « Arbre familial 1 », « Arbre familial 2 »…
++ (NSString *)suggestedNewNameWithExistingNames:(NSArray<NSString *> *)existingNames;
+
+/// Crée une base vide dans le répertoire des bases, comme Gramps (create_new_db_cli puis première
+/// ouverture) : répertoire nommé d'après l'heure en hexadécimal, name.txt, database.txt (sqlite)
+/// et sqlite.db au schéma 21 avec les métadonnées d'une base neuve. Renvoie le répertoire créé.
++ (nullable NSURL *)createTreeNamed:(NSString *)name inDirectory:(NSURL *)databasesDirectoryURL error:(NSError **)error;
+
+/// Crée sqlite.db vide (schéma et métadonnées de Gramps) ; le fichier ne doit pas exister.
++ (BOOL)createEmptyDatabaseAtURL:(NSURL *)fileURL error:(NSError **)error;
+
+/// Renomme la base (name.txt), comme rename_database de Gramps. Refusé si elle est verrouillée.
++ (BOOL)renameTreeAtURL:(NSURL *)directoryURL to:(NSString *)name error:(NSError **)error;
+/// Écrit name.txt sans vérifier le verrou (base ouverte par McGen lui-même).
++ (BOOL)writeName:(NSString *)name toTreeAtURL:(NSURL *)directoryURL error:(NSError **)error;
+
 @end
 
 NS_ASSUME_NONNULL_END

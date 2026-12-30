@@ -5,9 +5,11 @@
 
 #import "MGTreeSession.h"
 #import "MGGrampsConfig.h"
+#import "MGFactActions.h"
 
 static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
 NSNotificationName const MGTreeSessionDidReloadNotification = @"MGTreeSessionDidReloadNotification";
+NSNotificationName const MGGrampsPreferencesDidChangeNotification = @"MGGrampsPreferencesDidChangeNotification";
 
 @implementation MGTreeSession {
     NSDictionary<NSString *, MGPersonSummary *> *_summariesByHandle;
@@ -28,6 +30,8 @@ NSNotificationName const MGTreeSessionDidReloadNotification = @"MGTreeSessionDid
         _placeLocator = [[MGPlaceLocator alloc] initWithDatabase:database];
 
         [self loadIndexes];
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(grampsPreferencesDidChange:)
+                                                     name:MGGrampsPreferencesDidChangeNotification object:nil];
         if (!database.readOnly) {
             _editSession = [[MGEditSession alloc] initWithDatabase:database config:[MGGrampsConfig defaultConfig] coordinated:isCloud];
             [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(databaseDidChange:)
@@ -59,6 +63,27 @@ NSNotificationName const MGTreeSessionDidReloadNotification = @"MGTreeSessionDid
 }
 
 - (BOOL)isEditable { return self.editSession != nil; }
+
+- (void)grampsPreferencesDidChange:(NSNotification *)note
+{
+    MGGrampsConfig *config = [MGGrampsConfig defaultConfig];
+    self.formatter.dateFormat = config.dateFormat;
+    self.formatter.nameFormat = config.nameFormat;
+    [self loadIndexes];   // noms d'affichage et tri
+    [[NSNotificationCenter defaultCenter] postNotificationName:MGTreeSessionDidReloadNotification object:self userInfo:nil];
+}
+
+- (void)noteBaseInfoChanged
+{
+    [self.database reloadTreeName];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MGTreeSessionDidReloadNotification object:self userInfo:nil];
+}
+
+- (NSString *)storedPathForMediaFile:(NSURL *)fileURL
+{
+    if (![[MGGrampsConfig defaultConfig] boolForConfigKey:@"behavior.addmedia-relative-path"]) return fileURL.path;
+    return [MGWriteTransaction relativePathForFile:fileURL base:self.database.resolvedMediaBaseURL];
+}
 
 - (void)databaseDidChange:(NSNotification *)note
 {

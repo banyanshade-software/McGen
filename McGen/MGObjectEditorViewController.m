@@ -514,7 +514,7 @@ static NSPopUpButton *EnumPopup(NSString *cls, NSInteger selected)
     if (path.length) panel.directoryURL = [[self.db resolvedURLForMediaPath:path] URLByDeletingLastPathComponent];
     [panel beginSheetModalForWindow:self.view.window completionHandler:^(NSModalResponse r) {
         if (r != NSModalResponseOK) return;
-        NSString *stored = [MGWriteTransaction storedPathForFile:panel.URL mediaBase:self.db.resolvedMediaBaseURL];
+        NSString *stored = [self.session storedPathForMediaFile:panel.URL];
         ((NSTextField *)self.fields[@"path"]).stringValue = stored;
         [self markChanged];
         [self updatePreview];

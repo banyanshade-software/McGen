@@ -303,6 +303,11 @@ static id ParseJSON(NSData *data)
     return [v isKindOfClass:[NSString class]] ? v : nil;
 }
 
+- (void)reloadTreeName
+{
+    _treeName = ReadTextFile([_directoryURL URLByAppendingPathComponent:@"name.txt"]) ?: _directoryURL.lastPathComponent;
+}
+
 #pragma mark - Objets
 
 - (NSUInteger)countOfKind:(MGObjectKind)kind
