@@ -17,6 +17,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, copy, nullable) void (^personChosen)(NSString *handle);
 @property (nonatomic, readonly) MGTreeView *treeView;
+@property (nonatomic, copy, nullable) NSMenu *_Nullable (^contextMenuProvider)(NSString *handle);
+- (void)reloadData;
 
 - (void)showPerson:(nullable NSString *)handle animated:(BOOL)animated;
 

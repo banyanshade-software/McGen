@@ -73,7 +73,7 @@ FOUNDATION_EXPORT NSString *const MGSQLiteErrorCodeKey;
 /// Vrai si le répertoire ressemble à une base Gramps (database.txt présent).
 + (BOOL)isGrampsDatabaseDirectory:(NSURL *)directoryURL;
 
-/// Ouvre la base. En V0, readOnly doit être YES.
+/// Ouvre la base, en lecture seule ou en écriture (V1 : écriture quand le verrou est détenu).
 - (nullable instancetype)initWithDirectoryURL:(NSURL *)directoryURL
                                      readOnly:(BOOL)readOnly
                                         error:(NSError **)error NS_DESIGNATED_INITIALIZER;

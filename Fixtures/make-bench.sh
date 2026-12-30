@@ -22,7 +22,9 @@ cp "$HERE/../tools/gramps-oracle/"mcgen_bench*.py "$TMP/gramps/gramps60/plugins/
 # 1. Référence Gramps.
 cp -R "$HERE/db/cases" "$TMP/gramps/grampsdb/bench"
 echo bench > "$TMP/gramps/grampsdb/bench/name.txt"
-MCGEN_BENCH_ACTIONS="$HERE/bench/actions.json" "$GRAMPS" -y -O bench -a tool -p name=mcgen_bench >"$TMP/bench.log" 2>&1 || { cat "$TMP/bench.log" >&2; exit 1; }
+cp "$HERE/bench/actions.json" "$TMP/actions.json"
+MCGEN_BENCH_ACTIONS="$TMP/actions.json" "$GRAMPS" -y -O bench -a tool -p name=mcgen_bench >"$TMP/bench.log" 2>&1 || { cat "$TMP/bench.log" >&2; exit 1; }
+if [[ -f "$TMP/actions.json.error" ]]; then echo "échec d'une action dans Gramps :" >&2; cat "$TMP/actions.json.error" >&2; exit 1; fi
 rm -rf "$HERE/bench/gramps"
 mkdir -p "$HERE/bench/gramps"
 cp "$TMP/gramps/grampsdb/bench/"{sqlite.db,name.txt,database.txt} "$HERE/bench/gramps/"
@@ -32,7 +34,7 @@ echo "référence Gramps : $(sqlite3 "$HERE/bench/gramps/sqlite.db" 'select coun
 OUT="$TMP/mcgen"
 (cd "$HERE/.." && TEST_RUNNER_MCGEN_BENCH_OUT="$OUT" xcodebuild test -project McGen.xcodeproj -scheme McGen \
     -only-testing:McGenCoreTests/MGCompatibilityBenchTests -derivedDataPath "$TMP/dd" >"$TMP/xc.log" 2>&1) \
-  || { grep -E "error|failed" "$TMP/xc.log" | head -20 >&2; exit 1; }
+  || { grep -E "error: |TEST FAILED" "$TMP/xc.log" | grep -v -- "-Werror" | cut -c1-400 | head -20 >&2; exit 1; }
 if [[ -f "$OUT/sqlite.db" ]]; then
   cp -R "$OUT" "$TMP/gramps/grampsdb/mcgen"
   echo mcgen > "$TMP/gramps/grampsdb/mcgen/name.txt"

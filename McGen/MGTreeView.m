@@ -433,7 +433,23 @@ static const NSTimeInterval MGTreeAnimationDuration = 0.35;
     [CATransaction commit];
 }
 
+- (void)reloadData
+{
+    self.layoutEngine = [[MGTreeLayout alloc] initWithGraph:self.session.familyGraph metrics:self.layoutEngine.metrics];
+    // Les cases gardent leurs couleurs et textes calculés : on les reconstruit.
+    for (CALayer *l in self.nodeLayers.allValues) [l removeFromSuperlayer];
+    [self.nodeLayers removeAllObjects];
+    [self relayoutAnimated:NO];
+}
+
 #pragma mark Souris
+
+- (NSMenu *)menuForEvent:(NSEvent *)event
+{
+    MGTreeNodeLayer *l = [self nodeLayerAtPoint:[self convertPoint:event.locationInWindow fromView:nil]];
+    if (!l || !self.contextMenuProvider) return nil;
+    return self.contextMenuProvider(l.handle);
+}
 
 - (nullable MGTreeNodeLayer *)nodeLayerAtPoint:(NSPoint)viewPoint
 {

@@ -23,6 +23,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, nullable) MGFanLayoutResult *currentLayout;
 
 @property (nonatomic, copy, nullable) void (^personChosen)(NSString *handle);
+/// Recharge le graphe familial (après une modification de la base) et redessine.
+- (void)reloadData;
 @property (nonatomic, copy, nullable) NSString *_Nullable (^tooltipProvider)(NSString *handle);
 
 @end

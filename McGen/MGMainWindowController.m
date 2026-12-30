@@ -5,6 +5,8 @@
 
 #import "MGMainWindowController.h"
 #import "MGTreeViewController.h"
+#import "MGPersonEditViewController.h"
+#import "MGRelativePickerController.h"
 #import "MGFanViewController.h"
 #import "MGPersonListViewController.h"
 #import "MGPersonSheetViewController.h"
@@ -14,6 +16,7 @@ NSNotificationName const MGMainWindowDidCloseNotification = @"MGMainWindowDidClo
 static NSToolbarItemIdentifier const MGToolbarNavigation = @"navigation";
 static NSToolbarItemIdentifier const MGToolbarHome = @"home";
 static NSToolbarItemIdentifier const MGToolbarPane = @"pane";
+static NSToolbarItemIdentifier const MGToolbarEdit = @"edit";
 static NSToolbarItemIdentifier const MGToolbarStatus = @"status";
 static NSToolbarItemIdentifier const MGToolbarSplit = @"split";
 static NSString *const MGLeftPaneDefaultsKey = @"MGLeftPaneTab";
@@ -59,6 +62,13 @@ static void *MGHistoryContext = &MGHistoryContext;
 @property (nonatomic, strong) NSTabViewController *leftTabs;
 @property (nonatomic, strong) MGTreeViewController *treeController;
 @property (nonatomic, strong) MGFanViewController *fanController;
+/// Feuille d'édition ouverte (gardée en vie pendant son affichage).
+@property (nonatomic, strong, nullable) NSWindowController *activeSheet;
+/// Panneau de droite : la fiche, ou l'éditeur en mode édition.
+@property (nonatomic, strong) NSViewController *rightPane;
+@property (nonatomic, strong, nullable) MGPersonEditViewController *editController;
+@property (nonatomic, strong) NSButton *editButton;
+@property (nonatomic) BOOL reenterEditingAfterPick;
 @property (nonatomic, strong) MGPersonListViewController *listController;
 @property (nonatomic, strong) MGPersonSheetViewController *sheetController;
 @property (nonatomic, strong) NSSegmentedControl *navigationControl;
@@ -83,11 +93,13 @@ static void *MGHistoryContext = &MGHistoryContext;
         window.delegate = self;
         window.title = session.database.treeName;
         if (@available(macOS 11.0, *)) {
-            NSMutableArray *status = [NSMutableArray arrayWithObject:@"Lecture seule"];
-            if (!session.lock) [status addObject:@"sans verrou"];
+            NSMutableArray *status = [NSMutableArray array];
+            if (!session.isEditable) [status addObject:@"Lecture seule"];
             if (session.isCloud) [status addObject:@"iCloud"];
             window.subtitle = [status componentsJoinedByString:@" · "];
         }
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(sessionDidReload:)
+                                                     name:MGTreeSessionDidReloadNotification object:session];
         [self buildContent];
         [self buildToolbar];
         [window center];
@@ -109,6 +121,7 @@ static void *MGHistoryContext = &MGHistoryContext;
     __weak typeof(self) weakSelf = self;
     self.treeController = [[MGTreeViewController alloc] initWithSession:self.session];
     self.treeController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
+    self.treeController.contextMenuProvider = ^NSMenu *(NSString *handle) { return [weakSelf contextMenuForPerson:handle]; };
     self.fanController = [[MGFanViewController alloc] initWithSession:self.session];
     self.fanController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
     self.fanController.tooltipProvider = ^NSString *(NSString *handle) { return [weakSelf.treeController tooltipForHandle:handle]; };
@@ -116,6 +129,11 @@ static void *MGHistoryContext = &MGHistoryContext;
     self.listController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
     self.sheetController = [[MGPersonSheetViewController alloc] initWithSession:self.session];
     self.sheetController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
+    // Panneau de droite : conteneur de la fiche et, en mode édition, de l'éditeur.
+    self.rightPane = [[NSViewController alloc] init];
+    self.rightPane.view = [[NSView alloc] init];
+    [self.rightPane addChildViewController:self.sheetController];
+    [self fillPane:self.sheetController.view];
 
     self.leftTabs = [[NSTabViewController alloc] init];
     self.leftTabs.tabStyle = NSTabViewControllerTabStyleUnspecified;
@@ -131,7 +149,7 @@ static void *MGHistoryContext = &MGHistoryContext;
     left.minimumThickness = 280;
     left.canCollapse = NO;
     left.holdingPriority = NSLayoutPriorityDefaultLow + 10;   // le panneau de droite absorbe le redimensionnement
-    NSSplitViewItem *right = [NSSplitViewItem splitViewItemWithViewController:self.sheetController];
+    NSSplitViewItem *right = [NSSplitViewItem splitViewItemWithViewController:self.rightPane];
     right.minimumThickness = 360;
     right.canCollapse = NO;
 
@@ -167,7 +185,7 @@ static void *MGHistoryContext = &MGHistoryContext;
     // Le choix de la vue est au-dessus du panneau de gauche, qu'il commande ; la navigation
     // (personne active) au-dessus de la fiche. Le séparateur suit celui des deux panneaux.
     return @[NSToolbarFlexibleSpaceItemIdentifier, MGToolbarPane, NSToolbarFlexibleSpaceItemIdentifier,
-             MGToolbarSplit, MGToolbarNavigation, MGToolbarHome, NSToolbarFlexibleSpaceItemIdentifier];
+             MGToolbarSplit, MGToolbarNavigation, MGToolbarHome, NSToolbarFlexibleSpaceItemIdentifier, MGToolbarEdit];
 }
 
 - (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
@@ -210,6 +228,15 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
         self.homeButton = home;
         item.view = home;
         item.label = @"Accueil";
+    } else if ([identifier isEqualToString:MGToolbarEdit]) {
+        NSButton *edit = [NSButton buttonWithImage:SymbolImage(@"square.and.pencil", nil, @"Modifier") target:self action:@selector(toggleEditMode:)];
+        edit.bezelStyle = NSBezelStyleTexturedRounded;
+        [edit setButtonType:NSButtonTypePushOnPushOff];
+        edit.toolTip = self.session.isEditable ? @"Modifier la personne (⌘E)" : @"Base ouverte en lecture seule";
+        edit.enabled = self.session.isEditable;
+        self.editButton = edit;
+        item.view = edit;
+        item.label = @"Modifier";
     } else if ([identifier isEqualToString:MGToolbarPane]) {
         NSSegmentedControl *pane = [NSSegmentedControl segmentedControlWithLabels:@[@"Arbre", @"Roue", @"Liste", @"Carte"]
                                                                      trackingMode:NSSegmentSwitchTrackingSelectOne
@@ -235,6 +262,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     [self.navigationControl setEnabled:h.canGoBack forSegment:0];
     [self.navigationControl setEnabled:h.canGoForward forSegment:1];
     self.homeButton.enabled = self.session.database.defaultPersonHandle != nil;
+    self.editButton.enabled = self.session.isEditable && self.session.history.current != nil;
 }
 
 #pragma mark - Navigation
@@ -246,6 +274,10 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
         return;
     }
     NSString *current = self.session.history.current;
+    // Changer de personne pendant l'édition : les modifications sont enregistrées.
+    if (self.editController && ![self.editController.personHandle isEqualToString:current ?: @""]) {
+        if (![self.editController save]) [self exitEditMode];
+    }
     [self.sheetController showPerson:current];
     [self.listController revealPerson:current];
     [self.treeController showPerson:current animated:YES];
@@ -287,8 +319,196 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     [self showLeftPane:pane];
 }
 
+#pragma mark - Édition
+
+- (NSUndoManager *)windowWillReturnUndoManager:(NSWindow *)window
+{
+    return self.session.editSession.undoManager;
+}
+
+- (void)sessionDidReload:(NSNotification *)note
+{
+    NSString *current = self.session.history.current;
+    [self.listController reloadIndex];
+    [self.treeController reloadData];
+    [self.fanController reloadData];
+    [self.sheetController showPerson:current];
+    [self.listController revealPerson:current];
+    [self updateNavigationControls];
+}
+
+- (NSString *)currentName
+{
+    return [MGTreeSession displayNameForSummary:[self.session summaryForHandle:self.session.history.current ?: @""]];
+}
+
+- (void)fillPane:(NSView *)view
+{
+    view.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.rightPane.view addSubview:view];
+    [NSLayoutConstraint activateConstraints:@[
+        [view.topAnchor constraintEqualToAnchor:self.rightPane.view.topAnchor],
+        [view.leadingAnchor constraintEqualToAnchor:self.rightPane.view.leadingAnchor],
+        [view.trailingAnchor constraintEqualToAnchor:self.rightPane.view.trailingAnchor],
+        [view.bottomAnchor constraintEqualToAnchor:self.rightPane.view.bottomAnchor],
+    ]];
+}
+
+/// Mode édition : l'éditeur remplace la fiche dans le panneau de droite.
+- (void)enterEditMode
+{
+    NSString *current = self.session.history.current;
+    if (!current || !self.session.isEditable || self.editController) return;
+    MGPersonEditViewController *edit = [[MGPersonEditViewController alloc] initWithSession:self.session personHandle:current];
+    __weak typeof(self) weakSelf = self;
+    edit.finished = ^(BOOL saved) { [weakSelf exitEditMode]; };
+    edit.relativeRequested = ^(NSString *request) {
+        // Les champs modifiés sont enregistrés avant d'ajouter le proche ; l'édition reprend ensuite.
+        if (![weakSelf.editController save]) return;
+        [weakSelf performEditRequest:request reenterEditing:YES];
+    };
+    self.editController = edit;
+    [self.rightPane addChildViewController:edit];
+    [self fillPane:edit.view];
+    self.sheetController.view.hidden = YES;
+    self.editButton.state = NSControlStateValueOn;
+}
+
+- (void)exitEditMode
+{
+    if (!self.editController) return;
+    [self.editController.view removeFromSuperview];
+    [self.editController removeFromParentViewController];
+    self.editController = nil;
+    self.sheetController.view.hidden = NO;
+    self.editButton.state = NSControlStateValueOff;
+    [self.window makeFirstResponder:self.sheetController.view];
+}
+
+/// Bouton stylo et ⌘E : entrer en mode édition, ou enregistrer et en sortir.
+- (IBAction)toggleEditMode:(id)sender
+{
+    if (self.editController) {
+        if (![self.editController save]) self.editButton.state = NSControlStateValueOn;
+    } else {
+        [self enterEditMode];
+        if (!self.editController) self.editButton.state = NSControlStateValueOff;
+    }
+}
+
+- (IBAction)editPerson:(id)sender { [self toggleEditMode:sender]; }
+
+- (void)pickRelative:(MGRelativeKind)kind family:(nullable NSString *)family
+{
+    NSString *current = self.session.history.current;
+    if (!self.session.isEditable || (!current && kind != MGRelativeKindNewPerson)) return;
+    MGRelativePickerController *picker = [[MGRelativePickerController alloc] initWithSession:self.session kind:kind
+                                                                                      person:kind == MGRelativeKindNewPerson ? nil : current];
+    self.activeSheet = picker;
+    __weak typeof(self) weakSelf = self;
+    [picker beginSheetForWindow:self.window completion:^(MGRelativeChoice *choice) {
+        weakSelf.activeSheet = nil;
+        if (choice) [weakSelf addRelative:choice kind:kind person:current family:family ?: choice.familyHandle];
+        if (weakSelf.reenterEditingAfterPick) {
+            weakSelf.reenterEditingAfterPick = NO;
+            [weakSelf enterEditMode];
+        }
+    }];
+}
+
+- (void)addRelative:(MGRelativeChoice *)choice kind:(MGRelativeKind)kind person:(NSString *)person family:(NSString *)family
+{
+    NSString *label = [MGRelativePickerController titleForKind:kind personName:[self currentName]];
+    __block NSString *newHandle = nil;
+    MGChangeSet *set = [self.session performAction:label window:self.window block:^BOOL(MGWriteTransaction *t, NSError **e) {
+        NSString *h = choice.existingHandle;
+        if (!h) h = [t createPersonWithGiven:choice.given surname:choice.surname gender:choice.gender error:e];
+        if (!h) return NO;
+        newHandle = h;
+        switch (kind) {
+            case MGRelativeKindFather: return [t addParent:h asFather:YES toChild:person error:e];
+            case MGRelativeKindMother: return [t addParent:h asFather:NO toChild:person error:e];
+            case MGRelativeKindSpouse: return [t addSpouse:h toPerson:person error:e] != nil;
+            case MGRelativeKindChild: return [t addChild:h toPerson:person family:family error:e];
+            case MGRelativeKindSibling: return [t addSibling:h toPerson:person error:e];
+            case MGRelativeKindNewPerson: return YES;
+        }
+        return YES;
+    }];
+    // Une nouvelle personne sans lien devient la personne active ; un proche reste visible dans l'arbre.
+    if (set && kind == MGRelativeKindNewPerson && newHandle) [self goToPerson:newHandle];
+}
+
+- (IBAction)newPerson:(id)sender { [self pickRelative:MGRelativeKindNewPerson family:nil]; }
+- (IBAction)addFather:(id)sender { [self pickRelative:MGRelativeKindFather family:nil]; }
+- (IBAction)addMother:(id)sender { [self pickRelative:MGRelativeKindMother family:nil]; }
+- (IBAction)addSpouse:(id)sender { [self pickRelative:MGRelativeKindSpouse family:nil]; }
+- (IBAction)addChild:(id)sender { [self pickRelative:MGRelativeKindChild family:[sender respondsToSelector:@selector(representedObject)] ? [sender representedObject] : nil]; }
+- (IBAction)addSibling:(id)sender { [self pickRelative:MGRelativeKindSibling family:nil]; }
+
+- (IBAction)setHomePerson:(id)sender
+{
+    NSString *current = self.session.history.current;
+    if (!current) return;
+    [self.session performAction:@"Personne de référence" window:self.window block:^BOOL(MGWriteTransaction *t, NSError **e) {
+        return [t setDefaultPersonHandle:current error:e];
+    }];
+    [self updateNavigationControls];
+}
+
+- (IBAction)deletePerson:(id)sender
+{
+    NSString *current = self.session.history.current;
+    if (!current || !self.session.isEditable) return;
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = [NSString stringWithFormat:@"Supprimer %@ ?", [self currentName]];
+    alert.informativeText = @"La personne est retirée de ses familles (une famille qui devient vide est supprimée). Ses événements sont conservés. "
+                            @"Vous pourrez annuler avec ⌘Z.";
+    [alert addButtonWithTitle:@"Supprimer"];
+    [alert addButtonWithTitle:@"Annuler"];
+    alert.buttons.firstObject.hasDestructiveAction = YES;
+    __weak typeof(self) weakSelf = self;
+    [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
+        if (r != NSAlertFirstButtonReturn) return;
+        [weakSelf.session performAction:[NSString stringWithFormat:@"Supprimer %@", [weakSelf currentName]] window:weakSelf.window
+                                  block:^BOOL(MGWriteTransaction *t, NSError **e) { return [t deletePersonWithHandle:current error:e]; }];
+    }];
+}
+
+- (void)performEditRequest:(NSString *)request
+{
+    [self performEditRequest:request reenterEditing:NO];
+}
+
+/// Demande d'édition (« pere », « enfant:<famille> »…) ; `reenterEditing` : l'éditeur rouvre ensuite.
+- (void)performEditRequest:(NSString *)request reenterEditing:(BOOL)reenter
+{
+    if (reenter) {
+        self.reenterEditingAfterPick = YES;
+    }
+    NSArray *parts = [request componentsSeparatedByString:@":"];
+    NSString *action = parts.firstObject, *family = parts.count > 1 ? parts[1] : nil;
+    if ([action isEqualToString:@"modifier"]) [self editPerson:nil];
+    else if ([action isEqualToString:@"pere"]) [self pickRelative:MGRelativeKindFather family:nil];
+    else if ([action isEqualToString:@"mere"]) [self pickRelative:MGRelativeKindMother family:nil];
+    else if ([action isEqualToString:@"conjoint"]) [self pickRelative:MGRelativeKindSpouse family:nil];
+    else if ([action isEqualToString:@"enfant"]) [self pickRelative:MGRelativeKindChild family:family];
+    else if ([action isEqualToString:@"fratrie"]) [self pickRelative:MGRelativeKindSibling family:nil];
+}
+
 - (BOOL)validateMenuItem:(NSMenuItem *)item
 {
+    SEL a = item.action;
+    if (a == @selector(newPerson:)) return self.session.isEditable;
+    NSString *cur = self.session.history.current;
+    if (a == @selector(addFather:)) return self.session.isEditable && cur && ![self.session.familyGraph fatherOf:cur];
+    if (a == @selector(addMother:)) return self.session.isEditable && cur && ![self.session.familyGraph motherOf:cur];
+    if (a == @selector(toggleEditMode:)) return self.session.isEditable && cur != nil;
+    if (a == @selector(editPerson:) || a == @selector(addFather:) || a == @selector(addMother:) || a == @selector(addSpouse:)
+        || a == @selector(addChild:) || a == @selector(addSibling:) || a == @selector(deletePerson:) || a == @selector(setHomePerson:)) {
+        return self.session.isEditable && self.session.history.current != nil;
+    }
     if (item.action == @selector(goBack:)) return self.session.history.canGoBack;
     if (item.action == @selector(goForward:)) return self.session.history.canGoForward;
     if (item.action == @selector(goHome:)) return self.session.database.defaultPersonHandle != nil;
@@ -299,10 +519,42 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     return YES;
 }
 
+/// Menu contextuel d'une personne dans l'arbre : elle devient active, puis les actions s'y appliquent.
+- (NSMenu *)contextMenuForPerson:(NSString *)handle
+{
+    NSMenu *menu = [[NSMenu alloc] init];
+    NSString *name = [MGTreeSession displayNameForSummary:[self.session summaryForHandle:handle]];
+    NSMenuItem *title = [menu addItemWithTitle:name action:nil keyEquivalent:@""];
+    title.enabled = NO;
+    [menu addItem:[NSMenuItem separatorItem]];
+    if (![handle isEqualToString:self.session.history.current ?: @""]) [self goToPerson:handle];
+    if (!self.session.isEditable) {
+        [menu addItemWithTitle:@"Base ouverte en lecture seule" action:nil keyEquivalent:@""].enabled = NO;
+        return menu;
+    }
+    NSArray *items = @[@[@"Modifier…", NSStringFromSelector(@selector(editPerson:))],
+                       @[@"Ajouter le père…", NSStringFromSelector(@selector(addFather:))],
+                       @[@"Ajouter la mère…", NSStringFromSelector(@selector(addMother:))],
+                       @[@"Ajouter un conjoint…", NSStringFromSelector(@selector(addSpouse:))],
+                       @[@"Ajouter un enfant…", NSStringFromSelector(@selector(addChild:))],
+                       @[@"Ajouter un frère ou une sœur…", NSStringFromSelector(@selector(addSibling:))],
+                       @[@"-", @""],
+                       @[@"Définir comme personne de référence", NSStringFromSelector(@selector(setHomePerson:))],
+                       @[@"-", @""],
+                       @[@"Supprimer…", NSStringFromSelector(@selector(deletePerson:))]];
+    for (NSArray *it in items) {
+        if ([it[0] isEqualToString:@"-"]) { [menu addItem:[NSMenuItem separatorItem]]; continue; }
+        NSMenuItem *mi = [menu addItemWithTitle:it[0] action:NSSelectorFromString(it[1]) keyEquivalent:@""];
+        mi.target = self;
+    }
+    return menu;
+}
+
 #pragma mark - Fermeture
 
 - (void)windowWillClose:(NSNotification *)notification
 {
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:MGTreeSessionDidReloadNotification object:self.session];
     [self.session close];
     [[NSNotificationCenter defaultCenter] postNotificationName:MGMainWindowDidCloseNotification object:self];
 }

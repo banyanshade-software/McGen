@@ -1,15 +1,127 @@
 [
-  {"op": "add_person", "first": "Gaspard Émile", "surname": "Fictier", "gender": 1},
-  {"op": "add_person", "first": "Rosalie", "surname": "Exemplar", "gender": 0},
-  {"op": "add_family", "father": "I0000", "mother": "I0008"},
-  {"op": "add_person", "first": "Léon", "surname": "Fictier", "gender": 1},
-  {"op": "add_child", "family": "F0000", "child": "I0009"},
-  {"op": "add_event", "person": "I0009", "type": 12, "date": [1950, 3, 14], "place": "P0003", "description": "Naissance de Léon"},
-  {"op": "add_event", "person": "I0000", "type": 0, "custom": "Tirage au sort", "date": [1928, 0, 0], "description": "Classe 1928"},
-  {"op": "add_citation", "event": "E0000", "source": "S0001", "page": "Naissances 1950, acte n° 12", "confidence": 3},
-  {"op": "rename", "person": "I0008", "first": "Rose"},
-  {"op": "delete_person", "person": "I0004"},
-  {"op": "delete_event", "event": "E0001"},
-  {"op": "delete_citation", "citation": "C0003"},
-  {"op": "set_default", "person": "I0003"}
+  {
+    "op": "add_person",
+    "first": "Gaspard Émile",
+    "surname": "Fictier",
+    "gender": 1
+  },
+  {
+    "op": "add_person",
+    "first": "Rosalie",
+    "surname": "Exemplar",
+    "gender": 0
+  },
+  {
+    "op": "add_family",
+    "father": "I0000",
+    "mother": "I0008"
+  },
+  {
+    "op": "add_person",
+    "first": "Léon",
+    "surname": "Fictier",
+    "gender": 1
+  },
+  {
+    "op": "add_child",
+    "family": "F0000",
+    "child": "I0009"
+  },
+  {
+    "op": "add_event",
+    "person": "I0009",
+    "type": 12,
+    "date": [
+      1950,
+      3,
+      14
+    ],
+    "place": "P0003",
+    "description": "Naissance de Léon"
+  },
+  {
+    "op": "add_event",
+    "person": "I0000",
+    "type": 0,
+    "custom": "Tirage au sort",
+    "date": [
+      1928,
+      0,
+      0
+    ],
+    "description": "Classe 1928"
+  },
+  {
+    "op": "add_citation",
+    "event": "E0000",
+    "source": "S0001",
+    "page": "Naissances 1950, acte n° 12",
+    "confidence": 3
+  },
+  {
+    "op": "rename",
+    "person": "I0008",
+    "first": "Rose"
+  },
+  {
+    "op": "delete_person",
+    "person": "I0004"
+  },
+  {
+    "op": "delete_event",
+    "event": "E0001"
+  },
+  {
+    "op": "delete_citation",
+    "citation": "C0003"
+  },
+  {
+    "op": "set_default",
+    "person": "I0003"
+  },
+  {
+    "op": "add_person",
+    "first": "Marthe",
+    "surname": "Lambert",
+    "gender": 0
+  },
+  {
+    "op": "add_person",
+    "first": "Paul",
+    "surname": "Fictier",
+    "gender": 1
+  },
+  {
+    "op": "add_parent",
+    "child": "I0011",
+    "parent": "I0000",
+    "father": true
+  },
+  {
+    "op": "add_parent",
+    "child": "I0011",
+    "parent": "I0010",
+    "father": false
+  },
+  {
+    "op": "set_relation",
+    "child": "I0011",
+    "frel": 2,
+    "mrel": 1
+  },
+  {
+    "op": "remove_child",
+    "child": "I0009",
+    "family": "F0000"
+  },
+  {
+    "op": "add_sibling",
+    "person": "I0011",
+    "sibling": "I0009"
+  },
+  {
+    "op": "add_spouse",
+    "person": "I0010",
+    "spouse": "I0006"
+  }
 ]

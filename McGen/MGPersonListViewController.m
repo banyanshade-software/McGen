@@ -145,6 +145,11 @@ static const NSUInteger MGExpandAllLimit = 60;
     [self updateStatus];
 }
 
+- (void)reloadIndex
+{
+    [self reloadGroups];
+}
+
 - (void)updateStatus
 {
     NSUInteger persons = 0;

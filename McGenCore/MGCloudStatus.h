@@ -40,6 +40,14 @@ typedef NS_ENUM(NSInteger, MGCloudDownloadState) {
 /// Vrai si iCloud signale des conflits non résolus sur sqlite.db.
 + (BOOL)hasUnresolvedConflictsInDirectory:(NSURL *)directoryURL;
 
+/// Versions de sqlite.db en conflit non résolu (NSFileVersion), les plus récentes d'abord.
++ (NSArray<NSFileVersion *> *)conflictVersionsInDirectory:(NSURL *)directoryURL;
+
+/// Garde la version actuelle de sqlite.db : chaque version en conflit est d'abord copiée dans le
+/// dossier de la base (« sqlite.db.conflit-icloud-<date> », rien n'est perdu), puis marquée résolue
+/// et retirée d'iCloud. Renvoie les noms des copies.
++ (nullable NSArray<NSString *> *)keepCurrentVersionInDirectory:(NSURL *)directoryURL error:(NSError **)error;
+
 @end
 
 NS_ASSUME_NONNULL_END

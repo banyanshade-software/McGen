@@ -274,6 +274,8 @@ static NSString *const MGLinkScheme = @"mcgen";
     } else if ([url.host isEqualToString:@"act"] && arg.length) {
         NSInteger i = arg.integerValue;
         if (i >= 0 && i < (NSInteger)self.actReferences.count) [self openViewerForAct:self.actReferences[i]];
+    } else if ([url.host isEqualToString:@"edit"] && arg.length) {
+        if (self.editRequested) self.editRequested(arg);
     } else if ([url.host isEqualToString:@"toggle"] && arg.length) {
         NSMutableArray *collapsed = [[[NSUserDefaults standardUserDefaults] arrayForKey:MGCollapsedSectionsKey] ?: @[] mutableCopy];
         if ([collapsed containsObject:arg]) [collapsed removeObject:arg];
@@ -391,6 +393,10 @@ static NSString *const MGLinkScheme = @"mcgen";
     [self append:[self.session.formatter displayPerson:person] ?: @"" attributes:@{
         NSFontAttributeName: [NSFont systemFontOfSize:20 weight:NSFontWeightSemibold],
         NSForegroundColorAttributeName: [NSColor labelColor]}];
+    if (self.editable) {
+        [self append:@"   " attributes:self.small];
+        [self appendActionLink:@"modifier" request:@"modifier"];
+    }
     [self newParagraph:style(2)];
 
     NSMutableArray *sub = [NSMutableArray arrayWithObjects:[MGFactDescriber genderLabel:person.gender], person.grampsID, nil];
@@ -609,11 +615,26 @@ static NSString *const MGLinkScheme = @"mcgen";
 
 #pragma mark Famille
 
+/// Lien d'action de la fiche (base modifiable) : petit, en couleur d'accent.
+- (void)appendActionLink:(NSString *)title request:(NSString *)request
+{
+    NSURLComponents *c = [[NSURLComponents alloc] init];
+    c.scheme = MGLinkScheme;
+    c.host = @"edit";
+    c.path = [@"/" stringByAppendingString:request];
+    [self append:title attributes:@{NSFontAttributeName: [NSFont systemFontOfSize:11 weight:NSFontWeightMedium],
+                                    NSForegroundColorAttributeName: [NSColor controlAccentColor],
+                                    NSLinkAttributeName: c.URL}];
+}
+
 - (void)renderFamily:(MGFamilyInfo *)family person:(MGPerson *)person
 {
-    BOOL hasParents = NO;
+    BOOL hasParents = NO, hasFather = NO, hasMother = NO;
     for (MGParentFamily *pf in family.parentFamilies) if (pf.fatherHandle || pf.motherHandle) hasParents = YES;
-    if (!hasParents && !family.siblings.count && !family.unions.count) return;
+    MGParentFamily *main = family.parentFamilies.firstObject;
+    hasFather = main.fatherHandle != nil;
+    hasMother = main.motherHandle != nil;
+    if (!hasParents && !family.siblings.count && !family.unions.count && !self.editable) return;
     if (![self appendSection:@"famille" title:@"Famille"]) return;
 
     MGGrampsDatabase *db = self.session.database;
@@ -667,6 +688,27 @@ static NSString *const MGLinkScheme = @"mcgen";
             if (filiation) [self append:[NSString stringWithFormat:@" — %@", filiation] attributes:self.secondary];
             [self newParagraph:[self paragraphWithSpacingBefore:0 after:2 indent:14]];
         }
+        // Plusieurs unions : un lien « + enfant » sous chacune.
+        if (self.editable && family.unions.count > 1) {
+            [self appendActionLink:@"+ enfant" request:[@"enfant:" stringByAppendingString:u.family.handle]];
+            [self newParagraph:[self paragraphWithSpacingBefore:0 after:2 indent:14]];
+        }
+    }
+    if (self.editable) {
+        // Liens d'ajout des proches.
+        NSMutableArray *links = [NSMutableArray array];
+        if (!hasFather) [links addObject:@[@"+ père", @"pere"]];
+        if (!hasMother) [links addObject:@[@"+ mère", @"mere"]];
+        [links addObject:@[@"+ conjoint", @"conjoint"]];
+        if (family.unions.count <= 1) [links addObject:@[@"+ enfant", @"enfant"]];
+        [links addObject:@[@"+ frère ou sœur", @"fratrie"]];
+        BOOL first = YES;
+        for (NSArray *l in links) {
+            if (!first) [self append:@"   " attributes:self.small];
+            first = NO;
+            [self appendActionLink:l[0] request:l[1]];
+        }
+        [self newParagraph:[self paragraphWithSpacingBefore:8 after:0 indent:0]];
     }
 }
 

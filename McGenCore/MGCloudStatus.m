@@ -102,4 +102,31 @@ static id ResourceValue(NSURL *url, NSURLResourceKey key)
     return [ResourceValue([directoryURL URLByAppendingPathComponent:@"sqlite.db"], NSURLUbiquitousItemHasUnresolvedConflictsKey) boolValue];
 }
 
++ (NSArray<NSFileVersion *> *)conflictVersionsInDirectory:(NSURL *)directoryURL
+{
+    NSArray *versions = [NSFileVersion unresolvedConflictVersionsOfItemAtURL:[directoryURL URLByAppendingPathComponent:@"sqlite.db"]] ?: @[];
+    return [versions sortedArrayUsingComparator:^NSComparisonResult(NSFileVersion *a, NSFileVersion *b) {
+        return [b.modificationDate compare:a.modificationDate];
+    }];
+}
+
++ (NSArray<NSString *> *)keepCurrentVersionInDirectory:(NSURL *)directoryURL error:(NSError **)error
+{
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSDateFormatter *df = [[NSDateFormatter alloc] init];
+    df.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    df.dateFormat = @"yyyy-MM-dd-HHmm";
+    NSMutableArray *saved = [NSMutableArray array];
+    for (NSFileVersion *version in [self conflictVersionsInDirectory:directoryURL]) {
+        NSString *base = [@"sqlite.db.conflit-icloud-" stringByAppendingString:[df stringFromDate:version.modificationDate ?: [NSDate date]]];
+        NSString *name = base;
+        for (NSInteger i = 2; [fm fileExistsAtPath:[directoryURL URLByAppendingPathComponent:name].path]; i++) name = [NSString stringWithFormat:@"%@-%ld", base, (long)i];
+        if (![fm copyItemAtURL:version.URL toURL:[directoryURL URLByAppendingPathComponent:name] error:error]) return nil;
+        [saved addObject:name];
+        version.resolved = YES;
+        if (![version removeAndReturnError:error]) return nil;
+    }
+    return saved;
+}
+
 @end

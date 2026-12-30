@@ -22,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Sélectionne et rend visible une personne (sans rappeler personChosen).
 - (void)revealPerson:(nullable NSString *)handle;
 
+/// Recharge l'index (après une modification de la base).
+- (void)reloadIndex;
+
 /// Donne le focus au champ de recherche (⌘F).
 - (void)focusSearchField;
 

@@ -7,9 +7,11 @@
 #import "MGGrampsConfig.h"
 
 static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
+NSNotificationName const MGTreeSessionDidReloadNotification = @"MGTreeSessionDidReloadNotification";
 
 @implementation MGTreeSession {
     NSDictionary<NSString *, MGPersonSummary *> *_summariesByHandle;
+    BOOL _cloudWriteConfirmed;
 }
 
 - (instancetype)initWithDatabase:(MGGrampsDatabase *)database lock:(MGGrampsLock *)lock isCloud:(BOOL)isCloud
@@ -25,15 +27,69 @@ static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
         _actImages = [[MGActImageLoader alloc] initWithDatabase:database];
         _placeLocator = [[MGPlaceLocator alloc] initWithDatabase:database];
 
-        NSArray<MGPersonSummary *> *summaries = [database personSummaries];
-        NSMutableDictionary *byHandle = [NSMutableDictionary dictionaryWithCapacity:summaries.count];
-        for (MGPersonSummary *s in summaries) byHandle[s.handle] = s;
-        _summariesByHandle = byHandle;
-        _personIndex = [[MGPersonIndex alloc] initWithSummaries:summaries];
-        _familyGraph = [[MGFamilyGraph alloc] initWithSummaries:summaries families:[database familyLinks]];
-        _sortedSummaries = _personIndex.orderedPersons;
+        [self loadIndexes];
+        if (!database.readOnly) {
+            _editSession = [[MGEditSession alloc] initWithDatabase:database config:[MGGrampsConfig defaultConfig] coordinated:isCloud];
+            [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(databaseDidChange:)
+                                                         name:MGDatabaseDidChangeNotification object:_editSession];
+        }
     }
     return self;
+}
+
+/// Index, graphe et caches calculés à partir de la base.
+- (void)loadIndexes
+{
+    MGGrampsDatabase *database = self.database;
+    _factService = [[MGFactService alloc] initWithDatabase:database];
+    _placeLocator = [[MGPlaceLocator alloc] initWithDatabase:database];
+    _mapRegions = nil;
+    NSArray<MGPersonSummary *> *summaries = [database personSummaries];
+    NSMutableDictionary *byHandle = [NSMutableDictionary dictionaryWithCapacity:summaries.count];
+    for (MGPersonSummary *s in summaries) byHandle[s.handle] = s;
+    _summariesByHandle = byHandle;
+    _personIndex = [[MGPersonIndex alloc] initWithSummaries:summaries];
+    _familyGraph = [[MGFamilyGraph alloc] initWithSummaries:summaries families:[database familyLinks]];
+    _sortedSummaries = _personIndex.orderedPersons;
+}
+
+- (void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
+- (BOOL)isEditable { return self.editSession != nil; }
+
+- (void)databaseDidChange:(NSNotification *)note
+{
+    [self loadIndexes];
+    // La personne active a pu disparaître (suppression, annulation d'une création).
+    NSString *current = self.history.current;
+    if (current && !_summariesByHandle[current]) [self.history goTo:[self initialPersonHandle]];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MGTreeSessionDidReloadNotification object:self userInfo:note.userInfo];
+}
+
+- (MGChangeSet *)performAction:(NSString *)label window:(NSWindow *)window block:(BOOL (^)(MGWriteTransaction *, NSError **))block
+{
+    if (!self.editSession) return nil;
+    if (self.isCloud && !_cloudWriteConfirmed) {
+        NSAlert *alert = [[NSAlert alloc] init];
+        alert.messageText = @"Cette base est sur iCloud Drive.";
+        alert.informativeText = @"McGen va la modifier. N'ouvrez pas la même base en même temps sur un autre Mac (avec McGen ou Gramps) : "
+                                @"iCloud ne sait pas fusionner deux versions d'une base. Une sauvegarde est faite avant la première modification.";
+        [alert addButtonWithTitle:@"Modifier"];
+        [alert addButtonWithTitle:@"Annuler"];
+        if ([alert runModal] != NSAlertFirstButtonReturn) return nil;
+        _cloudWriteConfirmed = YES;
+    }
+    NSError *error = nil;
+    MGChangeSet *set = [self.editSession performAction:label error:&error block:block];
+    if (!set && error) {
+        NSAlert *alert = [NSAlert alertWithError:error];
+        if (window) [alert beginSheetModalForWindow:window completionHandler:nil];
+        else [alert runModal];
+    }
+    return set;
 }
 
 @synthesize mapRegions = _mapRegions;

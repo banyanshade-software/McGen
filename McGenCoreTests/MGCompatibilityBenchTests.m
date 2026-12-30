@@ -16,6 +16,7 @@
 #import "MGGrampsJSON.h"
 #import "MGGrampsConfig.h"
 #import "MGDate.h"
+#import "MGEditActions.h"
 
 @interface MGCompatibilityBenchTests : XCTestCase
 @end
@@ -41,41 +42,27 @@ static NSMutableDictionary *DateJSON(NSArray *ymd)
 - (BOOL)perform:(NSDictionary *)a transaction:(MGWriteTransaction *)t db:(MGGrampsDatabase *)db error:(NSError **)e
 {
     NSString *op = a[@"op"];
-    if ([op isEqualToString:@"add_person"]) {
-        NSMutableDictionary *p = [t newObjectOfKind:MGObjectKindPerson];
-        p[@"gender"] = a[@"gender"];
-        p[@"primary_name"][@"first_name"] = a[@"first"];
-        NSMutableDictionary *s = [MGGrampsJSON templateForClass:@"Surname"];
-        s[@"surname"] = a[@"surname"];
-        p[@"primary_name"][@"surname_list"] = [NSMutableArray arrayWithObject:s];
-        return [t commitObject:p kind:MGObjectKindPerson error:e];
+    // Actions d'édition de McGen (MGEditActions), comparées à celles de Gramps.
+    NSString *(^H)(NSString *, MGObjectKind) = ^NSString *(NSString *gid, MGObjectKind k) { return HandleOf(t, db, gid, k); };
+    if ([op isEqualToString:@"add_person"])
+        return [t createPersonWithGiven:a[@"first"] surname:a[@"surname"] gender:(MGGender)[a[@"gender"] integerValue] error:e] != nil;
+    if ([op isEqualToString:@"add_family"])
+        return [t createFamilyWithFather:H(a[@"father"], MGObjectKindPerson) mother:H(a[@"mother"], MGObjectKindPerson) children:@[] error:e] != nil;
+    if ([op isEqualToString:@"add_child"])
+        return [t addChild:H(a[@"child"], MGObjectKindPerson) toFamily:H(a[@"family"], MGObjectKindFamily) error:e];
+    if ([op isEqualToString:@"add_parent"])
+        return [t addParent:H(a[@"parent"], MGObjectKindPerson) asFather:[a[@"father"] boolValue] toChild:H(a[@"child"], MGObjectKindPerson) error:e];
+    if ([op isEqualToString:@"set_relation"]) {
+        NSString *child = H(a[@"child"], MGObjectKindPerson);
+        NSString *family = [[[t objectWithHandle:child kind:MGObjectKindPerson][@"parent_family_list"] firstObject] copy];
+        return [t setRelationOfChild:child inFamily:family toFather:[a[@"frel"] integerValue] toMother:[a[@"mrel"] integerValue] error:e];
     }
-    if ([op isEqualToString:@"add_family"]) {
-        NSString *fh = nil;
-        NSMutableDictionary *f = [t newObjectOfKind:MGObjectKindFamily];
-        fh = f[@"handle"];
-        NSString *father = HandleOf(t, db, a[@"father"], MGObjectKindPerson), *mother = HandleOf(t, db, a[@"mother"], MGObjectKindPerson);
-        f[@"father_handle"] = father;
-        f[@"mother_handle"] = mother;
-        if (![t commitObject:f kind:MGObjectKindFamily error:e]) return NO;
-        for (NSString *h in @[father, mother]) {
-            NSMutableDictionary *p = [t objectWithHandle:h kind:MGObjectKindPerson];
-            [p[@"family_list"] addObject:fh];
-            if (![t commitObject:p kind:MGObjectKindPerson error:e]) return NO;
-        }
-        return YES;
-    }
-    if ([op isEqualToString:@"add_child"]) {
-        NSString *fh = HandleOf(t, db, a[@"family"], MGObjectKindFamily), *ch = HandleOf(t, db, a[@"child"], MGObjectKindPerson);
-        NSMutableDictionary *f = [t objectWithHandle:fh kind:MGObjectKindFamily];
-        NSMutableDictionary *ref = [MGGrampsJSON templateForClass:@"ChildRef"];
-        ref[@"ref"] = ch;
-        [f[@"child_ref_list"] addObject:ref];
-        if (![t commitObject:f kind:MGObjectKindFamily error:e]) return NO;
-        NSMutableDictionary *c = [t objectWithHandle:ch kind:MGObjectKindPerson];
-        [c[@"parent_family_list"] addObject:fh];
-        return [t commitObject:c kind:MGObjectKindPerson error:e];
-    }
+    if ([op isEqualToString:@"remove_child"])
+        return [t removeChild:H(a[@"child"], MGObjectKindPerson) fromFamily:H(a[@"family"], MGObjectKindFamily) error:e];
+    if ([op isEqualToString:@"add_sibling"])
+        return [t addSibling:H(a[@"sibling"], MGObjectKindPerson) toPerson:H(a[@"person"], MGObjectKindPerson) error:e];
+    if ([op isEqualToString:@"add_spouse"])
+        return [t addSpouse:H(a[@"spouse"], MGObjectKindPerson) toPerson:H(a[@"person"], MGObjectKindPerson) error:e] != nil;
     if ([op isEqualToString:@"add_event"]) {
         NSString *ph = HandleOf(t, db, a[@"person"], MGObjectKindPerson);
         NSMutableDictionary *ev = [t newObjectOfKind:MGObjectKindEvent];
@@ -241,7 +228,7 @@ static NSDictionary *Snapshot(NSString *dbPath)
     NSString *mine = [dir URLByAppendingPathComponent:@"sqlite.db"].path;
     NSDictionary *expected = Snapshot(reference.path), *actual = Snapshot(mine);
     // La comparaison porte bien sur le résultat des actions.
-    XCTAssertEqual([expected[@"person"] count], 9u);                                   // 7 + 3 − 1
+    XCTAssertEqual([expected[@"person"] count], 11u);                                  // 7 + 5 − 1
     XCTAssertNotNil(expected[@"person"][@"Person:I0009"]);
     XCTAssertNil(expected[@"person"][@"Person:I0004"]);
     XCTAssertTrue([expected[@"metadata"][@"event_names"] containsObject:@"Tirage au sort"]);

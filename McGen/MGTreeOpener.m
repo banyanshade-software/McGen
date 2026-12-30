@@ -31,15 +31,47 @@ typedef NS_ENUM(NSInteger, MGLockChoice) {
     // 2. Copies de conflit iCloud : ouverture sans verrou proposée.
     BOOL withoutLock = NO;
     NSArray<NSString *> *conflicts = [MGCloudStatus conflictFilesInDirectory:directoryURL];
-    if (conflicts.count || [MGCloudStatus hasUnresolvedConflictsInDirectory:directoryURL]) {
+    NSArray<NSFileVersion *> *versions = [MGCloudStatus conflictVersionsInDirectory:directoryURL];
+    if (versions.count && !conflicts.count) {
+        // Version en conflit gardée par iCloud (deux Mac ont enregistré la base) : la garder de côté
+        // et continuer avec la version actuelle, ou ouvrir en lecture seule.
+        NSFileVersion *other = versions.firstObject;
+        NSDate *current = [[NSFileManager defaultManager] attributesOfItemAtPath:[directoryURL URLByAppendingPathComponent:@"sqlite.db"].path error:NULL].fileModificationDate;
+        NSString *(^when)(NSDate *) = ^NSString *(NSDate *d) {
+            return d ? [NSDateFormatter localizedStringFromDate:d dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle] : @"?";
+        };
         NSAlert *alert = [[NSAlert alloc] init];
         alert.alertStyle = NSAlertStyleWarning;
-        alert.messageText = [NSString stringWithFormat:@"iCloud signale des conflits sur la base « %@ ».", treeName];
-        NSMutableString *info = [NSMutableString stringWithString:@"Deux Mac ont peut-être modifié la base en même temps."];
-        if (conflicts.count) [info appendFormat:@"\n\nCopies de conflit présentes : %@.", [conflicts componentsJoinedByString:@", "]];
-        [info appendString:@"\n\nMcGen ne résout pas ces conflits. Vérifiez la base dans le Finder ou avec Gramps."];
+        alert.messageText = [NSString stringWithFormat:@"iCloud garde une version en conflit de la base « %@ ».", treeName];
+        NSMutableString *info = [NSMutableString string];
+        [info appendFormat:@"La base n'est pas verrouillée, mais deux Mac l'ont enregistrée en même temps. iCloud a gardé la version actuelle (modifiée le %@) et met de côté %@ enregistrée le %@",
+            when(current), versions.count > 1 ? [NSString stringWithFormat:@"%lu autres versions, la plus récente", (unsigned long)versions.count] : @"une autre version", when(other.modificationDate)];
+        if (other.localizedNameOfSavingComputer.length) [info appendFormat:@" sur « %@ »", other.localizedNameOfSavingComputer];
+        [info appendString:@".\n\n« Garder la version actuelle » copie l'autre version dans le dossier de la base (sqlite.db.conflit-icloud-…), sans rien perdre, puis ouvre la base normalement."];
         alert.informativeText = info;
-        [alert addButtonWithTitle:@"Ouvrir sans verrou"];
+        [alert addButtonWithTitle:@"Garder la version actuelle"];
+        [alert addButtonWithTitle:@"Ouvrir en lecture seule"];
+        [alert addButtonWithTitle:@"Annuler"];
+        NSModalResponse r = [alert runModal];
+        if (r == NSAlertThirdButtonReturn) return nil;
+        if (r == NSAlertSecondButtonReturn) {
+            withoutLock = YES;
+        } else {
+            NSError *error = nil;
+            if (![MGCloudStatus keepCurrentVersionInDirectory:directoryURL error:&error]) {
+                [[NSAlert alertWithError:error] runModal];
+                return nil;
+            }
+        }
+    } else if (conflicts.count || versions.count) {
+        NSAlert *alert = [[NSAlert alloc] init];
+        alert.alertStyle = NSAlertStyleWarning;
+        alert.messageText = [NSString stringWithFormat:@"iCloud a créé des copies de conflit dans la base « %@ ».", treeName];
+        NSMutableString *info = [NSMutableString stringWithString:@"La base n'est pas verrouillée, mais deux Mac l'ont peut-être modifiée en même temps."];
+        if (conflicts.count) [info appendFormat:@"\n\nCopies présentes : %@.", [conflicts componentsJoinedByString:@", "]];
+        [info appendString:@"\n\nPar prudence, McGen ne l'ouvre qu'en lecture seule tant que ces copies sont là. Vérifiez-les dans le Finder ou avec Gramps."];
+        alert.informativeText = info;
+        [alert addButtonWithTitle:@"Ouvrir en lecture seule"];
         [alert addButtonWithTitle:@"Annuler"];
         if ([alert runModal] != NSAlertFirstButtonReturn) return nil;
         withoutLock = YES;
@@ -67,9 +99,9 @@ typedef NS_ENUM(NSInteger, MGLockChoice) {
         }
     }
 
-    // 4. Base SQLite (lecture seule en V0).
+    // 4. Base SQLite : en écriture si McGen détient le verrou, sinon en lecture seule.
     NSError *error = nil;
-    MGGrampsDatabase *db = [[MGGrampsDatabase alloc] initWithDirectoryURL:directoryURL readOnly:YES error:&error];
+    MGGrampsDatabase *db = [[MGGrampsDatabase alloc] initWithDirectoryURL:directoryURL readOnly:(lock == nil) error:&error];
     if (!db) {
         [lock releaseLock];
         if (!quiet) [[NSAlert alertWithError:error] runModal];

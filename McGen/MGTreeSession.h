@@ -5,7 +5,7 @@
 //  Une base ouverte : base SQLite, verrou Gramps, index des personnes, personne active.
 //
 
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 #import "MGGrampsDatabase.h"
 #import "MGGrampsLock.h"
 #import "MGNavigationHistory.h"
@@ -16,8 +16,14 @@
 #import "MGFamilyGraph.h"
 #import "MGPlaceLocator.h"
 #import "MGMapRegions.h"
+#import "MGEditSession.h"
+#import "MGEditActions.h"
 
 NS_ASSUME_NONNULL_BEGIN
+
+/// Postée après chaque changement de la base (action, annulation, rétablissement), une fois
+/// l'index, le graphe et les caches rechargés. userInfo[MGChangeSetKey] : le changement.
+extern NSNotificationName const MGTreeSessionDidReloadNotification;
 
 @interface MGTreeSession : NSObject
 
@@ -30,6 +36,14 @@ NS_ASSUME_NONNULL_BEGIN
 /// Verrou posé par McGen (nil si la base a été ouverte sans verrou : « lecture seule » choisie).
 @property (nonatomic, readonly, nullable) MGGrampsLock *lock;
 @property (nonatomic, readonly) BOOL isCloud;
+/// Édition (base ouverte en écriture : verrou détenu) ; nil en lecture seule.
+@property (nonatomic, readonly, nullable) MGEditSession *editSession;
+@property (nonatomic, readonly) BOOL isEditable;
+
+/// Exécute une action d'édition (une transaction, un groupe d'annulation). Avant la première
+/// écriture d'une base iCloud, demande confirmation. En cas d'échec, affiche l'erreur sur `window`.
+- (nullable MGChangeSet *)performAction:(NSString *)label window:(nullable NSWindow *)window
+                                  block:(BOOL (^)(MGWriteTransaction *transaction, NSError **error))block;
 @property (nonatomic, readonly) MGNavigationHistory *history;
 /// Affichage des dates, noms et lieux selon les préférences de Gramps (gramps.ini, lu seulement).
 @property (nonatomic, readonly) MGDisplayFormatter *formatter;

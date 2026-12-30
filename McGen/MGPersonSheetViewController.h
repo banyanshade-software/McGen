@@ -23,6 +23,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)showPerson:(nullable NSString *)handle;
 
+/// Base modifiable : la fiche affiche des liens d'action (« modifier », « + père »…).
+@property (nonatomic) BOOL editable;
+/// Demande d'édition : « modifier », « pere », « mere », « conjoint », « enfant:<famille> », « fratrie ».
+@property (nonatomic, copy, nullable) void (^editRequested)(NSString *request);
+
 /// Texte affiché (pour les tests et l'accessibilité).
 @property (nonatomic, readonly) NSAttributedString *renderedText;
 

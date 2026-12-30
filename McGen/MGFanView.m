@@ -53,6 +53,12 @@
     [self relayout];
 }
 
+- (void)reloadData
+{
+    self.layoutEngine = [[MGFanLayout alloc] initWithGraph:self.session.familyGraph metrics:self.layoutEngine.metrics];
+    [self relayout];
+}
+
 - (void)relayout
 {
     self.laidOutSize = self.bounds.size;

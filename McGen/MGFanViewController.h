@@ -18,6 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *_Nullable (^tooltipProvider)(NSString *handle);
 @property (nonatomic, readonly) MGFanView *fanView;
 - (void)showPerson:(nullable NSString *)handle animated:(BOOL)animated;
+- (void)reloadData;
 @end
 
 NS_ASSUME_NONNULL_END

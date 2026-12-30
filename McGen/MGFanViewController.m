@@ -29,6 +29,12 @@
     self.view = fan;
 }
 
+- (void)reloadData
+{
+    [self view];
+    [self.fanView reloadData];
+}
+
 - (void)showPerson:(NSString *)handle animated:(BOOL)animated
 {
     [self view];

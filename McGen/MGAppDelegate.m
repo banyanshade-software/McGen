@@ -220,11 +220,34 @@ static const NSUInteger MGMaxRecentDatabases = 10;
     [mainMenu addItemWithTitle:@"Fichier" action:nil keyEquivalent:@""].submenu = fileMenu;
 
     NSMenu *editMenu = [[NSMenu alloc] initWithTitle:@"Édition"];
+    [editMenu addItemWithTitle:@"Annuler" action:NSSelectorFromString(@"undo:") keyEquivalent:@"z"];
+    NSMenuItem *redo = [editMenu addItemWithTitle:@"Rétablir" action:NSSelectorFromString(@"redo:") keyEquivalent:@"z"];
+    redo.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
+    [editMenu addItem:[NSMenuItem separatorItem]];
+    [editMenu addItemWithTitle:@"Couper" action:@selector(cut:) keyEquivalent:@"x"];
     [editMenu addItemWithTitle:@"Copier" action:@selector(copy:) keyEquivalent:@"c"];
+    [editMenu addItemWithTitle:@"Coller" action:@selector(paste:) keyEquivalent:@"v"];
     [editMenu addItemWithTitle:@"Tout sélectionner" action:@selector(selectAll:) keyEquivalent:@"a"];
     [editMenu addItem:[NSMenuItem separatorItem]];
     [editMenu addItemWithTitle:@"Rechercher une personne…" action:@selector(findPerson:) keyEquivalent:@"f"];
     [mainMenu addItemWithTitle:@"Édition" action:nil keyEquivalent:@""].submenu = editMenu;
+
+    NSMenu *personMenu = [[NSMenu alloc] initWithTitle:@"Personne"];
+    NSMenuItem *newPerson = [personMenu addItemWithTitle:@"Nouvelle personne…" action:@selector(newPerson:) keyEquivalent:@"n"];
+    newPerson.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
+    [personMenu addItemWithTitle:@"Modifier la personne…" action:@selector(editPerson:) keyEquivalent:@"e"];
+    [personMenu addItem:[NSMenuItem separatorItem]];
+    [personMenu addItemWithTitle:@"Ajouter le père…" action:@selector(addFather:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:@"Ajouter la mère…" action:@selector(addMother:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:@"Ajouter un conjoint…" action:@selector(addSpouse:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:@"Ajouter un enfant…" action:@selector(addChild:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:@"Ajouter un frère ou une sœur…" action:@selector(addSibling:) keyEquivalent:@""];
+    [personMenu addItem:[NSMenuItem separatorItem]];
+    [personMenu addItemWithTitle:@"Définir comme personne de référence" action:@selector(setHomePerson:) keyEquivalent:@""];
+    [personMenu addItem:[NSMenuItem separatorItem]];
+    NSMenuItem *deletePerson = [personMenu addItemWithTitle:@"Supprimer la personne…" action:@selector(deletePerson:) keyEquivalent:@"\b"];
+    deletePerson.keyEquivalentModifierMask = NSEventModifierFlagCommand;
+    [mainMenu addItemWithTitle:@"Personne" action:nil keyEquivalent:@""].submenu = personMenu;
 
     NSMenu *viewMenu = [[NSMenu alloc] initWithTitle:@"Présentation"];
     NSArray *panes = @[@"Arbre", @"Roue", @"Liste", @"Carte"];

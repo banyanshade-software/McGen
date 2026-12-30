@@ -25,8 +25,15 @@
     __weak typeof(self) weakSelf = self;
     tree.personChosen = ^(NSString *handle) { if (weakSelf.personChosen) weakSelf.personChosen(handle); };
     tree.tooltipProvider = ^NSString *(NSString *handle) { return [weakSelf tooltipForHandle:handle]; };
+    tree.contextMenuProvider = ^NSMenu *(NSString *handle) { return weakSelf.contextMenuProvider ? weakSelf.contextMenuProvider(handle) : nil; };
     self.treeView = tree;
     self.view = tree;
+}
+
+- (void)reloadData
+{
+    [self view];
+    [self.treeView reloadData];
 }
 
 - (void)showPerson:(NSString *)handle animated:(BOOL)animated

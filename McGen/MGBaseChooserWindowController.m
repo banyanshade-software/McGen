@@ -14,6 +14,7 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
 @interface MGBaseChooserWindowController () <NSTableViewDataSource, NSTableViewDelegate, NSWindowDelegate>
 @property (nonatomic, strong) NSTableView *tableView;
 @property (nonatomic, strong) NSButton *openButton;
+@property (nonatomic, strong) NSButton *duplicateButton;
 @property (nonatomic, strong) NSTextField *pathLabel;
 @property (nonatomic, copy) NSArray<MGTreeInfo *> *trees;
 @end
@@ -49,7 +50,7 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
     table.doubleAction = @selector(openSelected:);
     table.target = self;
     table.style = NSTableViewStyleFullWidth;
-    NSArray *columns = @[@[MGColName, @"Arbre", @260], @[MGColModified, @"Dernière modification", @160], @[MGColState, @"État", @180]];
+    NSArray *columns = @[@[MGColName, @"Arbre", @230], @[MGColModified, @"Dernière modification", @160], @[MGColState, @"État", @230]];
     for (NSArray *c in columns) {
         NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:c[0]];
         col.title = c[1];
@@ -76,7 +77,9 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
     cancel.keyEquivalent = @"\e";
     self.openButton = [NSButton buttonWithTitle:@"Ouvrir" target:self action:@selector(openSelected:)];
     self.openButton.keyEquivalent = @"\r";
-    NSStackView *buttons = [NSStackView stackViewWithViews:@[other, [NSView new], cancel, self.openButton]];
+    self.duplicateButton = [NSButton buttonWithTitle:@"Copier…" target:self action:@selector(copySelected:)];
+    self.duplicateButton.toolTip = @"Faire une copie de la base sélectionnée (par exemple pour faire des essais)";
+    NSStackView *buttons = [NSStackView stackViewWithViews:@[other, self.duplicateButton, [NSView new], cancel, self.openButton]];
     [buttons setHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
     buttons.translatesAutoresizingMaskIntoConstraints = NO;
 
@@ -129,6 +132,7 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
 {
     MGTreeInfo *tree = [self selectedTree];
     self.openButton.enabled = tree.isSupportedBackend;
+    self.duplicateButton.enabled = tree.isSupportedBackend && tree.lastModified != nil;
     if (tree) self.pathLabel.stringValue = tree.directoryURL.path;
 }
 
@@ -139,6 +143,41 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
     MGTreeInfo *tree = [self selectedTree];
     if (!tree.isSupportedBackend) return;
     [self.delegate baseChooser:self didChooseTreeAtURL:tree.directoryURL];
+}
+
+- (void)copySelected:(id)sender
+{
+    MGTreeInfo *tree = [self selectedTree];
+    if (!tree.isSupportedBackend) return;
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = [NSString stringWithFormat:@"Copier la base « %@ »", tree.name];
+    alert.informativeText = tree.lockOwner
+        ? [NSString stringWithFormat:@"La base est verrouillée par %@. La copie est cohérente même si la base est ouverte, mais ne contient pas les modifications en cours d'enregistrement ailleurs.", tree.lockOwner]
+        : @"La copie apparaîtra dans la liste des bases, pour McGen comme pour Gramps.";
+    NSTextField *nameField = [NSTextField textFieldWithString:[MGTreeInfo suggestedCopyNameFor:tree.name existingNames:[self.trees valueForKey:@"name"]]];
+    nameField.frame = NSMakeRect(0, 0, 300, 24);
+    alert.accessoryView = nameField;
+    [alert addButtonWithTitle:@"Copier"];
+    [alert addButtonWithTitle:@"Annuler"];
+    alert.window.initialFirstResponder = nameField;
+    __weak typeof(self) weakSelf = self;
+    [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
+        if (response != NSAlertFirstButtonReturn) return;
+        NSString *name = [nameField.stringValue stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+        if (!name.length) name = [MGTreeInfo suggestedCopyNameFor:tree.name existingNames:[weakSelf.trees valueForKey:@"name"]];
+        NSError *error = nil;
+        NSURL *copy = [MGTreeInfo copyTreeAtURL:tree.directoryURL name:name error:&error];
+        if (!copy) {
+            [[NSAlert alertWithError:error] beginSheetModalForWindow:weakSelf.window completionHandler:nil];
+            return;
+        }
+        [weakSelf reload];
+        NSUInteger row = [weakSelf.trees indexOfObjectPassingTest:^BOOL(MGTreeInfo *t, NSUInteger i, BOOL *stop) { return [t.directoryURL.path isEqualToString:copy.path]; }];
+        if (row != NSNotFound) {
+            [weakSelf.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+            [weakSelf.tableView scrollRowToVisible:(NSInteger)row];
+        }
+    }];
 }
 
 - (void)otherFolder:(id)sender
@@ -179,7 +218,11 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
     NSTextField *text = cell.textField;
     text.textColor = [NSColor labelColor];
     if ([column.identifier isEqualToString:MGColName]) {
-        text.stringValue = tree.isCloud ? [tree.name stringByAppendingString:@"  ☁︎"] : tree.name;
+        NSMutableString *label = [NSMutableString string];
+        if (tree.lockOwner) [label appendString:@"🔒 "];
+        [label appendString:tree.name];
+        if (tree.isCloud) [label appendString:@"  ☁︎"];
+        text.stringValue = label;
     } else if ([column.identifier isEqualToString:MGColModified]) {
         text.stringValue = tree.lastModified
             ? [NSDateFormatter localizedStringFromDate:tree.lastModified dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle]
@@ -189,10 +232,17 @@ static NSUserInterfaceItemIdentifier const MGColState = @"state";
             text.stringValue = [NSString stringWithFormat:@"Moteur « %@ » non pris en charge", tree.backend];
             text.textColor = [NSColor secondaryLabelColor];
         } else if (tree.lockOwner) {
-            text.stringValue = [NSString stringWithFormat:@"Verrouillée par %@", tree.lockOwner];
+            BOOL here = [MGGrampsLock isLockOwnerOnCurrentMachine:tree.lockOwner];
+            text.stringValue = here ? @"Verrouillée, sur ce Mac" : [NSString stringWithFormat:@"Verrouillée par %@", tree.lockOwner];
+            text.toolTip = [NSString stringWithFormat:@"Verrou : %@", tree.lockOwner];
+            text.textColor = [NSColor systemOrangeColor];
+        } else if (tree.hasCloudConflict) {
+            text.stringValue = @"Conflit iCloud à résoudre";
+            text.toolTip = @"Deux Mac ont enregistré la base en même temps ; McGen propose de garder la version actuelle à l'ouverture.";
             text.textColor = [NSColor systemOrangeColor];
         } else {
             text.stringValue = @"Disponible";
+            text.toolTip = nil;
             text.textColor = [NSColor secondaryLabelColor];
         }
     }

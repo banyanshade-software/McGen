@@ -27,6 +27,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// Texte de l'infobulle d'une personne (dates et lieux complets).
 @property (nonatomic, copy, nullable) NSString *_Nullable (^tooltipProvider)(NSString *handle);
 
+/// Menu contextuel d'une personne (clic droit sur sa case).
+@property (nonatomic, copy, nullable) NSMenu *_Nullable (^contextMenuProvider)(NSString *handle);
+
+/// Recharge le graphe familial (après une modification de la base) et redessine.
+- (void)reloadData;
+
 /// Disposition affichée (tests).
 @property (nonatomic, readonly, nullable) MGTreeLayoutResult *currentLayout;
 

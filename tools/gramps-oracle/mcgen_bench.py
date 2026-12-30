@@ -3,8 +3,9 @@ import json
 import os
 
 from gramps.gen.db import DbTxn
-from gramps.gen.lib import (ChildRef, Citation, Event, EventRef, EventRoleType, EventType,
+from gramps.gen.lib import (ChildRef, ChildRefType, Citation, Event, EventRef, EventRoleType, EventType,
                             Family, Person, Surname)
+from gramps.gen.utils.id import create_id
 from gramps.gui.plug import tool
 
 
@@ -14,10 +15,17 @@ class McGenBench(tool.Tool):
         db = self.db
         with open(os.environ["MCGEN_BENCH_ACTIONS"], encoding="utf-8") as f:
             actions = json.load(f)
-        for action in actions:
-            op = action["op"]
-            with DbTxn(op, db) as trans:
-                getattr(self, "do_" + op)(db, trans, action)
+        try:
+            for action in actions:
+                op = action["op"]
+                with DbTxn(op, db) as trans:
+                    getattr(self, "do_" + op)(db, trans, action)
+        except Exception:
+            # Une action ratée doit faire échouer le banc (Gramps masque les erreurs des outils).
+            import traceback
+            traceback.print_exc()
+            with open(os.environ["MCGEN_BENCH_ACTIONS"] + ".error", "w", encoding="utf-8") as f:
+                f.write(traceback.format_exc())
 
     @staticmethod
     def person(db, gid):
@@ -111,6 +119,80 @@ class McGenBench(tool.Tool):
 
     def do_delete_citation(self, db, trans, a):
         self.remove_with_references(db, trans, "Citation", db.get_citation_from_gramps_id(a["citation"]).handle)
+
+    @staticmethod
+    def main_parent_family(db, person):
+        for fh in person.get_parent_family_handle_list():
+            fam = db.get_family_from_handle(fh)
+            if fam:
+                return fam
+        return None
+
+    def new_family(self, db, trans, father, mother, children):
+        # Comme EditFamily.__do_save : parents, enfants, puis la famille.
+        fam = Family()
+        fam.set_gramps_id(db.find_next_family_gramps_id())
+        fam.set_handle(create_id())
+        if father:
+            fam.set_father_handle(father.handle)
+        if mother:
+            fam.set_mother_handle(mother.handle)
+        for c in children:
+            ref = ChildRef()
+            ref.set_reference_handle(c.handle)
+            fam.add_child_ref(ref)
+        for p in (father, mother):
+            if p:
+                p.add_family_handle(fam.handle)
+                db.commit_person(p, trans)
+        for c in children:
+            c.add_parent_family_handle(fam.handle)
+            db.commit_person(c, trans)
+        db.add_family(fam, trans)
+        return fam
+
+    def do_add_parent(self, db, trans, a):
+        child, parent = self.person(db, a["child"]), self.person(db, a["parent"])
+        fam = self.main_parent_family(db, child)
+        if fam and not (fam.get_father_handle() if a["father"] else fam.get_mother_handle()):
+            if a["father"]:
+                fam.set_father_handle(parent.handle)
+            else:
+                fam.set_mother_handle(parent.handle)
+            parent.add_family_handle(fam.handle)
+            db.commit_person(parent, trans)
+            db.commit_family(fam, trans)
+        else:
+            self.new_family(db, trans, parent if a["father"] else None, None if a["father"] else parent, [child])
+
+    def do_set_relation(self, db, trans, a):
+        child = self.person(db, a["child"])
+        fam = self.main_parent_family(db, child)
+        for ref in fam.get_child_ref_list():
+            if ref.ref == child.handle:
+                ref.set_father_relation(ChildRefType(a["frel"]))
+                ref.set_mother_relation(ChildRefType(a["mrel"]))
+        db.commit_family(fam, trans)
+
+    def do_remove_child(self, db, trans, a):
+        db.remove_child_from_family(self.person(db, a["child"]).handle, db.get_family_from_gramps_id(a["family"]).handle, trans)
+
+    def do_add_sibling(self, db, trans, a):
+        person, sibling = self.person(db, a["person"]), self.person(db, a["sibling"])
+        fam = self.main_parent_family(db, person)
+        ref = ChildRef()
+        ref.set_reference_handle(sibling.handle)
+        fam.add_child_ref(ref)
+        sibling.add_parent_family_handle(fam.handle)
+        db.commit_person(sibling, trans)
+        db.commit_family(fam, trans)
+
+    def do_add_spouse(self, db, trans, a):
+        person, spouse = self.person(db, a["person"]), self.person(db, a["spouse"])
+        if person.gender == Person.MALE:
+            self.new_family(db, trans, person, spouse, [])
+        else:
+            self.new_family(db, trans, spouse, person, [])
 
     def do_set_default(self, db, trans, a):
         db.set_default_person_handle(self.person(db, a["person"]).handle)

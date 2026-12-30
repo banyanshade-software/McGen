@@ -28,7 +28,20 @@ NS_ASSUME_NONNULL_BEGIN
 /// Propriétaire du verrou, nil si l'arbre n'est pas verrouillé.
 @property (nonatomic, readonly, nullable) NSString *lockOwner;
 @property (nonatomic, readonly, getter=isCloud) BOOL cloud;
+/// iCloud garde une version en conflit de la base, ou des copies de conflit (« sqlite 2.db »…).
+@property (nonatomic, readonly) BOOL hasCloudConflict;
 @property (nonatomic, readonly) BOOL isSupportedBackend;
+
+#pragma mark Copie
+
+/// Nom proposé pour une copie : « Copie de X », puis « Copie de X (2) »… absent de `existingNames`.
++ (NSString *)suggestedCopyNameFor:(NSString *)name existingNames:(NSArray<NSString *> *)existingNames;
+
+/// Copie l'arbre dans un nouveau répertoire du même répertoire de bases (nommé comme Gramps :
+/// l'heure en hexadécimal) : sqlite.db par l'API de sauvegarde de SQLite (copie cohérente même si
+/// la base est ouverte), les autres fichiers sauf le verrou, et name.txt avec le nouveau nom.
+/// Renvoie le répertoire créé.
++ (nullable NSURL *)copyTreeAtURL:(NSURL *)directoryURL name:(NSString *)name error:(NSError **)error;
 
 @end
 
