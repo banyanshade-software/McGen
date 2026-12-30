@@ -299,6 +299,14 @@ Les mêmes structures sont **lues** de manière tolérante (citation directement
 - Les compteurs `*map_index` ne sont pas décrémentés à l'annulation (comportement Gramps : un identifiant consommé n'est pas réutilisé, sauf trou détecté par l'algorithme).
 - L'historique d'annulation est vidé à la fermeture de la base.
 
+### 4.5 bis Réalisation [fait en L1.1]
+
+- `MGGrampsSchema` : colonnes secondaires et références dérivées du JSON, vérifiées contre toutes les données écrites par Gramps dans les bases de test.
+- `MGGrampsJSON` : JSON identique octet pour octet à celui de Gramps (orjson : compact, UTF-8, ordre des clés de chaque classe). L'ordre des clés et les objets vides de chaque classe sont exportés par Gramps lui-même (`Fixtures/make-templates.sh` → `MGGrampsTemplatesData.m`).
+- `MGDatabaseWriter` / `MGEditSession` : transactions, handles et identifiants, statistiques des prénoms, types personnalisés, suppression avec retrait des références, annulation illimitée, sauvegarde, coordination iCloud.
+- Particularité reproduite : Gramps range les hommes dans la colonne `female` de `gender_stats` et les femmes dans `male` (`save_gender_stats` écrit le tuple (hommes, femmes, inconnus) dans les colonnes (female, male, unknown)). Il ne décompte pas une personne supprimée. Les statistiques, les types personnalisés et les compteurs, que Gramps n'écrit qu'à la fermeture, sont écrits par McGen dans la transaction.
+- Banc de compatibilité : `Fixtures/make-bench.sh` fait exécuter par Gramps les actions de `Fixtures/bench/actions.json` (référence `Fixtures/bench/gramps`) ; le test `MGCompatibilityBenchTests` exige le même résultat de McGen ; l'outil « Vérifier et réparer » de Gramps examine ensuite la base de McGen.
+
 ### 4.6 Sauvegarde [Défaut]
 
 Avant la première écriture de la session : copie de `sqlite.db` via l'API de sauvegarde SQLite (`sqlite3_backup_*`) vers `<répertoire de sauvegarde Gramps>/<nom de l'arbre>-<date-heure>.db`. Le répertoire est lu dans `database.backup-path`.

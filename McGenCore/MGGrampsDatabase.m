@@ -4,6 +4,7 @@
 //
 
 #import "MGGrampsDatabase.h"
+#import "MGGrampsDatabase+Internal.h"
 #include <sqlite3.h>
 
 NSErrorDomain const MGGrampsErrorDomain = @"fr.mcgen.gramps";
@@ -207,7 +208,9 @@ static NSError *MakeError(MGGrampsError code, NSString *message, NSDictionary *e
         if ([value isKindOfClass:[NSString class]]) {
             sqlite3_bind_text(stmt, idx, [value UTF8String], -1, SQLITE_TRANSIENT);
         } else if ([value isKindOfClass:[NSNumber class]]) {
-            sqlite3_bind_int64(stmt, idx, [value longLongValue]);
+            const char *t = [value objCType];
+            if (strcmp(t, "d") == 0 || strcmp(t, "f") == 0) sqlite3_bind_double(stmt, idx, [value doubleValue]);
+            else sqlite3_bind_int64(stmt, idx, [value longLongValue]);
         } else {
             sqlite3_bind_null(stmt, idx);
         }
@@ -215,12 +218,25 @@ static NSError *MakeError(MGGrampsError code, NSString *message, NSDictionary *e
     }
     BOOL stop = NO;
     while (!stop && (rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        rowBlock(stmt, &stop);
+        if (rowBlock) rowBlock(stmt, &stop);
     }
     BOOL ok = stop || rc == SQLITE_DONE;
     if (!ok && error) *error = [self sqliteError:rc context:sql];
     sqlite3_finalize(stmt);
     return ok;
+}
+
+- (sqlite3 *)sqliteHandle { return _db; }
+
+- (BOOL)execute:(NSString *)sql bindings:(NSArray *)bindings error:(NSError **)error
+{
+    return [self query:sql bindings:bindings error:error row:nil];
+}
+
+- (void)invalidateAfterWrite
+{
+    [_cache removeAllObjects];
+    [self loadMetadata:NULL];
 }
 
 static NSString *ColumnString(sqlite3_stmt *stmt, int col)

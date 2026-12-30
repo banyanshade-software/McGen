@@ -1,0 +1,15 @@
+[
+  {"op": "add_person", "first": "Gaspard Émile", "surname": "Fictier", "gender": 1},
+  {"op": "add_person", "first": "Rosalie", "surname": "Exemplar", "gender": 0},
+  {"op": "add_family", "father": "I0000", "mother": "I0008"},
+  {"op": "add_person", "first": "Léon", "surname": "Fictier", "gender": 1},
+  {"op": "add_child", "family": "F0000", "child": "I0009"},
+  {"op": "add_event", "person": "I0009", "type": 12, "date": [1950, 3, 14], "place": "P0003", "description": "Naissance de Léon"},
+  {"op": "add_event", "person": "I0000", "type": 0, "custom": "Tirage au sort", "date": [1928, 0, 0], "description": "Classe 1928"},
+  {"op": "add_citation", "event": "E0000", "source": "S0001", "page": "Naissances 1950, acte n° 12", "confidence": 3},
+  {"op": "rename", "person": "I0008", "first": "Rose"},
+  {"op": "delete_person", "person": "I0004"},
+  {"op": "delete_event", "event": "E0001"},
+  {"op": "delete_citation", "citation": "C0003"},
+  {"op": "set_default", "person": "I0003"}
+]
