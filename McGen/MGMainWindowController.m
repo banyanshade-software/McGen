@@ -12,6 +12,8 @@
 #import "MGFanViewController.h"
 #import "MGPersonListViewController.h"
 #import "MGPersonSheetViewController.h"
+#import "MGObjectListViewController.h"
+#import "MGObjectEditorViewController.h"
 
 NSNotificationName const MGMainWindowDidCloseNotification = @"MGMainWindowDidCloseNotification";
 
@@ -68,6 +70,10 @@ static void *MGHistoryContext = &MGHistoryContext;
 @property (nonatomic, strong, nullable) NSWindowController *activeSheet;
 /// Panneau de droite : la fiche, ou l'éditeur en mode édition.
 @property (nonatomic, strong) NSViewController *rightPane;
+@property (nonatomic, strong) MGObjectListViewController *objectList;
+@property (nonatomic, strong) MGObjectEditorViewController *objectEditor;
+/// Dernière vue de personnes (arbre, roue, liste, carte), pour y revenir depuis « Sources ».
+@property (nonatomic) NSInteger lastPersonPane;
 @property (nonatomic, strong, nullable) MGPersonEditViewController *editController;
 @property (nonatomic, strong) NSButton *editButton;
 @property (nonatomic) BOOL reenterEditingAfterPick;
@@ -136,6 +142,35 @@ static void *MGHistoryContext = &MGHistoryContext;
     self.rightPane.view = [[NSView alloc] init];
     [self.rightPane addChildViewController:self.sheetController];
     [self fillPane:self.sheetController.view];
+    // Vue « Sources » : liste à gauche, fiche de l'objet à droite.
+    self.objectList = [[MGObjectListViewController alloc] initWithSession:self.session];
+    self.objectEditor = [[MGObjectEditorViewController alloc] initWithSession:self.session];
+    self.objectList.objectChosen = ^(MGObjectListKind kind, NSString *handle) {
+        if (![weakSelf.objectEditor save]) {
+            [weakSelf.objectList selectHandle:weakSelf.objectEditor.handle kind:weakSelf.objectEditor.kind];
+            return;
+        }
+        [weakSelf.objectEditor showObject:handle kind:kind];
+        [weakSelf updateNavigationControls];
+    };
+    self.objectList.newObjectRequested = ^(MGObjectListKind kind) {
+        if (![weakSelf.objectEditor save]) return;
+        [weakSelf.objectList selectHandle:nil kind:kind];
+        [weakSelf.objectEditor newObjectOfKind:kind];
+    };
+    self.objectEditor.saved = ^(MGObjectListKind kind, NSString *handle) {
+        [weakSelf.objectList reload];
+        [weakSelf.objectList selectHandle:handle kind:kind];
+    };
+    self.objectEditor.editingChanged = ^(BOOL editing) { [weakSelf updateNavigationControls]; };
+    self.objectEditor.personChosen = ^(NSString *handle) {
+        [weakSelf showLeftPane:weakSelf.lastPersonPane];
+        [weakSelf goToPerson:handle];
+    };
+    [self.rightPane addChildViewController:self.objectEditor];
+    [self fillPane:self.objectEditor.view];
+    self.objectEditor.view.hidden = YES;
+    self.lastPersonPane = MGLeftPaneTree;
 
     self.leftTabs = [[NSTabViewController alloc] init];
     self.leftTabs.tabStyle = NSTabViewControllerTabStyleUnspecified;
@@ -144,6 +179,7 @@ static void *MGHistoryContext = &MGHistoryContext;
         self.fanController,
         self.listController,
         [[MGPlaceholderViewController alloc] initWithText:@"Carte des lieux\nà venir — V1"],
+        self.objectList,
     ];
     for (NSViewController *vc in panes) [self.leftTabs addChildViewController:vc];
 
@@ -167,7 +203,7 @@ static void *MGHistoryContext = &MGHistoryContext;
     if ([[NSUserDefaults standardUserDefaults] objectForKey:MGLeftPaneDefaultsKey]) {
         pane = [[NSUserDefaults standardUserDefaults] integerForKey:MGLeftPaneDefaultsKey];
     }
-    [self showLeftPane:MIN(MAX(pane, 0), 3)];
+    [self showLeftPane:MIN(MAX(pane, 0), MGLeftPaneSources)];
 }
 
 #pragma mark - Barre d'outils
@@ -240,7 +276,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
         item.view = edit;
         item.label = @"Modifier";
     } else if ([identifier isEqualToString:MGToolbarPane]) {
-        NSSegmentedControl *pane = [NSSegmentedControl segmentedControlWithLabels:@[@"Arbre", @"Roue", @"Liste", @"Carte"]
+        NSSegmentedControl *pane = [NSSegmentedControl segmentedControlWithLabels:@[@"Arbre", @"Roue", @"Liste", @"Carte", @"Sources"]
                                                                      trackingMode:NSSegmentSwitchTrackingSelectOne
                                                                            target:self action:@selector(selectLeftPane:)];
         pane.selectedSegment = self.leftTabs.selectedTabViewItemIndex;
@@ -264,7 +300,15 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     [self.navigationControl setEnabled:h.canGoBack forSegment:0];
     [self.navigationControl setEnabled:h.canGoForward forSegment:1];
     self.homeButton.enabled = self.session.database.defaultPersonHandle != nil;
-    self.editButton.enabled = self.session.isEditable && self.session.history.current != nil;
+    if (self.showingSources) {
+        self.editButton.enabled = self.objectEditor.canEdit;
+        self.editButton.state = self.objectEditor.editing ? NSControlStateValueOn : NSControlStateValueOff;
+        self.editButton.toolTip = self.session.isEditable ? @"Modifier l'élément affiché (⌘E)" : @"Base ouverte en lecture seule";
+    } else {
+        self.editButton.enabled = self.session.isEditable && self.session.history.current != nil;
+        self.editButton.state = self.editController ? NSControlStateValueOn : NSControlStateValueOff;
+        self.editButton.toolTip = self.session.isEditable ? @"Modifier la personne (⌘E)" : @"Base ouverte en lecture seule";
+    }
 }
 
 #pragma mark - Navigation
@@ -303,9 +347,25 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
 
 - (void)showLeftPane:(NSInteger)pane
 {
+    BOOL sources = pane == MGLeftPaneSources;
+    if (!sources) {
+        // Quitter « Sources » : la fiche en cours est enregistrée.
+        if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneSources && ![self.objectEditor save]) {
+            self.paneControl.selectedSegment = MGLeftPaneSources;
+            return;
+        }
+        self.lastPersonPane = pane;
+    } else if (self.editController && ![self.editController save]) {
+        self.paneControl.selectedSegment = self.leftTabs.selectedTabViewItemIndex;
+        return;
+    }
+    // Panneau de droite : fiche de l'objet pour « Sources », sinon fiche de la personne.
+    self.objectEditor.view.hidden = !sources;
+    self.sheetController.view.hidden = sources || self.editController != nil;
     self.leftTabs.selectedTabViewItemIndex = pane;
     self.paneControl.selectedSegment = pane;
     [[NSUserDefaults standardUserDefaults] setInteger:pane forKey:MGLeftPaneDefaultsKey];
+    [self updateNavigationControls];
 }
 
 - (IBAction)findPerson:(id)sender
@@ -336,6 +396,8 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     [self.fanController reloadData];
     [self.sheetController showPerson:current];
     [self.listController revealPerson:current];
+    [self.objectList reload];
+    if (!self.objectEditor.editing) [self.objectEditor showObject:self.objectList.selectedHandle kind:self.objectList.listKind];
     [self updateNavigationControls];
 }
 
@@ -361,6 +423,10 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
 {
     NSString *current = self.session.history.current;
     if (!current || !self.session.isEditable || self.editController) return;
+    if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneSources) {
+        [self showLeftPane:self.lastPersonPane];
+        if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneSources) return;
+    }
     MGPersonEditViewController *edit = [[MGPersonEditViewController alloc] initWithSession:self.session personHandle:current];
     __weak typeof(self) weakSelf = self;
     edit.finished = ^(BOOL saved) { [weakSelf exitEditMode]; };
@@ -388,8 +454,17 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
 }
 
 /// Bouton stylo et ⌘E : entrer en mode édition, ou enregistrer et en sortir.
+- (BOOL)showingSources { return self.leftTabs.selectedTabViewItemIndex == MGLeftPaneSources; }
+
 - (IBAction)toggleEditMode:(id)sender
 {
+    if (self.showingSources) {
+        // Vue « Sources » : le stylo modifie l'objet affiché (enregistré en sortant du mode).
+        if (self.objectEditor.editing) [self.objectEditor save];
+        else self.objectEditor.editing = YES;
+        [self updateNavigationControls];
+        return;
+    }
     if (self.editController) {
         if (![self.editController save]) self.editButton.state = NSControlStateValueOn;
     } else {
@@ -567,6 +642,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     NSString *cur = self.session.history.current;
     if (a == @selector(addFather:)) return self.session.isEditable && cur && ![self.session.familyGraph fatherOf:cur];
     if (a == @selector(addMother:)) return self.session.isEditable && cur && ![self.session.familyGraph motherOf:cur];
+    if ((a == @selector(toggleEditMode:) || a == @selector(editPerson:)) && self.showingSources) return self.objectEditor.canEdit;
     if (a == @selector(toggleEditMode:) || a == @selector(addFact:)) return self.session.isEditable && cur != nil;
     if (a == @selector(editPerson:) || a == @selector(addFather:) || a == @selector(addMother:) || a == @selector(addSpouse:)
         || a == @selector(addChild:) || a == @selector(addSibling:) || a == @selector(deletePerson:) || a == @selector(setHomePerson:)) {

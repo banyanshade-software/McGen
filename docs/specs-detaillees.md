@@ -315,6 +315,17 @@ Les mêmes structures sont **lues** de manière tolérante (citation directement
 - **Banc** : 20 actions de saisie de faits (lieu, événements individuels et familial, participants et rôles, dépôt, source, citation, transcription, image, recadrage, modifications) donnent une base identique à celle de Gramps.
 - **Interface** : feuille `MGFactEditorController` (fait, acte, participants, une seule action annulable), ouverte depuis la section « Faits » du mode édition ou par Personne › Ajouter un fait… (⌥⌘F).
 
+### 4.5 quater Sources, lieux, médias, notes, étiquettes [fait en L1.4]
+
+- **Vue « Sources »** (5ᵉ vue du panneau de gauche, ⌘5) : un menu choisit Sources, Dépôts, Lieux (en hiérarchie, d'après le premier lieu englobant), Médias, Notes ou Étiquettes ; recherche insensible à la casse et aux accents. La fiche de l'objet remplace celle de la personne à droite ; elle est enregistrée en une action annulable, et automatiquement si l'on change d'objet ou de vue.
+- **Objets** (`MGObjectActions`), comme les éditeurs de Gramps : lieu (nom, type, lieu englobant, latitude et longitude en texte, code ; un lieu ne peut pas être englobé par lui-même ou par un de ses sous-lieux), source (titre, auteur, publication, abréviation, dépôts et cotes ; le type de support d'une référence conservée est gardé), dépôt (nom, type), média (chemin, description, date ; type MIME et somme MD5 recalculés si le fichier est trouvé), note (texte, type ; la mise en forme de Gramps est abandonnée si le texte change), étiquette (nom, couleur « #rrggbb », priorité = nombre d'étiquettes).
+- **Notes d'un objet** : modifiables dans sa fiche ; une note ajoutée prend le type de l'objet (note sur la source, le lieu, le dépôt, le média) ; une note vidée est retirée, et supprimée si rien d'autre ne l'utilise.
+- **« Utilisé par »** : nombre d'objets par type, et personnes concernées (directement ou par leurs événements, familles et citations), pour y aller.
+- **Création** : sources, dépôts, lieux et étiquettes par le bouton « + » ; les médias s'ajoutent depuis un fait (image de l'acte), les notes depuis l'objet concerné.
+- **Étiquettes d'une personne** : dans le mode édition.
+- **Filtres de la liste des personnes** : sexe, vivants ou décédés, étiquette. « Décédé » : un événement de décès, ou une naissance il y a plus de 110 ans (âge maximal par défaut de Gramps) ; sans aucune date, la personne compte comme vivante.
+- **Banc** : 20 actions de plus (lieux, sources, dépôts, médias, notes, étiquettes), base identique à celle de Gramps.
+
 ### 4.6 Sauvegarde [Défaut]
 
 Avant la première écriture de la session : copie de `sqlite.db` via l'API de sauvegarde SQLite (`sqlite3_backup_*`) vers `<répertoire de sauvegarde Gramps>/<nom de l'arbre>-<date-heure>.db`. Le répertoire est lu dans `database.backup-path`.

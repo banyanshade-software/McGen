@@ -253,7 +253,7 @@ static const NSUInteger MGMaxRecentDatabases = 10;
     [mainMenu addItemWithTitle:@"Personne" action:nil keyEquivalent:@""].submenu = personMenu;
 
     NSMenu *viewMenu = [[NSMenu alloc] initWithTitle:@"Présentation"];
-    NSArray *panes = @[@"Arbre", @"Roue", @"Liste", @"Carte"];
+    NSArray *panes = @[@"Arbre", @"Roue", @"Liste", @"Carte", @"Sources"];
     for (NSUInteger i = 0; i < panes.count; i++) {
         NSMenuItem *item = [viewMenu addItemWithTitle:panes[i] action:@selector(selectLeftPane:)
                                         keyEquivalent:[NSString stringWithFormat:@"%lu", (unsigned long)i + 1]];

@@ -20,6 +20,7 @@ typedef NS_ENUM(NSInteger, MGLeftPane) {
     MGLeftPaneFan = 1,
     MGLeftPaneList = 2,
     MGLeftPaneMap = 3,
+    MGLeftPaneSources = 4,
 };
 
 @interface MGMainWindowController : NSWindowController

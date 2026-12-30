@@ -18,6 +18,8 @@
 @property (nonatomic, strong) NSMutableArray<NSDictionary *> *filiations;   // famille, popups
 @property (nonatomic, strong) NSTextField *givenField, *surnameField, *callField, *nickField, *titleField, *suffixField;
 @property (nonatomic, strong) NSPopUpButton *genderPopup;
+@property (nonatomic, strong) NSPopUpButton *tagsButton;
+@property (nonatomic, strong) NSMutableArray<NSString *> *tags;
 @property (nonatomic, strong) NSTableView *namesTable;
 @end
 
@@ -131,6 +133,7 @@
         @[[self label:@"Titre :"], self.titleField],
         @[[self label:@"Suffixe :"], self.suffixField],
         @[[self label:@"Sexe :"], self.genderPopup],
+        @[[self label:@"Étiquettes :"], [self buildTagsButton]],
     ]];
     grid.rowSpacing = 6;
     grid.columnSpacing = 8;
@@ -400,6 +403,58 @@
     if (self.finished) self.finished(NO);
 }
 
+#pragma mark Étiquettes
+
+- (NSPopUpButton *)buildTagsButton
+{
+    self.tags = [NSMutableArray arrayWithArray:self.person[@"tag_list"] ?: @[]];
+    NSPopUpButton *b = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
+    b.menu.delegate = (id<NSMenuDelegate>)self;
+    self.tagsButton = b;
+    [self menuNeedsUpdate:b.menu];
+    return b;
+}
+
+- (NSArray<NSDictionary *> *)allTags
+{
+    MGGrampsDatabase *db = self.session.database;
+    NSMutableArray *tags = [NSMutableArray array];
+    for (NSString *h in [db handlesOfKind:MGObjectKindTag]) {
+        NSDictionary *t = [db JSONForHandle:h kind:MGObjectKindTag error:NULL];
+        if (t) [tags addObject:t];
+    }
+    [tags sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [a[@"priority"] compare:b[@"priority"]]; }];
+    return tags;
+}
+
+- (void)menuNeedsUpdate:(NSMenu *)menu
+{
+    if (menu != self.tagsButton.menu) return;
+    [menu removeAllItems];
+    NSArray *all = [self allTags];
+    NSMutableArray *names = [NSMutableArray array];
+    for (NSDictionary *t in all) if ([self.tags containsObject:t[@"handle"]]) [names addObject:t[@"name"] ?: @"?"];
+    [menu addItemWithTitle:names.count ? [names componentsJoinedByString:@", "] : @"Aucune" action:nil keyEquivalent:@""];
+    for (NSDictionary *t in all) {
+        NSMenuItem *i = [menu addItemWithTitle:t[@"name"] ?: @"?" action:@selector(toggleTag:) keyEquivalent:@""];
+        i.target = self;
+        i.representedObject = t[@"handle"];
+        i.state = [self.tags containsObject:t[@"handle"]] ? NSControlStateValueOn : NSControlStateValueOff;
+    }
+    if (!all.count) {
+        NSMenuItem *i = [menu addItemWithTitle:@"Aucune étiquette dans la base (vue Sources › Étiquettes)" action:nil keyEquivalent:@""];
+        i.enabled = NO;
+    }
+}
+
+- (void)toggleTag:(NSMenuItem *)sender
+{
+    NSString *h = sender.representedObject;
+    if ([self.tags containsObject:h]) [self.tags removeObject:h];
+    else [self.tags addObject:h];
+    [self menuNeedsUpdate:self.tagsButton.menu];
+}
+
 static NSString *Trimmed(NSTextField *f) { return [f.stringValue stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]]; }
 
 - (BOOL)save
@@ -410,6 +465,7 @@ static NSString *Trimmed(NSTextField *f) { return [f.stringValue stringByTrimmin
     NSString *given = Trimmed(self.givenField), *surname = Trimmed(self.surnameField), *call = Trimmed(self.callField);
     NSString *nick = Trimmed(self.nickField), *title = Trimmed(self.titleField), *suffix = Trimmed(self.suffixField);
     NSInteger gender = self.genderPopup.selectedTag;
+    NSArray *tags = [self.tags copy];
     NSMutableArray *filiations = [NSMutableArray array];
     for (NSDictionary *f in self.filiations) {
         NSPopUpButton *fp = f[@"father"] == [NSNull null] ? nil : f[@"father"], *mp = f[@"mother"] == [NSNull null] ? nil : f[@"mother"];
@@ -432,6 +488,7 @@ static NSString *Trimmed(NSTextField *f) { return [f.stringValue stringByTrimmin
         name[@"surname_list"] = surnames;
         p[@"gender"] = @(gender);
         p[@"alternate_names"] = [NSMutableArray arrayWithArray:altNames];
+        if (tags && ![tags isEqualToArray:p[@"tag_list"] ?: @[]]) p[@"tag_list"] = [NSMutableArray arrayWithArray:tags];
         if (![t commitObject:p kind:MGObjectKindPerson error:e]) return NO;
         for (NSArray *f in filiations) {
             NSMutableDictionary *family = [t objectWithHandle:f[0] kind:MGObjectKindFamily];

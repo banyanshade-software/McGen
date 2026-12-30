@@ -30,6 +30,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Recherche courante (pour les tests) et groupes affichés.
 @property (nonatomic, copy) NSString *searchText;
+/// Filtres (étiquette, sexe, vivant ou décédé).
+@property (nonatomic, copy) MGPersonFilter *filter;
 @property (nonatomic, readonly) NSArray<MGPersonGroup *> *displayedGroups;
 
 @end

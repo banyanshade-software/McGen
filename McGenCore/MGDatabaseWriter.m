@@ -441,6 +441,11 @@ static void RemoveReferences(NSMutableDictionary *obj, MGObjectKind objKind, NSS
     }
 }
 
+- (NSUInteger)countOfKind:(MGObjectKind)kind
+{
+    return [self.writer.database countOfKind:kind];
+}
+
 - (NSArray<NSArray<NSString *> *> *)backlinksTo:(NSString *)handle
 {
     NSMutableArray *rows = [NSMutableArray array];

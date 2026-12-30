@@ -5,7 +5,8 @@ import os
 from gramps.gen.db import DbTxn
 from gramps.gen.lib import (ChildRef, ChildRefType, Citation, Event, EventRef, EventRoleType, EventType,
                             Family, FamilyRelType, Media, MediaRef, Note, NoteType, Person, Place, PlaceName,
-                            PlaceRef, PlaceType, RepoRef, Repository, Source, StyledText, Surname)
+                            PlaceRef, PlaceType, RepoRef, Repository, RepositoryType, Source, StyledText, Surname,
+                            Tag)
 from gramps.gen.mime import get_type
 from gramps.gen.utils.file import create_checksum
 from gramps.gen.utils.id import create_id
@@ -263,6 +264,108 @@ class McGenBench(tool.Tool):
             p.add_placeref(pr)
         db.add_place(p, trans)
         self.name(a, p.handle)
+
+    # --- L1.4 : lieux, sources, dépôts, médias, notes, étiquettes (comme les éditeurs de Gramps) ---
+
+    def do_update_place(self, db, trans, a):
+        p = db.get_place_from_handle(self.ref(db, "place", a["place"]))
+        p.get_name().set_value(a["name"])
+        p.set_type(PlaceType(a["type"]))
+        p.set_latitude(a.get("lat", ""))
+        p.set_longitude(a.get("long", ""))
+        p.set_code(a.get("code", ""))
+        refs = p.get_placeref_list()
+        if a.get("enclosed_by"):
+            if refs:
+                refs[0].set_reference_handle(self.ref(db, "place", a["enclosed_by"]))
+            else:
+                pr = PlaceRef()
+                pr.set_reference_handle(self.ref(db, "place", a["enclosed_by"]))
+                p.add_placeref(pr)
+        elif refs:
+            p.set_placeref_list(refs[1:])
+        db.commit_place(p, trans)
+
+    def do_update_source(self, db, trans, a):
+        s = db.get_source_from_handle(self.ref(db, "source", a["source"]))
+        s.set_title(a["title"])
+        s.set_author(a.get("author", ""))
+        s.set_publication_info(a.get("pubinfo", ""))
+        s.set_abbreviation(a.get("abbrev", ""))
+        db.commit_source(s, trans)
+
+    def do_set_repo_refs(self, db, trans, a):
+        s = db.get_source_from_handle(self.ref(db, "source", a["source"]))
+        previous = {}
+        for r in s.get_reporef_list():
+            previous.setdefault(r.ref, r)
+        refs = []
+        for repo, call in a["refs"]:
+            h = self.ref(db, "repository", repo)
+            r = previous.get(h) or RepoRef()
+            r.set_reference_handle(h)
+            r.set_call_number(call)
+            refs.append(r)
+        s.set_reporef_list(refs)
+        db.commit_source(s, trans)
+
+    def do_update_repository(self, db, trans, a):
+        r = db.get_repository_from_handle(self.ref(db, "repository", a["repository"]))
+        r.set_name(a["name"])
+        r.set_type(RepositoryType(a["type"]))
+        db.commit_repository(r, trans)
+
+    def do_update_media(self, db, trans, a):
+        m = db.get_media_from_handle(self.ref(db, "media", a["media"]))
+        m.set_path(a["path"])
+        m.set_description(a.get("description", ""))
+        m.set_date_object(self.date_from(a))
+        full = os.path.join(self.files, a["path"])
+        if os.path.isfile(full):
+            m.set_mime_type(get_type(full))
+            m.set_checksum(create_checksum(full))
+        db.commit_media(m, trans)
+
+    def do_add_note(self, db, trans, a):
+        kind = a["kind"]
+        obj = db.method("get_%s_from_handle", kind)(self.ref(db, kind, a["object"]))
+        n = Note()
+        n.set_gramps_id(db.find_next_note_gramps_id())
+        n.set_styledtext(StyledText(a["text"]))
+        n.set_type(NoteType(a["type"]))
+        db.add_note(n, trans)
+        obj.add_note(n.handle)
+        db.method("commit_%s", kind)(obj, trans)
+        self.name(a, n.handle)
+
+    def do_update_note(self, db, trans, a):
+        n = db.get_note_from_handle(self.ref(db, "note", a["note"]))
+        if n.get() != a["text"]:
+            n.set_styledtext(StyledText(a["text"]))
+        n.set_type(NoteType(a["type"]))
+        db.commit_note(n, trans)
+
+    def do_add_tag(self, db, trans, a):
+        t = Tag()
+        t.set_name(a["name"])
+        if a.get("color"):
+            t.set_color(a["color"])
+        t.set_priority(db.get_number_of_tags())
+        db.add_tag(t, trans)
+        self.name(a, t.handle)
+
+    def do_update_tag(self, db, trans, a):
+        t = db.get_tag_from_handle(self.named[a["tag"][1:]])
+        t.set_name(a["name"])
+        if a.get("color"):
+            t.set_color(a["color"])
+        db.commit_tag(t, trans)
+
+    def do_set_tags(self, db, trans, a):
+        kind = a["kind"]
+        obj = db.method("get_%s_from_handle", kind)(self.ref(db, kind, a["object"]))
+        obj.set_tag_list([self.named[t[1:]] for t in a["tags"]])
+        db.method("commit_%s", kind)(obj, trans)
 
     def do_add_person(self, db, trans, a):
         p = Person()

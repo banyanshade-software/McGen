@@ -21,6 +21,28 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSUInteger totalCount;
 @end
 
+typedef NS_ENUM(NSInteger, MGLivingFilter) {
+    MGLivingAny = 0,
+    MGLivingAlive,
+    MGLivingDeceased,
+};
+
+/// Filtres simples de la liste (étiquette, sexe, vivant ou décédé).
+@interface MGPersonFilter : NSObject <NSCopying>
+/// Sexe (MGGender), -1 : tous.
+@property (nonatomic) NSInteger gender;
+/// Étiquette (handle de Tag), nil : toutes.
+@property (nonatomic, copy, nullable) NSString *tagHandle;
+@property (nonatomic) MGLivingFilter living;
+/// Année de référence pour « vivant » (année en cours par défaut).
+@property (nonatomic) NSInteger currentYear;
+@property (nonatomic, readonly) BOOL isEmpty;
+/// Décédée : un événement de décès, ou née il y a plus de 110 ans (âge maximal par défaut de
+/// Gramps, MAX_AGE_PROB_ALIVE) ; sans aucune date, la personne est comptée comme vivante.
+- (BOOL)isDeceased:(MGPersonSummary *)person;
+- (BOOL)matches:(MGPersonSummary *)person;
+@end
+
 @interface MGPersonIndex : NSObject
 
 - (instancetype)initWithSummaries:(NSArray<MGPersonSummary *> *)summaries NS_DESIGNATED_INITIALIZER;
@@ -39,6 +61,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Texte replié pour la recherche : minuscules, sans accents, ligatures développées.
 + (NSString *)foldedString:(NSString *)string;
+
+/// Comme groupsMatchingQuery:, réduit aux personnes qui passent le filtre (nil : aucun).
+- (NSArray<MGPersonGroup *> *)groupsMatchingQuery:(nullable NSString *)query filter:(nullable MGPersonFilter *)filter;
 
 @end
 

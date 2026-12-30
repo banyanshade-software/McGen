@@ -11,6 +11,39 @@
 @property (nonatomic, readwrite) NSUInteger totalCount;
 @end
 
+@implementation MGPersonFilter
+- (instancetype)init
+{
+    self = [super init];
+    if (self) {
+        _gender = -1;
+        _currentYear = [[NSCalendar currentCalendar] component:NSCalendarUnitYear fromDate:[NSDate date]];
+    }
+    return self;
+}
+- (id)copyWithZone:(NSZone *)zone
+{
+    MGPersonFilter *f = [[MGPersonFilter alloc] init];
+    f.gender = self.gender; f.tagHandle = self.tagHandle; f.living = self.living; f.currentYear = self.currentYear;
+    return f;
+}
+- (BOOL)isEmpty { return self.gender < 0 && !self.tagHandle.length && self.living == MGLivingAny; }
+- (BOOL)isDeceased:(MGPersonSummary *)p
+{
+    if (p.hasDeath || p.deathDate.year) return YES;
+    NSInteger birth = p.birthDate.year;
+    return birth > 0 && self.currentYear - birth > 110;
+}
+- (BOOL)matches:(MGPersonSummary *)p
+{
+    if (self.gender >= 0 && p.gender != self.gender) return NO;
+    if (self.tagHandle.length && ![p.tagHandles containsObject:self.tagHandle]) return NO;
+    if (self.living == MGLivingAlive && [self isDeceased:p]) return NO;
+    if (self.living == MGLivingDeceased && ![self isDeceased:p]) return NO;
+    return YES;
+}
+@end
+
 @implementation MGPersonGroup
 - (NSString *)description { return [NSString stringWithFormat:@"<MGPersonGroup %@ %lu>", self.title, (unsigned long)self.persons.count]; }
 @end
@@ -174,6 +207,22 @@ static NSArray<NSString *> *Words(NSString *folded)
     for (NSUInteger t = 0; t < n; t++) prefixes[t] = nil;
     free(prefixes);
     free(years);
+    return result;
+}
+
+- (NSArray<MGPersonGroup *> *)groupsMatchingQuery:(NSString *)query filter:(MGPersonFilter *)filter
+{
+    NSArray<MGPersonGroup *> *groups = [self groupsMatchingQuery:query];
+    if (!filter || filter.isEmpty) return groups;
+    NSMutableArray *result = [NSMutableArray array];
+    for (MGPersonGroup *src in groups) {
+        NSMutableArray *persons = [NSMutableArray array];
+        for (MGPersonSummary *p in src.persons) if ([filter matches:p]) [persons addObject:p];
+        if (!persons.count) continue;
+        MGPersonGroup *g = [[MGPersonGroup alloc] init];
+        g.title = src.title; g.persons = persons; g.totalCount = src.totalCount;
+        [result addObject:g];
+    }
     return result;
 }
 

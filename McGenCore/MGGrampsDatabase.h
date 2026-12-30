@@ -40,6 +40,10 @@ FOUNDATION_EXPORT NSString *const MGSQLiteErrorCodeKey;
 /// Familles où la personne est enfant (la première : parents principaux), et conjoint.
 @property (nonatomic, readonly) NSArray<NSString *> *parentFamilyHandles;
 @property (nonatomic, readonly) NSArray<NSString *> *familyHandles;
+/// Étiquettes (handles de Tag).
+@property (nonatomic, readonly) NSArray<NSString *> *tagHandles;
+/// La personne a un événement de décès (daté ou non).
+@property (nonatomic, readonly) BOOL hasDeath;
 - (instancetype)initWithHandle:(NSString *)handle grampsID:(NSString *)grampsID givenName:(NSString *)givenName
                        surname:(NSString *)surname gender:(MGGender)gender
                      birthDate:(nullable MGDate *)birthDate deathDate:(nullable MGDate *)deathDate;

@@ -1,267 +1,412 @@
 [
-  {
-    "op": "add_person",
-    "first": "Gaspard Émile",
-    "surname": "Fictier",
-    "gender": 1
-  },
-  {
-    "op": "add_person",
-    "first": "Rosalie",
-    "surname": "Exemplar",
-    "gender": 0
-  },
-  {
-    "op": "add_family",
-    "father": "I0000",
-    "mother": "I0008"
-  },
-  {
-    "op": "add_person",
-    "first": "Léon",
-    "surname": "Fictier",
-    "gender": 1
-  },
-  {
-    "op": "add_child",
-    "family": "F0000",
-    "child": "I0009"
-  },
-  {
-    "op": "add_event",
-    "person": "I0009",
-    "type": 12,
-    "date": [
-      1950,
-      3,
-      14
-    ],
-    "place": "P0003",
-    "description": "Naissance de Léon"
-  },
-  {
-    "op": "add_event",
-    "person": "I0000",
-    "type": 0,
-    "custom": "Tirage au sort",
-    "date": [
-      1928,
-      0,
-      0
-    ],
-    "description": "Classe 1928"
-  },
-  {
-    "op": "add_citation",
-    "event": "E0000",
-    "source": "S0001",
-    "page": "Naissances 1950, acte n° 12",
-    "confidence": 3
-  },
-  {
-    "op": "rename",
-    "person": "I0008",
-    "first": "Rose"
-  },
-  {
-    "op": "delete_person",
-    "person": "I0004"
-  },
-  {
-    "op": "delete_event",
-    "event": "E0001"
-  },
-  {
-    "op": "delete_citation",
-    "citation": "C0003"
-  },
-  {
-    "op": "set_default",
-    "person": "I0003"
-  },
-  {
-    "op": "add_person",
-    "first": "Marthe",
-    "surname": "Lambert",
-    "gender": 0
-  },
-  {
-    "op": "add_person",
-    "first": "Paul",
-    "surname": "Fictier",
-    "gender": 1
-  },
-  {
-    "op": "add_parent",
-    "child": "I0011",
-    "parent": "I0000",
-    "father": true
-  },
-  {
-    "op": "add_parent",
-    "child": "I0011",
-    "parent": "I0010",
-    "father": false
-  },
-  {
-    "op": "set_relation",
-    "child": "I0011",
-    "frel": 2,
-    "mrel": 1
-  },
-  {
-    "op": "remove_child",
-    "child": "I0009",
-    "family": "F0000"
-  },
-  {
-    "op": "add_sibling",
-    "person": "I0011",
-    "sibling": "I0009"
-  },
-  {
-    "op": "add_spouse",
-    "person": "I0010",
-    "spouse": "I0006"
-  },
-  {
-    "op": "add_place",
-    "name": "Kerlouan",
-    "type": 14,
-    "enclosed_by": "P0003",
-    "as": "kerlouan"
-  },
-  {
-    "op": "add_event_full",
-    "person": "I0011",
-    "type": 15,
-    "date_text": "12 thermidor 4 (révolutionnaire)",
-    "place": "$kerlouan",
-    "description": "Baptême de Paul",
-    "as": "bapt"
-  },
-  {
-    "op": "add_event_full",
-    "person": "I0009",
-    "type": 13,
-    "date_text": "vers 1990",
-    "description": "Décès de Léon",
-    "as": "deces"
-  },
-  {
-    "op": "add_event_full",
-    "person": "I0009",
-    "type": 12,
-    "date_text": "est. 1950",
-    "as": "naiss2"
-  },
-  {
-    "op": "add_event_full",
-    "person": "I0011",
-    "type": 0,
-    "custom": "Tirage au sort",
-    "date_text": "entre 1850 et 1860",
-    "as": "tirage"
-  },
-  {
-    "op": "add_family_event",
-    "child_of": "I0011",
-    "type": 1,
-    "date_text": "de mai 1850 à juin 1851",
-    "place": "P0003",
-    "as": "mariage"
-  },
-  {
-    "op": "add_participant",
-    "event": "$bapt",
-    "person": "I0000",
-    "role": 10
-  },
-  {
-    "op": "add_participant",
-    "event": "$mariage",
-    "person": "I0006",
-    "role": 7
-  },
-  {
-    "op": "add_participant",
-    "event": "$mariage",
-    "person": "I0003",
-    "role": 0,
-    "custom_role": "Garçon d'honneur"
-  },
-  {
-    "op": "set_role",
-    "event": "$mariage",
-    "person": "I0006",
-    "role": 9
-  },
-  {
-    "op": "add_repository",
-    "name": "Archives départementales de Haute-Vallée",
-    "as": "ad"
-  },
-  {
-    "op": "add_source",
-    "title": "Montfleury, baptêmes an II - an X",
-    "repository": "$ad",
-    "call_number": "3E 102/4",
-    "as": "src"
-  },
-  {
-    "op": "add_citation_full",
-    "event": "$bapt",
-    "source": "$src",
-    "page": "vue 12",
-    "confidence": 3,
-    "as": "cit"
-  },
-  {
-    "op": "set_transcription",
-    "citation": "$cit",
-    "text": "L'an quatre, le douze thermidor…\nParrain : Gaspard Fictier.",
-    "as": "tr"
-  },
-  {
-    "op": "add_media",
-    "citation": "$cit",
-    "file": "acte-bapteme.jpg",
-    "rect": [
-      10,
-      20,
-      90,
-      60
-    ],
-    "as": "img"
-  },
-  {
-    "op": "update_event",
-    "event": "$deces",
-    "type": 19,
-    "date_text": "1991",
-    "description": "Inhumation de Léon"
-  },
-  {
-    "op": "remove_participant",
-    "event": "$bapt",
-    "person": "I0000"
-  },
-  {
-    "op": "update_citation",
-    "citation": "$cit",
-    "page": "vue 12, acte 3",
-    "confidence": 4
-  },
-  {
-    "op": "set_transcription",
-    "citation": "$cit",
-    "note": "$tr",
-    "text": "L'an IV, le 12 thermidor…"
-  },
-  {
-    "op": "set_rect",
-    "citation": "$cit",
-    "media": "$img",
-    "rect": null
-  }
+ {
+  "op": "add_person",
+  "first": "Gaspard Émile",
+  "surname": "Fictier",
+  "gender": 1
+ },
+ {
+  "op": "add_person",
+  "first": "Rosalie",
+  "surname": "Exemplar",
+  "gender": 0
+ },
+ {
+  "op": "add_family",
+  "father": "I0000",
+  "mother": "I0008"
+ },
+ {
+  "op": "add_person",
+  "first": "Léon",
+  "surname": "Fictier",
+  "gender": 1
+ },
+ {
+  "op": "add_child",
+  "family": "F0000",
+  "child": "I0009"
+ },
+ {
+  "op": "add_event",
+  "person": "I0009",
+  "type": 12,
+  "date": [
+   1950,
+   3,
+   14
+  ],
+  "place": "P0003",
+  "description": "Naissance de Léon"
+ },
+ {
+  "op": "add_event",
+  "person": "I0000",
+  "type": 0,
+  "custom": "Tirage au sort",
+  "date": [
+   1928,
+   0,
+   0
+  ],
+  "description": "Classe 1928"
+ },
+ {
+  "op": "add_citation",
+  "event": "E0000",
+  "source": "S0001",
+  "page": "Naissances 1950, acte n° 12",
+  "confidence": 3
+ },
+ {
+  "op": "rename",
+  "person": "I0008",
+  "first": "Rose"
+ },
+ {
+  "op": "delete_person",
+  "person": "I0004"
+ },
+ {
+  "op": "delete_event",
+  "event": "E0001"
+ },
+ {
+  "op": "delete_citation",
+  "citation": "C0003"
+ },
+ {
+  "op": "set_default",
+  "person": "I0003"
+ },
+ {
+  "op": "add_person",
+  "first": "Marthe",
+  "surname": "Lambert",
+  "gender": 0
+ },
+ {
+  "op": "add_person",
+  "first": "Paul",
+  "surname": "Fictier",
+  "gender": 1
+ },
+ {
+  "op": "add_parent",
+  "child": "I0011",
+  "parent": "I0000",
+  "father": true
+ },
+ {
+  "op": "add_parent",
+  "child": "I0011",
+  "parent": "I0010",
+  "father": false
+ },
+ {
+  "op": "set_relation",
+  "child": "I0011",
+  "frel": 2,
+  "mrel": 1
+ },
+ {
+  "op": "remove_child",
+  "child": "I0009",
+  "family": "F0000"
+ },
+ {
+  "op": "add_sibling",
+  "person": "I0011",
+  "sibling": "I0009"
+ },
+ {
+  "op": "add_spouse",
+  "person": "I0010",
+  "spouse": "I0006"
+ },
+ {
+  "op": "add_place",
+  "name": "Kerlouan",
+  "type": 14,
+  "enclosed_by": "P0003",
+  "as": "kerlouan"
+ },
+ {
+  "op": "add_event_full",
+  "person": "I0011",
+  "type": 15,
+  "date_text": "12 thermidor 4 (révolutionnaire)",
+  "place": "$kerlouan",
+  "description": "Baptême de Paul",
+  "as": "bapt"
+ },
+ {
+  "op": "add_event_full",
+  "person": "I0009",
+  "type": 13,
+  "date_text": "vers 1990",
+  "description": "Décès de Léon",
+  "as": "deces"
+ },
+ {
+  "op": "add_event_full",
+  "person": "I0009",
+  "type": 12,
+  "date_text": "est. 1950",
+  "as": "naiss2"
+ },
+ {
+  "op": "add_event_full",
+  "person": "I0011",
+  "type": 0,
+  "custom": "Tirage au sort",
+  "date_text": "entre 1850 et 1860",
+  "as": "tirage"
+ },
+ {
+  "op": "add_family_event",
+  "child_of": "I0011",
+  "type": 1,
+  "date_text": "de mai 1850 à juin 1851",
+  "place": "P0003",
+  "as": "mariage"
+ },
+ {
+  "op": "add_participant",
+  "event": "$bapt",
+  "person": "I0000",
+  "role": 10
+ },
+ {
+  "op": "add_participant",
+  "event": "$mariage",
+  "person": "I0006",
+  "role": 7
+ },
+ {
+  "op": "add_participant",
+  "event": "$mariage",
+  "person": "I0003",
+  "role": 0,
+  "custom_role": "Garçon d'honneur"
+ },
+ {
+  "op": "set_role",
+  "event": "$mariage",
+  "person": "I0006",
+  "role": 9
+ },
+ {
+  "op": "add_repository",
+  "name": "Archives départementales de Haute-Vallée",
+  "as": "ad"
+ },
+ {
+  "op": "add_source",
+  "title": "Montfleury, baptêmes an II - an X",
+  "repository": "$ad",
+  "call_number": "3E 102/4",
+  "as": "src"
+ },
+ {
+  "op": "add_citation_full",
+  "event": "$bapt",
+  "source": "$src",
+  "page": "vue 12",
+  "confidence": 3,
+  "as": "cit"
+ },
+ {
+  "op": "set_transcription",
+  "citation": "$cit",
+  "text": "L'an quatre, le douze thermidor…\nParrain : Gaspard Fictier.",
+  "as": "tr"
+ },
+ {
+  "op": "add_media",
+  "citation": "$cit",
+  "file": "acte-bapteme.jpg",
+  "rect": [
+   10,
+   20,
+   90,
+   60
+  ],
+  "as": "img"
+ },
+ {
+  "op": "update_event",
+  "event": "$deces",
+  "type": 19,
+  "date_text": "1991",
+  "description": "Inhumation de Léon"
+ },
+ {
+  "op": "remove_participant",
+  "event": "$bapt",
+  "person": "I0000"
+ },
+ {
+  "op": "update_citation",
+  "citation": "$cit",
+  "page": "vue 12, acte 3",
+  "confidence": 4
+ },
+ {
+  "op": "set_transcription",
+  "citation": "$cit",
+  "note": "$tr",
+  "text": "L'an IV, le 12 thermidor…"
+ },
+ {
+  "op": "set_rect",
+  "citation": "$cit",
+  "media": "$img",
+  "rect": null
+ },
+ {
+  "op": "update_place",
+  "place": "P0004",
+  "name": "Montfleury-sur-Aure",
+  "type": 14,
+  "enclosed_by": "P0002",
+  "lat": "48.1234",
+  "long": "-1.5",
+  "code": "99001"
+ },
+ {
+  "op": "add_place",
+  "name": "Bas-Pays",
+  "type": 10,
+  "enclosed_by": "P0001",
+  "as": "bas"
+ },
+ {
+  "op": "update_place",
+  "place": "P0003",
+  "name": "Valbrune",
+  "type": 14,
+  "enclosed_by": "$bas"
+ },
+ {
+  "op": "update_place",
+  "place": "$bas",
+  "name": "Bas-Pays",
+  "type": 10,
+  "enclosed_by": null
+ },
+ {
+  "op": "update_source",
+  "source": "S0001",
+  "title": "Montfleury — État civil (NMD)",
+  "author": "Mairie de Montfleury",
+  "pubinfo": "1793-1912",
+  "abbrev": "EC Montfleury"
+ },
+ {
+  "op": "add_repository",
+  "name": "Bibliothèque fictive",
+  "as": "bib"
+ },
+ {
+  "op": "update_repository",
+  "repository": "$bib",
+  "name": "Bibliothèque municipale fictive",
+  "type": 1
+ },
+ {
+  "op": "set_repo_refs",
+  "source": "S0001",
+  "refs": [
+   [
+    "R0001",
+    "3 E 12/4"
+   ],
+   [
+    "$bib",
+    "Fonds local 7"
+   ]
+  ]
+ },
+ {
+  "op": "set_repo_refs",
+  "source": "S0002",
+  "refs": []
+ },
+ {
+  "op": "update_media",
+  "media": "O0002",
+  "path": "acte-bapteme.jpg",
+  "description": "Acte retrouvé",
+  "date_text": "vers 1907"
+ },
+ {
+  "op": "add_note",
+  "kind": "person",
+  "object": "I0003",
+  "text": "Note de recherche : registre à consulter.",
+  "type": 2,
+  "as": "rn"
+ },
+ {
+  "op": "add_note",
+  "kind": "place",
+  "object": "P0004",
+  "text": "Commune fusionnée en 1972.",
+  "type": 14
+ },
+ {
+  "op": "update_note",
+  "note": "$rn",
+  "text": "Note de recherche : registre consulté.",
+  "type": 1
+ },
+ {
+  "op": "update_note",
+  "note": "N0003",
+  "text": "Cultivateur, puis meunier.",
+  "type": 1
+ },
+ {
+  "op": "add_tag",
+  "name": "À vérifier",
+  "color": "#d03030",
+  "as": "tv"
+ },
+ {
+  "op": "add_tag",
+  "name": "Complet",
+  "as": "tc"
+ },
+ {
+  "op": "update_tag",
+  "tag": "$tc",
+  "name": "Complet (sources)",
+  "color": "#30a050"
+ },
+ {
+  "op": "set_tags",
+  "kind": "person",
+  "object": "I0001",
+  "tags": [
+   "$tv",
+   "$tc"
+  ]
+ },
+ {
+  "op": "set_tags",
+  "kind": "source",
+  "object": "S0002",
+  "tags": [
+   "$tv"
+  ]
+ },
+ {
+  "op": "set_tags",
+  "kind": "person",
+  "object": "I0001",
+  "tags": [
+   "$tc"
+  ]
+ }
 ]

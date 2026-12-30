@@ -18,6 +18,7 @@
 #import "MGDate.h"
 #import "MGEditActions.h"
 #import "MGFactActions.h"
+#import "MGObjectActions.h"
 #import "MGDateParser.h"
 
 @interface MGCompatibilityBenchTests : XCTestCase
@@ -48,6 +49,8 @@ static NSMutableDictionary *DateJSON(NSArray *ymd)
     NSString *op = a[@"op"];
     NSNumber *fact = [self performFactAction:a transaction:t db:db error:e];
     if (fact) return fact.boolValue;
+    NSNumber *object = [self performObjectAction:a transaction:t db:db error:e];
+    if (object) return object.boolValue;
     // Actions d'édition de McGen (MGEditActions), comparées à celles de Gramps.
     NSString *(^H)(NSString *, MGObjectKind) = ^NSString *(NSString *gid, MGObjectKind k) { return HandleOf(t, db, gid, k); };
     if ([op isEqualToString:@"add_person"])
@@ -132,6 +135,50 @@ static NSDictionary *DateOf(NSDictionary *a)
 {
     if (a[@"date_text"]) return [MGDateParser dateJSONFromString:a[@"date_text"]];
     return a[@"date"] ? DateJSON(a[@"date"]) : nil;
+}
+
+/// nil si l'action n'est pas une édition d'objet (L1.4).
+- (NSNumber *)performObjectAction:(NSDictionary *)a transaction:(MGWriteTransaction *)t db:(MGGrampsDatabase *)db error:(NSError **)e
+{
+    NSString *op = a[@"op"];
+    NSString *(^R)(NSString *, MGObjectKind) = ^NSString *(NSString *v, MGObjectKind k) { return [self ref:v kind:k db:db]; };
+    NSDictionary *kinds = @{@"person": @(MGObjectKindPerson), @"place": @(MGObjectKindPlace), @"source": @(MGObjectKindSource),
+                            @"family": @(MGObjectKindFamily), @"event": @(MGObjectKindEvent)};
+    MGObjectKind kind = (MGObjectKind)[kinds[a[@"kind"] ?: @"person"] integerValue];
+    NSInteger type = [a[@"type"] integerValue];
+    if ([op isEqualToString:@"update_place"])
+        return @([t updatePlace:R(a[@"place"], MGObjectKindPlace) name:a[@"name"] type:type
+                     enclosedBy:([a[@"enclosed_by"] isKindOfClass:[NSString class]] ? R(a[@"enclosed_by"], MGObjectKindPlace) : nil)
+                       latitude:a[@"lat"] longitude:a[@"long"] code:a[@"code"] error:e]);
+    if ([op isEqualToString:@"update_source"])
+        return @([t updateSource:R(a[@"source"], MGObjectKindSource) title:a[@"title"] author:a[@"author"]
+                         pubInfo:a[@"pubinfo"] abbreviation:a[@"abbrev"] error:e]);
+    if ([op isEqualToString:@"set_repo_refs"]) {
+        NSMutableArray *refs = [NSMutableArray array];
+        for (NSArray *pair in a[@"refs"]) [refs addObject:@[R(pair[0], MGObjectKindRepository) ?: @"", pair[1]]];
+        return @([t setRepositoryRefs:refs ofSource:R(a[@"source"], MGObjectKindSource) error:e]);
+    }
+    if ([op isEqualToString:@"update_repository"])
+        return @([t updateRepository:R(a[@"repository"], MGObjectKindRepository) name:a[@"name"] type:type error:e]);
+    if ([op isEqualToString:@"update_media"]) {
+        NSURL *file = [MGRepositoryRootURL() URLByAppendingPathComponent:[@"Fixtures/bench" stringByAppendingPathComponent:a[@"path"]]];
+        return @([t updateMedia:R(a[@"media"], MGObjectKindMedia) path:a[@"path"] description:a[@"description"]
+                           date:DateOf(a) fileURL:file error:e]);
+    }
+    if ([op isEqualToString:@"add_note"])
+        return @([self name:a handle:[t addNoteWithText:a[@"text"] type:type toObject:R(a[@"object"], kind) kind:kind error:e]]);
+    if ([op isEqualToString:@"update_note"])
+        return @([t updateNote:R(a[@"note"], MGObjectKindNote) text:a[@"text"] type:type error:e]);
+    if ([op isEqualToString:@"add_tag"])
+        return @([self name:a handle:[t createTagWithName:a[@"name"] color:a[@"color"] error:e]]);
+    if ([op isEqualToString:@"update_tag"])
+        return @([t updateTag:R(a[@"tag"], MGObjectKindTag) name:a[@"name"] color:a[@"color"] error:e]);
+    if ([op isEqualToString:@"set_tags"]) {
+        NSMutableArray *tags = [NSMutableArray array];
+        for (NSString *tag in a[@"tags"]) [tags addObject:R(tag, MGObjectKindTag) ?: @""];
+        return @([t setTags:tags ofObject:R(a[@"object"], kind) kind:kind error:e]);
+    }
+    return nil;
 }
 
 /// nil si l'action n'est pas une saisie de fait.

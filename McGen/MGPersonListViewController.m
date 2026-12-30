@@ -11,6 +11,7 @@ static const NSUInteger MGExpandAllLimit = 60;
 @interface MGPersonListViewController () <NSOutlineViewDataSource, NSOutlineViewDelegate>
 @property (nonatomic, strong) MGTreeSession *session;
 @property (nonatomic, strong) NSSearchField *searchField;
+@property (nonatomic, strong) NSPopUpButton *filterButton;
 @property (nonatomic, strong) NSOutlineView *outlineView;
 @property (nonatomic, strong) NSTextField *statusLabel;
 @property (nonatomic, readwrite) NSArray<MGPersonGroup *> *displayedGroups;
@@ -28,6 +29,7 @@ static const NSUInteger MGExpandAllLimit = 60;
     if (self) {
         _session = session;
         _searchText = @"";
+        _filter = [[MGPersonFilter alloc] init];
         _expandedTitles = [NSMutableSet set];
         _displayedGroups = session.personIndex.groups;
     }
@@ -48,6 +50,14 @@ static const NSUInteger MGExpandAllLimit = 60;
     search.translatesAutoresizingMaskIntoConstraints = NO;
     search.toolTip = @"Recherche dans l’index (⌘F) — ex. « Testard Anatole 1907 »";
     self.searchField = search;
+
+    NSPopUpButton *filter = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
+    filter.bezelStyle = NSBezelStyleTexturedRounded;
+    filter.translatesAutoresizingMaskIntoConstraints = NO;
+    filter.menu.delegate = (id<NSMenuDelegate>)self;
+    filter.toolTip = @"Filtrer : sexe, vivants ou décédés, étiquette";
+    self.filterButton = filter;
+    [self updateFilterButton];
 
     NSOutlineView *outline = [[NSOutlineView alloc] init];
     outline.dataSource = self;
@@ -81,11 +91,13 @@ static const NSUInteger MGExpandAllLimit = 60;
     self.statusLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.statusLabel.lineBreakMode = NSLineBreakByTruncatingTail;
 
-    for (NSView *v in @[search, scroll, self.statusLabel]) [root addSubview:v];
+    for (NSView *v in @[search, filter, scroll, self.statusLabel]) [root addSubview:v];
     [NSLayoutConstraint activateConstraints:@[
         [search.topAnchor constraintEqualToAnchor:root.topAnchor constant:8],
         [search.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:8],
-        [search.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-8],
+        [filter.centerYAnchor constraintEqualToAnchor:search.centerYAnchor],
+        [filter.leadingAnchor constraintEqualToAnchor:search.trailingAnchor constant:6],
+        [filter.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-8],
         [scroll.topAnchor constraintEqualToAnchor:search.bottomAnchor constant:8],
         [scroll.leadingAnchor constraintEqualToAnchor:root.leadingAnchor],
         [scroll.trailingAnchor constraintEqualToAnchor:root.trailingAnchor],
@@ -121,12 +133,94 @@ static const NSUInteger MGExpandAllLimit = 60;
 
 - (BOOL)isSearching
 {
-    return [self.searchText stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]].length > 0;
+    return [self.searchText stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]].length > 0 || !self.filter.isEmpty;
 }
+
+#pragma mark - Filtres
+
+- (void)setFilter:(MGPersonFilter *)filter
+{
+    _filter = [filter copy] ?: [[MGPersonFilter alloc] init];
+    [self updateFilterButton];
+    [self reloadGroups];
+}
+
+- (void)updateFilterButton
+{
+    if (!self.filterButton) return;
+    [self menuNeedsUpdate:self.filterButton.menu];
+    NSImage *icon = [NSImage imageWithSystemSymbolName:self.filter.isEmpty ? @"line.3.horizontal.decrease.circle"
+                                                                            : @"line.3.horizontal.decrease.circle.fill"
+                                accessibilityDescription:@"Filtres"];
+    NSMenuItem *first = self.filterButton.menu.itemArray.firstObject;
+    first.image = icon;
+    first.title = @"";
+    self.filterButton.contentTintColor = self.filter.isEmpty ? nil : NSColor.controlAccentColor;
+}
+
+- (void)menuNeedsUpdate:(NSMenu *)menu
+{
+    if (menu != self.filterButton.menu) return;
+    NSImage *icon = menu.itemArray.firstObject.image;
+    [menu removeAllItems];
+    NSMenuItem *head = [menu addItemWithTitle:@"" action:nil keyEquivalent:@""];   // titre du bouton (menu déroulant)
+    head.image = icon;
+    MGPersonFilter *f = self.filter;
+    void (^section)(NSString *) = ^(NSString *title) {
+        if (menu.numberOfItems > 1) [menu addItem:[NSMenuItem separatorItem]];
+        NSMenuItem *h = [menu addItemWithTitle:title action:nil keyEquivalent:@""];
+        h.enabled = NO;
+    };
+    NSMenuItem *(^item)(NSString *, SEL, NSInteger, BOOL) = ^NSMenuItem *(NSString *title, SEL action, NSInteger tag, BOOL on) {
+        NSMenuItem *i = [menu addItemWithTitle:title action:action keyEquivalent:@""];
+        i.target = self;
+        i.tag = tag;
+        i.state = on ? NSControlStateValueOn : NSControlStateValueOff;
+        i.indentationLevel = 1;
+        return i;
+    };
+    section(@"Sexe");
+    item(@"Tous", @selector(genderChosen:), -1, f.gender < 0);
+    item(@"Hommes", @selector(genderChosen:), MGGenderMale, f.gender == MGGenderMale);
+    item(@"Femmes", @selector(genderChosen:), MGGenderFemale, f.gender == MGGenderFemale);
+    item(@"Inconnu", @selector(genderChosen:), MGGenderUnknown, f.gender == MGGenderUnknown);
+    section(@"Vivants ou décédés");
+    item(@"Tous", @selector(livingChosen:), MGLivingAny, f.living == MGLivingAny);
+    item(@"Vivants", @selector(livingChosen:), MGLivingAlive, f.living == MGLivingAlive).toolTip
+        = @"Sans décès connu et nés il y a moins de 110 ans (ou sans date)";
+    item(@"Décédés", @selector(livingChosen:), MGLivingDeceased, f.living == MGLivingDeceased);
+    MGGrampsDatabase *db = self.session.database;
+    NSArray *tags = [db handlesOfKind:MGObjectKindTag];
+    if (tags.count) {
+        section(@"Étiquette");
+        item(@"Toutes", @selector(tagChosen:), 0, !f.tagHandle.length).representedObject = nil;
+        NSMutableArray *sorted = [NSMutableArray array];
+        for (NSString *h in tags) {
+            NSDictionary *t = [db JSONForHandle:h kind:MGObjectKindTag error:NULL];
+            if (t) [sorted addObject:t];
+        }
+        [sorted sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+            return [a[@"priority"] compare:b[@"priority"]];
+        }];
+        for (NSDictionary *t in sorted) {
+            NSMenuItem *i = item(t[@"name"] ?: @"?", @selector(tagChosen:), 1, [f.tagHandle isEqualToString:t[@"handle"]]);
+            i.representedObject = t[@"handle"];
+        }
+    }
+    if (!f.isEmpty) {
+        [menu addItem:[NSMenuItem separatorItem]];
+        item(@"Retirer les filtres", @selector(clearFilters:), 0, NO).indentationLevel = 0;
+    }
+}
+
+- (void)genderChosen:(NSMenuItem *)sender { MGPersonFilter *f = [self.filter copy]; f.gender = sender.tag; self.filter = f; }
+- (void)livingChosen:(NSMenuItem *)sender { MGPersonFilter *f = [self.filter copy]; f.living = sender.tag; self.filter = f; }
+- (void)tagChosen:(NSMenuItem *)sender { MGPersonFilter *f = [self.filter copy]; f.tagHandle = sender.representedObject; self.filter = f; }
+- (void)clearFilters:(id)sender { self.filter = [[MGPersonFilter alloc] init]; }
 
 - (void)reloadGroups
 {
-    self.displayedGroups = [self.session.personIndex groupsMatchingQuery:self.searchText];
+    self.displayedGroups = [self.session.personIndex groupsMatchingQuery:self.searchText filter:self.filter];
     if (!_outlineView) return;
     self.updating = YES;
     [self.outlineView reloadData];

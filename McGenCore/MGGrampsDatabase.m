@@ -23,6 +23,8 @@ NSString *const MGSQLiteErrorCodeKey = @"MGSQLiteErrorCode";
 @property (nonatomic, readwrite) NSString *callName;
 @property (nonatomic, readwrite) NSArray<NSString *> *parentFamilyHandles;
 @property (nonatomic, readwrite) NSArray<NSString *> *familyHandles;
+@property (nonatomic, readwrite) NSArray<NSString *> *tagHandles;
+@property (nonatomic, readwrite) BOOL hasDeath;
 @end
 
 @implementation MGFamilyLink
@@ -67,6 +69,7 @@ NSString *const MGSQLiteErrorCodeKey = @"MGSQLiteErrorCode";
         _callName = @"";
         _parentFamilyHandles = @[];
         _familyHandles = @[];
+        _tagHandles = @[];
     }
     return self;
 }
@@ -429,12 +432,15 @@ static id ParseJSON(NSData *data)
             s.callName = person.primaryName.call ?: @"";
             s.parentFamilyHandles = person.parentFamilyHandles ?: @[];
             s.familyHandles = person.familyHandles ?: @[];
+            NSArray *tags = json[@"tag_list"];
+            s.tagHandles = [tags isKindOfClass:[NSArray class]] ? tags : @[];
             NSString *birth = person.birthRef.ref, *death = person.deathRef.ref;
             if (birth.length) {
                 if (!birthEvents[birth]) birthEvents[birth] = [NSMutableArray array];
                 [birthEvents[birth] addObject:s];
             }
             if (death.length) {
+                s.hasDeath = YES;
                 if (!deathEvents[death]) deathEvents[death] = [NSMutableArray array];
                 [deathEvents[death] addObject:s];
             }
