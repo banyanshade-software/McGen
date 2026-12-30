@@ -6,6 +6,7 @@
 #import "MGGrampsDatabase.h"
 #import "MGGrampsDatabase+Internal.h"
 #include <sqlite3.h>
+#include <sys/stat.h>
 
 NSErrorDomain const MGGrampsErrorDomain = @"fr.mcgen.gramps";
 NSString *const MGSQLiteErrorCodeKey = @"MGSQLiteErrorCode";
@@ -93,6 +94,8 @@ NSString *const MGSQLiteErrorCodeKey = @"MGSQLiteErrorCode";
     sqlite3 *_db;
     NSCache<NSString *, MGGrampsObject *> *_cache;
     NSDictionary<NSString *, id> *_metadata;
+    int64_t _dataVersion;
+    struct stat _fileStat;
 }
 
 + (NSInteger)supportedSchemaVersion
@@ -159,6 +162,7 @@ static NSError *MakeError(MGGrampsError code, NSString *message, NSDictionary *e
         return nil;
     }
     sqlite3_busy_timeout(_db, 5000);
+    [self noteFileState];
 
     if (![self loadMetadata:error]) {
         [self close];
@@ -189,6 +193,56 @@ static NSError *MakeError(MGGrampsError code, NSString *message, NSDictionary *e
         _db = NULL;
     }
     [_cache removeAllObjects];
+}
+
+#pragma mark - Modifications extérieures
+
+- (NSURL *)sqliteURL { return [self.directoryURL URLByAppendingPathComponent:@"sqlite.db"]; }
+
+- (int64_t)currentDataVersion
+{
+    __block int64_t v = -1;
+    [self query:@"PRAGMA data_version" bindings:@[] error:NULL row:^(sqlite3_stmt *stmt, BOOL *stop) { v = sqlite3_column_int64(stmt, 0); }];
+    return v;
+}
+
+- (void)noteFileState
+{
+    if (stat(self.sqliteURL.fileSystemRepresentation, &_fileStat) != 0) memset(&_fileStat, 0, sizeof _fileStat);
+    _dataVersion = [self currentDataVersion];
+}
+
+- (BOOL)fileWasReplaced
+{
+    struct stat st;
+    if (stat(self.sqliteURL.fileSystemRepresentation, &st) != 0) return YES;
+    return st.st_ino != _fileStat.st_ino || st.st_dev != _fileStat.st_dev;
+}
+
+- (BOOL)hasExternalChanges
+{
+    if (!_db) return NO;
+    return [self fileWasReplaced] || [self currentDataVersion] != _dataVersion;
+}
+
+- (BOOL)reloadAfterExternalChange:(NSError **)error
+{
+    if ([self fileWasReplaced]) {
+        if (_db) { sqlite3_close_v2(_db); _db = NULL; }
+        int flags = (self.readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE) | SQLITE_OPEN_FULLMUTEX;
+        int rc = sqlite3_open_v2(self.sqliteURL.fileSystemRepresentation, &_db, flags, NULL);
+        if (rc != SQLITE_OK) {
+            if (error) *error = [self sqliteError:rc context:@"réouverture"];
+            if (_db) { sqlite3_close_v2(_db); _db = NULL; }
+            return NO;
+        }
+        sqlite3_busy_timeout(_db, 5000);
+    }
+    [_cache removeAllObjects];
+    _treeName = ReadTextFile([self.directoryURL URLByAppendingPathComponent:@"name.txt"]) ?: self.directoryURL.lastPathComponent;
+    BOOL ok = [self loadMetadata:error];
+    [self noteFileState];
+    return ok;
 }
 
 #pragma mark - Requêtes

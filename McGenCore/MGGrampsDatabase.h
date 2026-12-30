@@ -85,6 +85,16 @@ FOUNDATION_EXPORT NSString *const MGSQLiteErrorCodeKey;
 
 - (void)close;
 
+#pragma mark Modifications extérieures
+
+/// Vrai si un autre programme a modifié la base depuis l'ouverture ou le dernier
+/// -reloadAfterExternalChange : écriture par une autre connexion (PRAGMA data_version, qui
+/// ignore les écritures de cette connexion), ou fichier sqlite.db remplacé (nouvelle version
+/// arrivée d'iCloud, restauration).
+- (BOOL)hasExternalChanges;
+/// Relit la base (rouvre le fichier s'il a été remplacé) ; caches et métadonnées vidés.
+- (BOOL)reloadAfterExternalChange:(NSError **)error;
+
 @property (nonatomic, readonly) NSURL *directoryURL;
 @property (nonatomic, readonly) BOOL readOnly;
 /// Nom de l'arbre (name.txt).

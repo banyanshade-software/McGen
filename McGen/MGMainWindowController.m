@@ -70,14 +70,12 @@ static void *MGHistoryContext = &MGHistoryContext;
         _session = session;
         window.delegate = self;
         window.title = session.database.treeName;
-        if (@available(macOS 11.0, *)) {
-            NSMutableArray *status = [NSMutableArray array];
-            if (!session.isEditable) [status addObject:@"Lecture seule"];
-            if (session.isCloud) [status addObject:@"iCloud"];
-            window.subtitle = [status componentsJoinedByString:@" · "];
-        }
+        [self updateSubtitle];
         [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(sessionDidReload:)
                                                      name:MGTreeSessionDidReloadNotification object:session];
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(sessionDidBecomeReadOnly:)
+                                                     name:MGTreeSessionDidBecomeReadOnlyNotification object:session];
+        [session startMonitoring];
         [self buildContent];
         [self buildToolbar];
         [window center];
@@ -366,6 +364,84 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     return self.session.editSession.undoManager;
 }
 
+- (void)updateSubtitle
+{
+    if (@available(macOS 11.0, *)) {
+        NSMutableArray *status = [NSMutableArray array];
+        if (!self.session.isEditable) [status addObject:@"Lecture seule"];
+        if (self.session.isCloud) [status addObject:@"iCloud"];
+        self.window.subtitle = [status componentsJoinedByString:@" · "];
+    }
+}
+
+/// Verrou forcé ou base modifiée ailleurs : l'édition en cours est abandonnée.
+- (void)sessionDidBecomeReadOnly:(NSNotification *)note
+{
+    BOOL wasEditing = self.editController != nil || self.objectEditor.editing;
+    if (self.editController) {
+        [self.editController cancel];
+        [self exitEditMode];
+    }
+    self.objectEditor.editing = NO;
+    [self.objectEditor showObject:self.objectList.selectedHandle kind:self.objectList.listKind];
+    [self updateSubtitle];
+    [self updateNavigationControls];
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = @"La base est maintenant en lecture seule.";
+    alert.informativeText = [NSString stringWithFormat:@"%@\n\n%@McGen affiche la base telle qu'elle est enregistrée et la relit quand elle change. "
+                             @"Pour la modifier à nouveau, fermez-la dans l'autre programme, puis fermez et rouvrez-la dans McGen.",
+                             note.userInfo[MGReadOnlyReasonKey] ?: @"",
+                             wasEditing ? @"La modification en cours n'a pas été enregistrée. " : @""];
+    __weak typeof(self) weakSelf = self;
+    [alert addButtonWithTitle:@"OK"];
+    // Base rendue (verrou retiré) : McGen peut reprendre la main.
+    if (self.session.canResumeEditing) {
+        alert.informativeText = [NSString stringWithFormat:@"%@\n\n%@La base n'est plus verrouillée : si l'autre programme l'a bien fermée, McGen peut reprendre la modification.",
+                                 note.userInfo[MGReadOnlyReasonKey] ?: @"", wasEditing ? @"La modification en cours n'a pas été enregistrée. " : @""];
+        [alert addButtonWithTitle:@"Reprendre la modification"];
+    }
+    if (!self.window.isVisible) return;
+    [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
+        if (r == NSAlertSecondButtonReturn) [weakSelf resumeEditing:nil];
+    }];
+}
+
+- (IBAction)revealDatabase:(id)sender
+{
+    [[NSWorkspace sharedWorkspace] activateFileViewerSelectingURLs:@[self.session.database.directoryURL]];
+}
+
+#pragma mark Zoom (arbre et carte)
+
+- (IBAction)zoomIn:(id)sender
+{
+    if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneTree) [self.treeController.treeView zoomIn:sender];
+    else if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneMap) [self.mapController zoomBy:0.5];
+}
+
+- (IBAction)zoomOut:(id)sender
+{
+    if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneTree) [self.treeController.treeView zoomOut:sender];
+    else if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneMap) [self.mapController zoomBy:2];
+}
+
+- (IBAction)resetZoom:(id)sender
+{
+    if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneTree) [self.treeController.treeView resetZoom:sender];
+    else if (self.leftTabs.selectedTabViewItemIndex == MGLeftPaneMap) [self.mapController fitToPlaces];
+}
+
+- (IBAction)resumeEditing:(id)sender
+{
+    NSError *error = nil;
+    if (![self.session resumeEditing:&error]) {
+        if (error) [[NSAlert alertWithError:error] beginSheetModalForWindow:self.window completionHandler:nil];
+        return;
+    }
+    [self updateSubtitle];
+    [self updateNavigationControls];
+}
+
 - (void)sessionDidReload:(NSNotification *)note
 {
     self.window.title = self.session.database.treeName;
@@ -618,6 +694,11 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
 {
     SEL a = item.action;
     if (a == @selector(newPerson:)) return self.session.isEditable;
+    if (a == @selector(resumeEditing:)) return self.session.canResumeEditing;
+    if (a == @selector(zoomIn:) || a == @selector(zoomOut:) || a == @selector(resetZoom:)) {
+        NSInteger pane = self.leftTabs.selectedTabViewItemIndex;
+        return pane == MGLeftPaneTree || pane == MGLeftPaneMap;
+    }
     NSString *cur = self.session.history.current;
     if (a == @selector(addFather:)) return self.session.isEditable && cur && ![self.session.familyGraph fatherOf:cur];
     if (a == @selector(addMother:)) return self.session.isEditable && cur && ![self.session.familyGraph motherOf:cur];

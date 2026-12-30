@@ -86,6 +86,8 @@ static NSGridView *Grid(NSArray *rows)
         [window center];
         [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(sessionReloaded:)
                                                      name:MGTreeSessionDidReloadNotification object:nil];
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(sessionReloaded:)
+                                                     name:MGTreeSessionDidBecomeReadOnlyNotification object:nil];
     }
     return self;
 }

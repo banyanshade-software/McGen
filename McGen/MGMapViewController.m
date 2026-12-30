@@ -339,6 +339,21 @@ static NSImage *Dot(NSColor *color)
     [self.mapView setRegion:[self.mapView regionThatFits:region] animated:animated];
 }
 
+- (void)zoomBy:(double)factor
+{
+    MKCoordinateRegion r = self.mapView.region;
+    r.span.latitudeDelta = MIN(MAX(r.span.latitudeDelta * factor, 0.002), 170);
+    r.span.longitudeDelta = MIN(MAX(r.span.longitudeDelta * factor, 0.002), 360);
+    [self.mapView setRegion:[self.mapView regionThatFits:r] animated:YES];
+}
+
+- (void)fitToPlaces
+{
+    NSArray *annotations = [self.mapView.annotations filteredArrayUsingPredicate:
+                            [NSPredicate predicateWithBlock:^BOOL(id a, NSDictionary *b) { return [a isKindOfClass:[MGMapPlaceAnnotation class]]; }]];
+    if (annotations.count) [self fitAnnotations:annotations animated:YES];
+}
+
 #pragma mark Carte
 
 - (MKAnnotationView *)mapView:(MKMapView *)mapView viewForAnnotation:(id<MKAnnotation>)annotation

@@ -183,7 +183,7 @@ Objectif : saisir et modifier ses données au quotidien dans McGen, en gardant u
 - Regroupement des points, carte cliquable (événements, personnes).
 - Roue des descendants.
 
-### L1.7 — Finition — **fin de la V1** (M)
+### L1.7 — Finition — **fin de la V1** (M) — fait (reste : un mois d'usage réel)
 
 **Contenu**
 - Accessibilité (VoiceOver), mode sombre, plein écran, menus et raccourcis complets.

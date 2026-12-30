@@ -40,6 +40,10 @@ typedef NS_ENUM(NSInteger, MGMapScope) {
 /// Texte de la ligne d'état (« 12 lieux, 40 événements… »).
 @property (nonatomic, readonly) NSString *statusText;
 
+/// Zoom (facteur appliqué à l'étendue : < 1 rapproche) ; cadrage sur les lieux affichés.
+- (void)zoomBy:(double)factor;
+- (void)fitToPlaces;
+
 /// Couleur des repères d'une catégorie.
 + (NSColor *)colorForCategory:(MGMapCategory)category;
 

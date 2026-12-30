@@ -363,6 +363,12 @@ Avant la première écriture de la session : copie de `sqlite.db` via l'API de s
 - **Fermeture** (fermeture de la fenêtre, fin de l'application, `applicationWillTerminate:`) : suppression du fichier, **uniquement si McGen l'a posé**.
 - **Lecture seule** : aucun fichier `lock` créé ni supprimé.
 - **Surveillance** (V1) : si le fichier `lock` est remplacé ou modifié pendant la session (verrou forcé par Gramps ou arrivé par iCloud depuis un autre Mac), McGen passe en lecture seule et l'indique (surveillance par `NSFilePresenter` sur le répertoire de la base).
+  [fait en L1.7] Contrôle toutes les 2 s et au retour dans McGen (minuterie plutôt que `NSFilePresenter`, qui ne voit pas les écritures SQLite de Gramps) :
+  - **verrou** : intact s'il a le même contenu *et* est le même fichier (inode, date) qu'à sa pose — Gramps qui force le verrou sur le même Mac écrit le même « root@machine », mais un nouveau fichier (`break_lock` puis `write_lock_file`) ; un verrou qui n'est plus intact n'est jamais retiré par McGen ;
+  - **base** : écriture par un autre programme (`PRAGMA data_version`, qui ignore les écritures de McGen) ou fichier `sqlite.db` remplacé (nouvelle version arrivée d'iCloud) ;
+  - verrou perdu, ou base modifiée ailleurs alors que McGen l'a en écriture : **lecture seule** (édition en cours et historique d'annulation abandonnés, sous-titre « Lecture seule », alerte avec la raison) ; la base modifiée est **relue** (vues rechargées), en lecture seule comme en écriture ;
+  - « Reprendre la modification » (alerte, menu Fichier) quand la base n'est plus verrouillée : McGen repose le verrou, relit la base et rétablit l'édition ;
+  - vérifié avec Gramps lui-même : `Gramps -u -O base` force le verrou et ajoute une personne pendant que McGen l'a ouverte ; McGen passe en lecture seule et affiche la nouvelle personne.
 - **Verrou d'une autre machine** : si la partie `machine` du contenu diffère de la machine courante, le dialogue l'indique explicitement (« posé depuis la machine *x* ») et, pour une base iCloud, précise que ce verrou peut être actif même s'il paraît ancien.
 
 Limite : la séquence « vérifier l'absence, puis écrire » de Gramps n'est pas atomique, et un fichier sur iCloud ne protège pas contre un autre Mac tant qu'il n'est pas synchronisé. Le verrou garantit l'exclusion **sur une même machine** seulement ; d'où les mesures du [§ 5.3](#53-bases-sur-icloud-drive).
@@ -513,6 +519,13 @@ Règles de collecte :
 - **Lieux** : titre hiérarchique construit en remontant `placeref_list` (ex. « Montfleury, Valbrune, Haute-Vallée, France »), réglable (nombre de niveaux).
 
 ---
+
+
+### 6.11 Finition (L1.7) [fait]
+
+- **Menus** : Fichier (bases, ouvrir, récentes, afficher la base dans le Finder, reprendre la modification, fermer), Édition, Personne, Présentation (vues ⌘1…⌘5, agrandir ⌘+, réduire ⌘−, taille ajustée ⌘0 pour l'arbre et la carte, barre d'outils ⌥⌘T, plein écran ⌃⌘F), Aller, Fenêtre (tout ramener au premier plan), Aide (aide de McGen : README ; site de Gramps).
+- **VoiceOver** : dans l'arbre et la roue, chaque personne est un bouton (« Anatole Gédéon TESTARD, 1907–1975, père ») ; l'activer en fait la personne active. Ordre : personne active, conjoints, ancêtres puis descendants, génération par génération. Carte : repères MapKit (titre = lieu).
+- **Localisation** (préparation) : langue de développement française ; catalogue `McGen/Localizable.xcstrings` (source « fr ») ; les textes passent par `NSLocalizedString(texte français, commentaire)` — fait pour les menus, à étendre au reste de l'interface avant une traduction ; `xcodebuild -exportLocalizations -project McGen.xcodeproj -localizationPath … -exportLanguage en` extrait les textes (XLIFF) et met à jour le catalogue.
 
 ## 7. Préférences
 

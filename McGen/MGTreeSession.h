@@ -29,6 +29,12 @@ extern NSNotificationName const MGTreeSessionDidReloadNotification;
 /// Postée après une modification des préférences partagées (gramps.ini) par McGen : chaque
 /// session met à jour ses formats d'affichage puis poste MGTreeSessionDidReloadNotification.
 extern NSNotificationName const MGGrampsPreferencesDidChangeNotification;
+/// La base est passée en lecture seule (verrou forcé ou retiré, base modifiée par un autre
+/// programme) ; userInfo[MGReadOnlyReasonKey] : explication.
+extern NSNotificationName const MGTreeSessionDidBecomeReadOnlyNotification;
+extern NSString *const MGReadOnlyReasonKey;
+/// Clé de userInfo de MGTreeSessionDidReloadNotification : base relue après une modification extérieure.
+extern NSString *const MGExternalChangeKey;
 
 @interface MGTreeSession : NSObject
 
@@ -81,6 +87,24 @@ extern NSNotificationName const MGGrampsPreferencesDidChangeNotification;
 /// Chemin à enregistrer pour un fichier de média, selon behavior.addmedia-relative-path de
 /// Gramps : relatif au répertoire des médias si l'option est cochée et le fichier dessous, sinon absolu.
 - (NSString *)storedPathForMediaFile:(NSURL *)fileURL;
+
+#pragma mark Surveillance
+
+/// Vérifie le verrou et la base (toutes les 2 s et au retour dans McGen) :
+/// - verrou forcé ou retiré par un autre programme, ou base modifiée par un autre programme
+///   alors qu'elle est ouverte en écriture : passage en lecture seule (édition et annulations
+///   abandonnées), MGTreeSessionDidBecomeReadOnlyNotification ;
+/// - base modifiée (écriture d'un autre programme, nouvelle version arrivée d'iCloud) : relue,
+///   MGTreeSessionDidReloadNotification avec MGExternalChangeKey.
+- (void)checkExternalChanges;
+- (void)startMonitoring;
+/// Après un passage en lecture seule : la base n'est plus verrouillée (l'autre programme l'a
+/// fermée) ; McGen peut reprendre la modification.
+@property (nonatomic, readonly) BOOL canResumeEditing;
+/// Repose le verrou (sans forcer) et rétablit l'édition ; MGTreeSessionDidReloadNotification.
+- (BOOL)resumeEditing:(NSError **)error;
+/// Explication du passage en lecture seule (nil si la base a été ouverte ainsi).
+@property (nonatomic, readonly, nullable) NSString *readOnlyReason;
 
 /// Retire le verrou et ferme la base.
 - (void)close;

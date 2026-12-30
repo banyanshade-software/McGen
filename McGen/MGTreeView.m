@@ -4,6 +4,7 @@
 //
 
 #import "MGTreeView.h"
+#import "MGPersonAccessibilityElement.h"
 #import "MGPersonColors.h"
 #import <QuartzCore/QuartzCore.h>
 
@@ -588,4 +589,50 @@ static const NSTimeInterval MGTreeAnimationDuration = 0.35;
     return NO;
 }
 
+#pragma mark - Accessibilité
+
+- (BOOL)isAccessibilityElement { return YES; }
+- (NSAccessibilityRole)accessibilityRole { return NSAccessibilityGroupRole; }
+- (NSString *)accessibilityLabel { return @"Arbre"; }
+
+- (NSArray *)accessibilityChildren
+{
+    NSMutableArray *children = [NSMutableArray array];
+    __weak typeof(self) weakSelf = self;
+    NSArray *nodes = [self.currentLayout.nodes sortedArrayUsingComparator:^NSComparisonResult(MGTreeNode *a, MGTreeNode *b) {
+        // Personne active, conjoints, ancêtres puis descendants, génération par génération, de gauche à droite.
+        NSInteger ra = a.role == MGTreeNodeRoot ? 0 : a.role == MGTreeNodeSpouse ? 1 : a.role == MGTreeNodeAncestor ? 2 : 3;
+        NSInteger rb = b.role == MGTreeNodeRoot ? 0 : b.role == MGTreeNodeSpouse ? 1 : b.role == MGTreeNodeAncestor ? 2 : 3;
+        if (ra != rb) return ra < rb ? NSOrderedAscending : NSOrderedDescending;
+        if (labs(a.generation) != labs(b.generation)) return labs(a.generation) < labs(b.generation) ? NSOrderedAscending : NSOrderedDescending;
+        if (a.frame.origin.x == b.frame.origin.x) return NSOrderedSame;
+        return a.frame.origin.x < b.frame.origin.x ? NSOrderedAscending : NSOrderedDescending;
+    }];
+    for (MGTreeNode *node in nodes) {
+        MGTreeNodeLayer *l = self.nodeLayers[node.key];
+        if (!l || l.hidden) continue;
+        NSRect frame = NSRectFromCGRect([self.layer convertRect:l.bounds fromLayer:l]);
+        if (!NSIntersectsRect(frame, self.bounds)) continue;
+        MGPersonSummary *s = [self.session summaryForHandle:node.handle];
+        NSString *role;
+        switch (node.role) {
+            case MGTreeNodeRoot: role = @"personne active"; break;
+            case MGTreeNodeSpouse: role = @"conjoint"; break;
+            case MGTreeNodeAncestor: role = node.generation == 1 ? @"parent" : [NSString stringWithFormat:@"ancêtre, génération %ld", (long)node.generation]; break;
+            case MGTreeNodeDescendant: role = labs(node.generation) == 1 ? @"enfant" : [NSString stringWithFormat:@"descendant, génération %ld", labs(node.generation)]; break;
+            default: role = @""; break;
+        }
+        NSString *life = [MGTreeSession lifeSpanForSummary:s];
+        NSMutableArray *parts = [NSMutableArray arrayWithObject:[MGTreeSession displayNameForSummary:s]];
+        if (life.length) [parts addObject:life];
+        if (role.length) [parts addObject:role];
+        [children addObject:[MGPersonAccessibilityElement elementWithHandle:node.handle label:[parts componentsJoinedByString:@", "]
+                                                                frameInView:frame parent:self press:^(NSString *h) {
+            if (weakSelf.personChosen) weakSelf.personChosen(h);
+        }]];
+    }
+    return children;
+}
+
 @end
+

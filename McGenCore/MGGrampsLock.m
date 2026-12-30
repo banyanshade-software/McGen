@@ -8,11 +8,29 @@
 #include <sys/utsname.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <sys/stat.h>
 
 NSString *const MGLockOwnerKey = @"MGLockOwner";
 
 @implementation MGGrampsLock {
     NSString *_writtenOwner;
+    struct stat _writtenStat;
+}
+
+static BOOL StatOf(NSURL *url, struct stat *st)
+{
+    return stat(url.fileSystemRepresentation, st) == 0;
+}
+
+- (BOOL)isIntact
+{
+    if (!self.isHeld) return NO;
+    NSURL *url = [MGGrampsLock lockURLForDirectory:self.directoryURL];
+    struct stat st;
+    if (!StatOf(url, &st)) return NO;
+    if (st.st_ino != _writtenStat.st_ino || st.st_dev != _writtenStat.st_dev
+        || st.st_mtimespec.tv_sec != _writtenStat.st_mtimespec.tv_sec || st.st_mtimespec.tv_nsec != _writtenStat.st_mtimespec.tv_nsec) return NO;
+    return [[MGGrampsLock lockOwnerForDirectory:self.directoryURL] isEqualToString:_writtenOwner];
 }
 
 + (NSString *)lockFileName
@@ -105,6 +123,7 @@ NSString *const MGLockOwnerKey = @"MGLockOwner";
         return NO;
     }
     _writtenOwner = owner;
+    if (!StatOf(url, &_writtenStat)) memset(&_writtenStat, 0, sizeof _writtenStat);
     return YES;
 }
 
@@ -113,7 +132,7 @@ NSString *const MGLockOwnerKey = @"MGLockOwner";
     if (!self.isHeld) return;
     // Ne pas retirer un verrou qui aurait été forcé par un autre programme depuis.
     NSString *current = [MGGrampsLock lockOwnerForDirectory:self.directoryURL];
-    if ([current isEqualToString:_writtenOwner]) {
+    if ([current isEqualToString:_writtenOwner] && self.isIntact) {
         [[NSFileManager defaultManager] removeItemAtURL:[MGGrampsLock lockURLForDirectory:self.directoryURL] error:NULL];
     }
     _writtenOwner = nil;

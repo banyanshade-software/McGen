@@ -43,6 +43,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// propriétaire dans userInfo[MGLockOwnerKey]). Avec `force`, remplace le verrou existant.
 - (BOOL)acquireForcing:(BOOL)force error:(NSError **)error;
 
+/// Vrai si le verrou posé par cette instance est toujours là, intact : même contenu et même
+/// fichier (inode et date de modification). Gramps qui force le verrou sur le même Mac écrit le
+/// même contenu (« root@machine ») mais un nouveau fichier : c'est le fichier qui le révèle.
+@property (nonatomic, readonly, getter=isIntact) BOOL intact;
+
 /// Retire le verrou, uniquement s'il a été posé par cette instance et n'a pas été remplacé depuis.
 - (void)releaseLock;
 

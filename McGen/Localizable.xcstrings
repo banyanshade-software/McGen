@@ -1,0 +1,191 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "À propos de %@" : {
+      "comment" : "menu"
+    },
+    "Acknowledgments" : {
+      "comment" : "Caption of the 'Acknowledgments' button in the about window"
+    },
+    "Afficher la base dans le Finder" : {
+      "comment" : "menu"
+    },
+    "Agrandir" : {
+      "comment" : "menu"
+    },
+    "Aide" : {
+      "comment" : "menu"
+    },
+    "Aide %@" : {
+      "comment" : "menu"
+    },
+    "Ajouter la mère…" : {
+      "comment" : "menu"
+    },
+    "Ajouter le père…" : {
+      "comment" : "menu"
+    },
+    "Ajouter un conjoint…" : {
+      "comment" : "menu"
+    },
+    "Ajouter un enfant…" : {
+      "comment" : "menu"
+    },
+    "Ajouter un fait…" : {
+      "comment" : "menu"
+    },
+    "Ajouter un frère ou une sœur…" : {
+      "comment" : "menu"
+    },
+    "Aller" : {
+      "comment" : "menu"
+    },
+    "Annuler" : {
+      "comment" : "menu"
+    },
+    "Arbre" : {
+      "comment" : "vue"
+    },
+    "Bases Gramps…" : {
+      "comment" : "menu"
+    },
+    "Bases récentes" : {
+      "comment" : "menu"
+    },
+    "Carte" : {
+      "comment" : "vue"
+    },
+    "Coller" : {
+      "comment" : "menu"
+    },
+    "Copier" : {
+      "comment" : "menu"
+    },
+    "Couper" : {
+      "comment" : "menu"
+    },
+    "Credits" : {
+
+    },
+    "Définir comme personne de référence" : {
+      "comment" : "menu"
+    },
+    "Édition" : {
+      "comment" : "menu"
+    },
+    "Fenêtre" : {
+      "comment" : "menu"
+    },
+    "Fermer" : {
+      "comment" : "menu"
+    },
+    "Fichier" : {
+      "comment" : "menu"
+    },
+    "Liste" : {
+      "comment" : "vue"
+    },
+    "Masquer %@" : {
+      "comment" : "menu"
+    },
+    "Masquer la barre d'outils" : {
+      "comment" : "menu"
+    },
+    "Masquer les autres" : {
+      "comment" : "menu"
+    },
+    "Modifier la personne…" : {
+      "comment" : "menu"
+    },
+    "Nouvelle personne…" : {
+      "comment" : "menu"
+    },
+    "Ouvrir un autre dossier…" : {
+      "comment" : "menu"
+    },
+    "Personne" : {
+      "comment" : "menu"
+    },
+    "Personne de référence" : {
+      "comment" : "menu"
+    },
+    "Placer dans le Dock" : {
+      "comment" : "menu"
+    },
+    "Plein écran" : {
+      "comment" : "menu"
+    },
+    "Précédent" : {
+      "comment" : "menu"
+    },
+    "Présentation" : {
+      "comment" : "menu"
+    },
+    "Quitter %@" : {
+      "comment" : "menu"
+    },
+    "Rechercher une personne…" : {
+      "comment" : "menu"
+    },
+    "Réduire" : {
+      "comment" : "menu"
+    },
+    "Réduire/agrandir" : {
+      "comment" : "menu"
+    },
+    "Réglages…" : {
+      "comment" : "menu"
+    },
+    "Reprendre la modification" : {
+      "comment" : "menu"
+    },
+    "Rétablir" : {
+      "comment" : "menu"
+    },
+    "Roue" : {
+      "comment" : "vue"
+    },
+    "Services" : {
+      "comment" : "menu"
+    },
+    "Site de Gramps" : {
+      "comment" : "menu"
+    },
+    "Sources" : {
+      "comment" : "vue"
+    },
+    "Suivant" : {
+      "comment" : "menu"
+    },
+    "Supprimer la personne…" : {
+      "comment" : "menu"
+    },
+    "Taille ajustée" : {
+      "comment" : "menu"
+    },
+    "Tout afficher" : {
+      "comment" : "menu"
+    },
+    "Tout ramener au premier plan" : {
+      "comment" : "menu"
+    },
+    "Tout sélectionner" : {
+      "comment" : "menu"
+    },
+    "Version %@ (Build %@)" : {
+      "comment" : "Version %@ (Build %@), displayed in the about window",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Version %1$@ (Build %2$@)"
+          }
+        }
+      }
+    },
+    "Visit the %@ Website" : {
+      "comment" : "Caption on the 'Visit the %@ Website' button in the about window"
+    }
+  },
+  "version" : "1.0"
+}

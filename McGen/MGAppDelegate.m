@@ -197,96 +197,125 @@ static const NSUInteger MGMaxRecentDatabases = 10;
     NSMenu *mainMenu = [[NSMenu alloc] init];
 
     NSMenu *appMenu = [[NSMenu alloc] initWithTitle:appName];
-    [appMenu addItemWithTitle:[NSString stringWithFormat:@"À propos de %@", appName]
+    [appMenu addItemWithTitle:[NSString stringWithFormat:NSLocalizedString(@"À propos de %@", @"menu"), appName]
                        action:@selector(showAboutWindow:) keyEquivalent:@""].target = self;
     [appMenu addItem:[NSMenuItem separatorItem]];
-    [appMenu addItemWithTitle:@"Réglages…" action:@selector(showPreferences:) keyEquivalent:@","].target = self;
+    [appMenu addItemWithTitle:NSLocalizedString(@"Réglages…", @"menu") action:@selector(showPreferences:) keyEquivalent:@","].target = self;
     [appMenu addItem:[NSMenuItem separatorItem]];
-    NSMenuItem *services = [appMenu addItemWithTitle:@"Services" action:nil keyEquivalent:@""];
-    services.submenu = [[NSMenu alloc] initWithTitle:@"Services"];
+    NSMenuItem *services = [appMenu addItemWithTitle:NSLocalizedString(@"Services", @"menu") action:nil keyEquivalent:@""];
+    services.submenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Services", @"menu")];
     NSApp.servicesMenu = services.submenu;
     [appMenu addItem:[NSMenuItem separatorItem]];
-    [appMenu addItemWithTitle:[NSString stringWithFormat:@"Masquer %@", appName] action:@selector(hide:) keyEquivalent:@"h"];
-    NSMenuItem *hideOthers = [appMenu addItemWithTitle:@"Masquer les autres" action:@selector(hideOtherApplications:) keyEquivalent:@"h"];
+    [appMenu addItemWithTitle:[NSString stringWithFormat:NSLocalizedString(@"Masquer %@", @"menu"), appName] action:@selector(hide:) keyEquivalent:@"h"];
+    NSMenuItem *hideOthers = [appMenu addItemWithTitle:NSLocalizedString(@"Masquer les autres", @"menu") action:@selector(hideOtherApplications:) keyEquivalent:@"h"];
     hideOthers.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
-    [appMenu addItemWithTitle:@"Tout afficher" action:@selector(unhideAllApplications:) keyEquivalent:@""];
+    [appMenu addItemWithTitle:NSLocalizedString(@"Tout afficher", @"menu") action:@selector(unhideAllApplications:) keyEquivalent:@""];
     [appMenu addItem:[NSMenuItem separatorItem]];
-    [appMenu addItemWithTitle:[NSString stringWithFormat:@"Quitter %@", appName] action:@selector(terminate:) keyEquivalent:@"q"];
+    [appMenu addItemWithTitle:[NSString stringWithFormat:NSLocalizedString(@"Quitter %@", @"menu"), appName] action:@selector(terminate:) keyEquivalent:@"q"];
     [mainMenu addItemWithTitle:appName action:nil keyEquivalent:@""].submenu = appMenu;
 
-    NSMenu *fileMenu = [[NSMenu alloc] initWithTitle:@"Fichier"];
-    [fileMenu addItemWithTitle:@"Bases Gramps…" action:@selector(showBaseChooser:) keyEquivalent:@"o"].target = self;
-    NSMenuItem *other = [fileMenu addItemWithTitle:@"Ouvrir un autre dossier…" action:@selector(openDatabase:) keyEquivalent:@"o"];
+    NSMenu *fileMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Fichier", @"menu")];
+    [fileMenu addItemWithTitle:NSLocalizedString(@"Bases Gramps…", @"menu") action:@selector(showBaseChooser:) keyEquivalent:@"o"].target = self;
+    NSMenuItem *other = [fileMenu addItemWithTitle:NSLocalizedString(@"Ouvrir un autre dossier…", @"menu") action:@selector(openDatabase:) keyEquivalent:@"o"];
     other.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
     other.target = self;
-    NSMenuItem *recentItem = [fileMenu addItemWithTitle:@"Bases récentes" action:nil keyEquivalent:@""];
-    self.recentMenu = [[NSMenu alloc] initWithTitle:@"Bases récentes"];
+    NSMenuItem *recentItem = [fileMenu addItemWithTitle:NSLocalizedString(@"Bases récentes", @"menu") action:nil keyEquivalent:@""];
+    self.recentMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Bases récentes", @"menu")];
     self.recentMenu.delegate = self;
     recentItem.submenu = self.recentMenu;
     [fileMenu addItem:[NSMenuItem separatorItem]];
-    [fileMenu addItemWithTitle:@"Fermer" action:@selector(performClose:) keyEquivalent:@"w"];
-    [mainMenu addItemWithTitle:@"Fichier" action:nil keyEquivalent:@""].submenu = fileMenu;
+    [fileMenu addItemWithTitle:NSLocalizedString(@"Afficher la base dans le Finder", @"menu") action:NSSelectorFromString(@"revealDatabase:") keyEquivalent:@""];
+    [fileMenu addItemWithTitle:NSLocalizedString(@"Reprendre la modification", @"menu") action:NSSelectorFromString(@"resumeEditing:") keyEquivalent:@""];
+    [fileMenu addItem:[NSMenuItem separatorItem]];
+    [fileMenu addItemWithTitle:NSLocalizedString(@"Fermer", @"menu") action:@selector(performClose:) keyEquivalent:@"w"];
+    [mainMenu addItemWithTitle:NSLocalizedString(@"Fichier", @"menu") action:nil keyEquivalent:@""].submenu = fileMenu;
 
-    NSMenu *editMenu = [[NSMenu alloc] initWithTitle:@"Édition"];
-    [editMenu addItemWithTitle:@"Annuler" action:NSSelectorFromString(@"undo:") keyEquivalent:@"z"];
-    NSMenuItem *redo = [editMenu addItemWithTitle:@"Rétablir" action:NSSelectorFromString(@"redo:") keyEquivalent:@"z"];
+    NSMenu *editMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Édition", @"menu")];
+    [editMenu addItemWithTitle:NSLocalizedString(@"Annuler", @"menu") action:NSSelectorFromString(@"undo:") keyEquivalent:@"z"];
+    NSMenuItem *redo = [editMenu addItemWithTitle:NSLocalizedString(@"Rétablir", @"menu") action:NSSelectorFromString(@"redo:") keyEquivalent:@"z"];
     redo.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
     [editMenu addItem:[NSMenuItem separatorItem]];
-    [editMenu addItemWithTitle:@"Couper" action:@selector(cut:) keyEquivalent:@"x"];
-    [editMenu addItemWithTitle:@"Copier" action:@selector(copy:) keyEquivalent:@"c"];
-    [editMenu addItemWithTitle:@"Coller" action:@selector(paste:) keyEquivalent:@"v"];
-    [editMenu addItemWithTitle:@"Tout sélectionner" action:@selector(selectAll:) keyEquivalent:@"a"];
+    [editMenu addItemWithTitle:NSLocalizedString(@"Couper", @"menu") action:@selector(cut:) keyEquivalent:@"x"];
+    [editMenu addItemWithTitle:NSLocalizedString(@"Copier", @"menu") action:@selector(copy:) keyEquivalent:@"c"];
+    [editMenu addItemWithTitle:NSLocalizedString(@"Coller", @"menu") action:@selector(paste:) keyEquivalent:@"v"];
+    [editMenu addItemWithTitle:NSLocalizedString(@"Tout sélectionner", @"menu") action:@selector(selectAll:) keyEquivalent:@"a"];
     [editMenu addItem:[NSMenuItem separatorItem]];
-    [editMenu addItemWithTitle:@"Rechercher une personne…" action:@selector(findPerson:) keyEquivalent:@"f"];
-    [mainMenu addItemWithTitle:@"Édition" action:nil keyEquivalent:@""].submenu = editMenu;
+    [editMenu addItemWithTitle:NSLocalizedString(@"Rechercher une personne…", @"menu") action:@selector(findPerson:) keyEquivalent:@"f"];
+    [mainMenu addItemWithTitle:NSLocalizedString(@"Édition", @"menu") action:nil keyEquivalent:@""].submenu = editMenu;
 
-    NSMenu *personMenu = [[NSMenu alloc] initWithTitle:@"Personne"];
-    NSMenuItem *newPerson = [personMenu addItemWithTitle:@"Nouvelle personne…" action:@selector(newPerson:) keyEquivalent:@"n"];
+    NSMenu *personMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Personne", @"menu")];
+    NSMenuItem *newPerson = [personMenu addItemWithTitle:NSLocalizedString(@"Nouvelle personne…", @"menu") action:@selector(newPerson:) keyEquivalent:@"n"];
     newPerson.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
-    [personMenu addItemWithTitle:@"Modifier la personne…" action:@selector(editPerson:) keyEquivalent:@"e"];
+    [personMenu addItemWithTitle:NSLocalizedString(@"Modifier la personne…", @"menu") action:@selector(editPerson:) keyEquivalent:@"e"];
     [personMenu addItem:[NSMenuItem separatorItem]];
-    [personMenu addItemWithTitle:@"Ajouter le père…" action:@selector(addFather:) keyEquivalent:@""];
-    [personMenu addItemWithTitle:@"Ajouter la mère…" action:@selector(addMother:) keyEquivalent:@""];
-    [personMenu addItemWithTitle:@"Ajouter un conjoint…" action:@selector(addSpouse:) keyEquivalent:@""];
-    [personMenu addItemWithTitle:@"Ajouter un enfant…" action:@selector(addChild:) keyEquivalent:@""];
-    [personMenu addItemWithTitle:@"Ajouter un frère ou une sœur…" action:@selector(addSibling:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:NSLocalizedString(@"Ajouter le père…", @"menu") action:@selector(addFather:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:NSLocalizedString(@"Ajouter la mère…", @"menu") action:@selector(addMother:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:NSLocalizedString(@"Ajouter un conjoint…", @"menu") action:@selector(addSpouse:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:NSLocalizedString(@"Ajouter un enfant…", @"menu") action:@selector(addChild:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:NSLocalizedString(@"Ajouter un frère ou une sœur…", @"menu") action:@selector(addSibling:) keyEquivalent:@""];
     [personMenu addItem:[NSMenuItem separatorItem]];
-    NSMenuItem *addFact = [personMenu addItemWithTitle:@"Ajouter un fait…" action:NSSelectorFromString(@"addFact:") keyEquivalent:@"f"];
+    NSMenuItem *addFact = [personMenu addItemWithTitle:NSLocalizedString(@"Ajouter un fait…", @"menu") action:NSSelectorFromString(@"addFact:") keyEquivalent:@"f"];
     addFact.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
     [personMenu addItem:[NSMenuItem separatorItem]];
-    [personMenu addItemWithTitle:@"Définir comme personne de référence" action:@selector(setHomePerson:) keyEquivalent:@""];
+    [personMenu addItemWithTitle:NSLocalizedString(@"Définir comme personne de référence", @"menu") action:@selector(setHomePerson:) keyEquivalent:@""];
     [personMenu addItem:[NSMenuItem separatorItem]];
-    NSMenuItem *deletePerson = [personMenu addItemWithTitle:@"Supprimer la personne…" action:@selector(deletePerson:) keyEquivalent:@"\b"];
+    NSMenuItem *deletePerson = [personMenu addItemWithTitle:NSLocalizedString(@"Supprimer la personne…", @"menu") action:@selector(deletePerson:) keyEquivalent:@"\b"];
     deletePerson.keyEquivalentModifierMask = NSEventModifierFlagCommand;
-    [mainMenu addItemWithTitle:@"Personne" action:nil keyEquivalent:@""].submenu = personMenu;
+    [mainMenu addItemWithTitle:NSLocalizedString(@"Personne", @"menu") action:nil keyEquivalent:@""].submenu = personMenu;
 
-    NSMenu *viewMenu = [[NSMenu alloc] initWithTitle:@"Présentation"];
-    NSArray *panes = @[@"Arbre", @"Roue", @"Liste", @"Carte", @"Sources"];
+    NSMenu *viewMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Présentation", @"menu")];
+    NSArray *panes = @[NSLocalizedString(@"Arbre", @"vue"), NSLocalizedString(@"Roue", @"vue"), NSLocalizedString(@"Liste", @"vue"), NSLocalizedString(@"Carte", @"vue"), NSLocalizedString(@"Sources", @"vue")];
     for (NSUInteger i = 0; i < panes.count; i++) {
         NSMenuItem *item = [viewMenu addItemWithTitle:panes[i] action:@selector(selectLeftPane:)
                                         keyEquivalent:[NSString stringWithFormat:@"%lu", (unsigned long)i + 1]];
         item.tag = (NSInteger)i;
     }
     [viewMenu addItem:[NSMenuItem separatorItem]];
-    NSMenuItem *fullScreen = [viewMenu addItemWithTitle:@"Plein écran" action:@selector(toggleFullScreen:) keyEquivalent:@"f"];
+    [viewMenu addItemWithTitle:NSLocalizedString(@"Agrandir", @"menu") action:NSSelectorFromString(@"zoomIn:") keyEquivalent:@"+"];
+    [viewMenu addItemWithTitle:NSLocalizedString(@"Réduire", @"menu") action:NSSelectorFromString(@"zoomOut:") keyEquivalent:@"-"];
+    [viewMenu addItemWithTitle:NSLocalizedString(@"Taille ajustée", @"menu") action:NSSelectorFromString(@"resetZoom:") keyEquivalent:@"0"];
+    [viewMenu addItem:[NSMenuItem separatorItem]];
+    NSMenuItem *toolbar = [viewMenu addItemWithTitle:NSLocalizedString(@"Masquer la barre d'outils", @"menu") action:@selector(toggleToolbarShown:) keyEquivalent:@"t"];
+    toolbar.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
+    NSMenuItem *fullScreen = [viewMenu addItemWithTitle:NSLocalizedString(@"Plein écran", @"menu") action:@selector(toggleFullScreen:) keyEquivalent:@"f"];
     fullScreen.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagControl;
-    [mainMenu addItemWithTitle:@"Présentation" action:nil keyEquivalent:@""].submenu = viewMenu;
+    [mainMenu addItemWithTitle:NSLocalizedString(@"Présentation", @"menu") action:nil keyEquivalent:@""].submenu = viewMenu;
 
-    NSMenu *goMenu = [[NSMenu alloc] initWithTitle:@"Aller"];
-    [goMenu addItemWithTitle:@"Précédent" action:@selector(goBack:) keyEquivalent:@"["];
-    [goMenu addItemWithTitle:@"Suivant" action:@selector(goForward:) keyEquivalent:@"]"];
+    NSMenu *goMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Aller", @"menu")];
+    [goMenu addItemWithTitle:NSLocalizedString(@"Précédent", @"menu") action:@selector(goBack:) keyEquivalent:@"["];
+    [goMenu addItemWithTitle:NSLocalizedString(@"Suivant", @"menu") action:@selector(goForward:) keyEquivalent:@"]"];
     [goMenu addItem:[NSMenuItem separatorItem]];
-    NSMenuItem *home = [goMenu addItemWithTitle:@"Personne de référence" action:@selector(goHome:) keyEquivalent:@"h"];
+    NSMenuItem *home = [goMenu addItemWithTitle:NSLocalizedString(@"Personne de référence", @"menu") action:@selector(goHome:) keyEquivalent:@"h"];
     home.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
-    [mainMenu addItemWithTitle:@"Aller" action:nil keyEquivalent:@""].submenu = goMenu;
+    [mainMenu addItemWithTitle:NSLocalizedString(@"Aller", @"menu") action:nil keyEquivalent:@""].submenu = goMenu;
 
-    NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:@"Fenêtre"];
-    [windowMenu addItemWithTitle:@"Placer dans le Dock" action:@selector(performMiniaturize:) keyEquivalent:@"m"];
-    [windowMenu addItemWithTitle:@"Réduire/agrandir" action:@selector(performZoom:) keyEquivalent:@""];
-    [mainMenu addItemWithTitle:@"Fenêtre" action:nil keyEquivalent:@""].submenu = windowMenu;
+    NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Fenêtre", @"menu")];
+    [windowMenu addItemWithTitle:NSLocalizedString(@"Placer dans le Dock", @"menu") action:@selector(performMiniaturize:) keyEquivalent:@"m"];
+    [windowMenu addItemWithTitle:NSLocalizedString(@"Réduire/agrandir", @"menu") action:@selector(performZoom:) keyEquivalent:@""];
+    [windowMenu addItem:[NSMenuItem separatorItem]];
+    [windowMenu addItemWithTitle:NSLocalizedString(@"Tout ramener au premier plan", @"menu") action:@selector(arrangeInFront:) keyEquivalent:@""];
+    [mainMenu addItemWithTitle:NSLocalizedString(@"Fenêtre", @"menu") action:nil keyEquivalent:@""].submenu = windowMenu;
     NSApp.windowsMenu = windowMenu;
 
+    NSMenu *helpMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Aide", @"menu")];
+    [helpMenu addItemWithTitle:[NSString stringWithFormat:NSLocalizedString(@"Aide %@", @"menu"), appName] action:@selector(showHelp:) keyEquivalent:@"?"].target = self;
+    [helpMenu addItemWithTitle:NSLocalizedString(@"Site de Gramps", @"menu") action:@selector(showGrampsSite:) keyEquivalent:@""].target = self;
+    [mainMenu addItemWithTitle:NSLocalizedString(@"Aide", @"menu") action:nil keyEquivalent:@""].submenu = helpMenu;
+    NSApp.helpMenu = helpMenu;
+
     return mainMenu;
+}
+
+#pragma mark - Aide
+
+- (IBAction)showHelp:(id)sender
+{
+    [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"https://github.com/banyanshade-software/McGen#readme"]];
+}
+
+- (IBAction)showGrampsSite:(id)sender
+{
+    [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"https://gramps-project.org"]];
 }
 
 #pragma mark - À propos

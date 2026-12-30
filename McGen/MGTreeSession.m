@@ -9,11 +9,16 @@
 
 static NSString *const MGLastActivePersonKeyPrefix = @"MGLastActivePerson.";
 NSNotificationName const MGTreeSessionDidReloadNotification = @"MGTreeSessionDidReloadNotification";
+NSNotificationName const MGTreeSessionDidBecomeReadOnlyNotification = @"MGTreeSessionDidBecomeReadOnlyNotification";
+NSString *const MGReadOnlyReasonKey = @"reason";
+NSString *const MGExternalChangeKey = @"external";
 NSNotificationName const MGGrampsPreferencesDidChangeNotification = @"MGGrampsPreferencesDidChangeNotification";
 
 @implementation MGTreeSession {
     NSDictionary<NSString *, MGPersonSummary *> *_summariesByHandle;
     BOOL _cloudWriteConfirmed;
+    NSTimer *_monitorTimer;
+    BOOL _checking;
 }
 
 - (instancetype)initWithDatabase:(MGGrampsDatabase *)database lock:(MGGrampsLock *)lock isCloud:(BOOL)isCloud
@@ -60,7 +65,92 @@ NSNotificationName const MGGrampsPreferencesDidChangeNotification = @"MGGrampsPr
 
 - (void)dealloc
 {
+    [_monitorTimer invalidate];
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
+#pragma mark - Surveillance
+
+- (void)startMonitoring
+{
+    if (_monitorTimer) return;
+    __weak typeof(self) weakSelf = self;
+    _monitorTimer = [NSTimer scheduledTimerWithTimeInterval:2 repeats:YES block:^(NSTimer *t) { [weakSelf checkExternalChanges]; }];
+    _monitorTimer.tolerance = 0.5;
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(applicationDidBecomeActive:)
+                                                 name:NSApplicationDidBecomeActiveNotification object:nil];
+}
+
+- (void)applicationDidBecomeActive:(NSNotification *)note { [self checkExternalChanges]; }
+
+- (void)checkExternalChanges
+{
+    if (_checking || !self.database) return;
+    _checking = YES;
+    BOOL lockLost = self.editSession && self.lock && !self.lock.isIntact;
+    BOOL changed = [self.database hasExternalChanges];
+    if (lockLost || (changed && self.editSession)) {
+        NSString *reason;
+        if (lockLost) {
+            NSString *owner = [MGGrampsLock lockOwnerForDirectory:self.database.directoryURL];
+            reason = owner ? [NSString stringWithFormat:@"Un autre programme (%@) a forcé le verrou de la base : il l'a sans doute ouverte pour la modifier.", owner]
+                           : @"Le verrou de la base a été retiré par un autre programme.";
+        } else {
+            reason = @"La base a été modifiée par un autre programme (Gramps, ou une version arrivée d'un autre Mac par iCloud).";
+        }
+        [self becomeReadOnly:reason];
+    }
+    if (changed) {
+        NSError *error = nil;
+        if ([self.database reloadAfterExternalChange:&error]) {
+            [self.database reloadTreeName];
+            [self loadIndexes];
+            NSString *current = self.history.current;
+            if (current && !_summariesByHandle[current]) [self.history goTo:[self initialPersonHandle]];
+            [[NSNotificationCenter defaultCenter] postNotificationName:MGTreeSessionDidReloadNotification object:self
+                                                              userInfo:@{MGExternalChangeKey: @YES}];
+        } else {
+            NSLog(@"McGen : relecture de la base impossible : %@", error);
+        }
+    }
+    _checking = NO;
+}
+
+- (BOOL)canResumeEditing
+{
+    return !self.editSession && self.readOnlyReason && !self.database.readOnly
+        && ![MGGrampsLock lockOwnerForDirectory:self.database.directoryURL];
+}
+
+- (BOOL)resumeEditing:(NSError **)error
+{
+    if (!self.canResumeEditing) return NO;
+    MGGrampsLock *lock = [[MGGrampsLock alloc] initWithDirectoryURL:self.database.directoryURL];
+    if (![lock acquireForcing:NO error:error]) return NO;
+    _lock = lock;
+    // Relire d'abord ce que l'autre programme a écrit.
+    if (self.database.hasExternalChanges) {
+        [self.database reloadAfterExternalChange:NULL];
+        [self.database reloadTreeName];
+        [self loadIndexes];
+    }
+    _editSession = [[MGEditSession alloc] initWithDatabase:self.database config:[MGGrampsConfig defaultConfig] coordinated:self.isCloud];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(databaseDidChange:)
+                                                 name:MGDatabaseDidChangeNotification object:_editSession];
+    _readOnlyReason = nil;
+    [[NSNotificationCenter defaultCenter] postNotificationName:MGTreeSessionDidReloadNotification object:self userInfo:@{MGExternalChangeKey: @YES}];
+    return YES;
+}
+
+- (void)becomeReadOnly:(NSString *)reason
+{
+    if (!self.editSession) return;
+    [self.editSession.undoManager removeAllActions];
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:MGDatabaseDidChangeNotification object:_editSession];
+    _editSession = nil;
+    _readOnlyReason = [reason copy];
+    [[NSNotificationCenter defaultCenter] postNotificationName:MGTreeSessionDidBecomeReadOnlyNotification object:self
+                                                      userInfo:@{MGReadOnlyReasonKey: reason}];
 }
 
 - (BOOL)isEditable { return self.editSession != nil; }
@@ -160,6 +250,8 @@ NSNotificationName const MGGrampsPreferencesDidChangeNotification = @"MGGrampsPr
 
 - (void)close
 {
+    [_monitorTimer invalidate];
+    _monitorTimer = nil;
     [self rememberActivePerson];
     [self.lock releaseLock];
     [self.database close];

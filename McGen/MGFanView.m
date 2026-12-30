@@ -4,6 +4,7 @@
 //
 
 #import "MGFanView.h"
+#import "MGPersonAccessibilityElement.h"
 #import "MGPersonColors.h"
 #import <QuartzCore/QuartzCore.h>
 
@@ -268,4 +269,55 @@
     if (s && self.personChosen) self.personChosen(s.handle);
 }
 
+#pragma mark - Accessibilité
+
+- (BOOL)isAccessibilityElement { return YES; }
+- (NSAccessibilityRole)accessibilityRole { return NSAccessibilityGroupRole; }
+- (NSString *)accessibilityLabel { return self.showsDescendants ? @"Roue des descendants" : @"Roue des ancêtres"; }
+
++ (NSString *)relationOfSector:(MGFanSector *)s descendants:(BOOL)descendants
+{
+    if (descendants) {
+        if (s.generation == 1) return @"enfant";
+        if (s.generation == 2) return @"petit-enfant";
+        return [NSString stringWithFormat:@"descendant, génération %ld", (long)s.generation];
+    }
+    if (s.generation == 1) return [s.key isEqualToString:@"F"] ? @"père" : @"mère";
+    BOOL male = [s.key hasSuffix:@"F"];
+    NSString *line = [s.key hasPrefix:@"F"] ? @"paternel" : @"maternel";
+    if (s.generation == 2) return [NSString stringWithFormat:@"%@ %@%@", male ? @"grand-père" : @"grand-mère", line, male ? @"" : @"le"];
+    return [NSString stringWithFormat:@"ancêtre, génération %ld, côté %@", (long)s.generation, line];
+}
+
+- (NSArray *)accessibilityChildren
+{
+    MGFanLayoutResult *r = self.currentLayout;
+    if (!r) return @[];
+    NSMutableArray *children = [NSMutableArray array];
+    __weak typeof(self) weakSelf = self;
+    void (^press)(NSString *) = ^(NSString *h) { if (weakSelf.personChosen) weakSelf.personChosen(h); };
+    NSPoint c = self.center;
+    // Personne au centre.
+    MGPersonSummary *root = [self.session summaryForHandle:r.rootHandle];
+    NSRect rootFrame = NSMakeRect(c.x - r.rootRadius, c.y - r.rootRadius, 2 * r.rootRadius, 2 * r.rootRadius);
+    [children addObject:[MGPersonAccessibilityElement elementWithHandle:r.rootHandle
+        label:[NSString stringWithFormat:@"%@, personne active", [MGTreeSession displayNameForSummary:root]]
+        frameInView:rootFrame parent:self press:press]];
+    for (MGFanSector *s in r.sectors) {
+        if (s.arcLength < 4) continue;
+        CGFloat mid = (s.startAngle + s.endAngle) / 2, rad = (s.innerRadius + s.outerRadius) / 2;
+        CGFloat w = MAX(8, MIN(s.arcLength, s.outerRadius - s.innerRadius));
+        NSRect f = NSMakeRect(c.x + sin(mid) * rad - w / 2, c.y - cos(mid) * rad - w / 2, w, w);
+        MGPersonSummary *p = [self.session summaryForHandle:s.handle];
+        NSString *life = [MGTreeSession lifeSpanForSummary:p];
+        NSMutableArray *parts = [NSMutableArray arrayWithObject:[MGTreeSession displayNameForSummary:p]];
+        if (life.length) [parts addObject:life];
+        [parts addObject:[MGFanView relationOfSector:s descendants:self.showsDescendants]];
+        [children addObject:[MGPersonAccessibilityElement elementWithHandle:s.handle label:[parts componentsJoinedByString:@", "]
+                                                                frameInView:f parent:self press:press]];
+    }
+    return children;
+}
+
 @end
+
