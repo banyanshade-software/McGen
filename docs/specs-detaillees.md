@@ -463,7 +463,7 @@ Règles de collecte :
 - Nombre de générations limité de sorte que la largeur angulaire d'un secteur reste ≥ la taille minimale lisible (texte ≥ 7 pt, orienté radialement au-delà de la 4ᵉ génération) ; plafond 8 **[Défaut]**.
 - Couleurs : par branche (paternelle / maternelle) ou par sexe **[Défaut : sexe]**.
 - Clic sur un secteur → `goToPerson:` ; animation de rotation et de redistribution des secteurs.
-- Roue des descendants : V1.
+- Roue des descendants : V1. [fait en L1.6] Choix « Ancêtres | Descendants » en haut de la roue (mémorisé). Anneau `g` = descendants de la génération `g`, enfants de toutes les unions dans l'ordre de Gramps ; l'angle d'une personne est proportionnel au nombre de feuilles de sa descendance affichée ; une personne déjà placée (mariage entre cousins) n'est pas répétée ; trait extérieur si la descendance continue au-delà ; nombre de générations ajusté comme pour les ancêtres (arc et épaisseur minimales).
 - [fait en L0.7] Père à gauche, mère à droite (comme l'arbre). Comme pour l'arbre, la roue va au-delà du texte lisible : texte le long de l'anneau pour les secteurs larges, selon le rayon ensuite, puis secteurs colorés seuls (infobulle au survol) tant qu'ils restent visibles (arc ≥ 1,2 pt, anneau ≥ 4 pt), jusqu'à 16 générations. Transition : fondu enchaîné.
 
 ### 6.7 Vue Liste (`MGPersonListView`)
@@ -479,6 +479,12 @@ Règles de collecte :
 - Regroupement natif (`clusteringIdentifier`).
 - Filtres : toute la base | ancêtres de la personne active | descendants | ancêtres et descendants | étiquette(s) ; option « personne active seulement ».
 - Clic sur une annotation → popover listant les événements (date, type, personnes cliquables).
+- [fait en L1.6] `MGMapViewController` (cœur : `MGMapIndex`) :
+  - Événements placés de la base, avec leurs personnes : rôle principal (ou non précisé) ; pour un événement familial, le père et la mère. Regroupés par lieu localisé (`MGPlaceLocator`) ; les événements dont le lieu n'a de coordonnées ni lui ni ses lieux englobants sont comptés dans la ligne d'état (« 53 sans coordonnées »).
+  - Filtre de personnes : toute la base, la personne active, ses ancêtres, ses descendants (toutes unions), ancêtres et descendants, ou une étiquette ; il suit la personne active. Filtre de catégories : naissances (et baptêmes), unions (événements familiaux), décès (et inhumations), résidences (et recensements), autres. Choix mémorisés.
+  - Repère coloré selon la catégorie la plus fréquente du lieu, pâle pour une position approximative, avec le nombre d'événements ; regroupement MapKit (`clusteringIdentifier`). Clic sur un groupe étendu : zoom ; sur un groupe serré ou un lieu : popover (lieux, puis événements par date ; personnes cliquables).
+  - Cadrage sur les lieux affichés (2 % des points extrêmes écartés) quand le filtre ou la personne change.
+  - Clic sur la petite carte de la fiche : vue Carte sur la personne active.
 
 ### 6.9 Fiche personne (`MGPersonSheetView`)
 

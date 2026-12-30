@@ -66,6 +66,17 @@ NS_ASSUME_NONNULL_BEGIN
 /// Profondeur connue de l'ascendance (plafonnée à maxGenerations).
 - (NSInteger)knownDepthOf:(NSString *)handle;
 
+#pragma mark Roue des descendants
+
+/// Roue des descendants : anneau g = descendants de la génération g (enfants de toutes les
+/// unions, dans l'ordre de Gramps). L'angle d'une personne est proportionnel au nombre de feuilles
+/// de sa descendance affichée ; une personne déjà placée (mariage entre descendants) n'est pas
+/// répétée. hasHiddenAncestors indique alors une descendance au-delà du dernier anneau.
+/// Clés : « D » puis les rangs des enfants (« D0.2 »).
+- (MGFanLayoutResult *)descendantLayoutForRoot:(NSString *)handle generations:(NSInteger)generations radius:(CGFloat)radius;
+- (MGFanLayoutResult *)descendantLayoutForRoot:(NSString *)handle fittingRadius:(CGFloat)radius;
+- (NSInteger)knownDescendantDepthOf:(NSString *)handle;
+
 @end
 
 NS_ASSUME_NONNULL_END

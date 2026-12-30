@@ -16,6 +16,7 @@
 #import "MGFamilyGraph.h"
 #import "MGPlaceLocator.h"
 #import "MGMapRegions.h"
+#import "MGMapIndex.h"
 #import "MGEditSession.h"
 #import "MGEditActions.h"
 
@@ -60,6 +61,8 @@ extern NSNotificationName const MGGrampsPreferencesDidChangeNotification;
 @property (nonatomic, readonly) MGPlaceLocator *placeLocator;
 /// Régions de la base pour la zone de la petite carte (calculées à la première demande).
 @property (nonatomic, readonly) MGMapRegions *mapRegions;
+/// Événements placés (vue Carte ; lus à la première demande, relus après une modification).
+@property (nonatomic, readonly) MGMapIndex *mapIndex;
 /// Graphe familial (arbre, roue).
 @property (nonatomic, readonly) MGFamilyGraph *familyGraph;
 /// Index des personnes (groupes par patronyme, recherche).

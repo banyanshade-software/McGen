@@ -53,6 +53,15 @@
     [self relayout];
 }
 
+- (void)setShowsDescendants:(BOOL)showsDescendants
+{
+    if (_showsDescendants == showsDescendants) return;
+    _showsDescendants = showsDescendants;
+    if (self.window && ![NSWorkspace sharedWorkspace].accessibilityDisplayShouldReduceMotion && self.currentLayout)
+        [self animateTransitionFrom:self.currentLayout toHandle:self.rootHandle];
+    [self relayout];
+}
+
 - (void)reloadData
 {
     self.layoutEngine = [[MGFanLayout alloc] initWithGraph:self.session.familyGraph metrics:self.layoutEngine.metrics];
@@ -62,7 +71,9 @@
 - (void)relayout
 {
     self.laidOutSize = self.bounds.size;
-    self.currentLayout = self.rootHandle ? [self.layoutEngine layoutForRoot:self.rootHandle fittingRadius:self.radius] : nil;
+    if (!self.rootHandle) self.currentLayout = nil;
+    else if (self.showsDescendants) self.currentLayout = [self.layoutEngine descendantLayoutForRoot:self.rootHandle fittingRadius:self.radius];
+    else self.currentLayout = [self.layoutEngine layoutForRoot:self.rootHandle fittingRadius:self.radius];
     self.hovered = nil;
     self.needsDisplay = YES;
 }

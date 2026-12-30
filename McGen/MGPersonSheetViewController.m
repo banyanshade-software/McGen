@@ -274,6 +274,8 @@ static NSString *const MGLinkScheme = @"mcgen";
     } else if ([url.host isEqualToString:@"act"] && arg.length) {
         NSInteger i = arg.integerValue;
         if (i >= 0 && i < (NSInteger)self.actReferences.count) [self openViewerForAct:self.actReferences[i]];
+    } else if ([url.host isEqualToString:@"map"] && arg.length) {
+        if (self.mapRequested) self.mapRequested(arg);
     } else if ([url.host isEqualToString:@"edit"] && arg.length) {
         if (self.editRequested) self.editRequested(arg);
     } else if ([url.host isEqualToString:@"toggle"] && arg.length) {
@@ -898,7 +900,9 @@ static MGMapPinKind PinKind(MGFact *fact)
         [tip addObject:[NSString stringWithFormat:@"%@ — %@%@", pin[@"title"], [pin[@"facts"] componentsJoinedByString:@", "],
                         loc.approximate ? @" (position approximative)" : @""]];
     }
+    [tip addObject:@"Cliquer pour ouvrir la carte"];
     [a addAttribute:NSToolTipAttributeName value:[tip componentsJoinedByString:@"\n"] range:NSMakeRange(0, a.length)];
+    [a addAttribute:NSLinkAttributeName value:[NSURL URLWithString:[NSString stringWithFormat:@"%@://map/%@", MGLinkScheme, person.handle]] range:NSMakeRange(0, a.length)];
     [_text appendAttributedString:a];
     NSMutableParagraphStyle *imageStyle = [cellStyle mutableCopy];
     imageStyle.paragraphSpacing = 3;

@@ -27,6 +27,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL editable;
 /// Demande d'édition : « modifier », « pere », « mere », « conjoint », « enfant:<famille> », « fratrie ».
 @property (nonatomic, copy, nullable) void (^editRequested)(NSString *request);
+/// Clic sur la petite carte : vue Carte de la personne.
+@property (nonatomic, copy, nullable) void (^mapRequested)(NSString *handle);
 
 /// Texte affiché (pour les tests et l'accessibilité).
 @property (nonatomic, readonly) NSAttributedString *renderedText;

@@ -157,6 +157,124 @@
     return result;
 }
 
+#pragma mark Descendants
+
+static NSInteger WeightOf(NSString *key, NSDictionary<NSString *, NSArray *> *kids, NSMutableDictionary<NSString *, NSNumber *> *weight)
+{
+    if (weight[key]) return weight[key].integerValue;
+    NSInteger sum = 0;
+    for (NSString *k in kids[key]) sum += WeightOf(k, kids, weight);
+    weight[key] = @(MAX(1, sum));
+    return MAX(1, sum);
+}
+
+- (NSArray<NSString *> *)childrenOf:(NSString *)handle
+{
+    NSMutableArray *children = [NSMutableArray array];
+    for (MGGraphUnion *u in [_graph unionsOf:handle])
+        for (NSString *c in u.childHandles) if (![children containsObject:c]) [children addObject:c];
+    return children;
+}
+
+- (NSInteger)knownDescendantDepthOf:(NSString *)handle
+{
+    NSMutableSet *seen = [NSMutableSet setWithObject:handle];
+    NSArray *level = @[handle];
+    NSInteger d = 0;
+    while (level.count && d < self.metrics.maxGenerations) {
+        NSMutableArray *next = [NSMutableArray array];
+        for (NSString *h in level)
+            for (NSString *c in [self childrenOf:h]) if (![seen containsObject:c]) { [seen addObject:c]; [next addObject:c]; }
+        if (!next.count) break;
+        d++;
+        level = next;
+    }
+    return d;
+}
+
+- (MGFanLayoutResult *)descendantLayoutForRoot:(NSString *)handle generations:(NSInteger)generations radius:(CGFloat)radius
+{
+    NSInteger G = MAX(0, MIN(generations, self.metrics.maxGenerations));
+    MGFanLayoutResult *result = [[MGFanLayoutResult alloc] init];
+    result.rootHandle = handle;
+    result.generations = G;
+    NSArray<NSNumber *> *radii = G ? [self radiiForGenerations:G radius:radius] : @[@(radius)];
+    result.radii = radii;
+    result.rootRadius = radii[0].doubleValue;
+
+    // Arbre des descendants affichés (chaque personne une seule fois, au premier passage en largeur).
+    NSMutableSet *placed = [NSMutableSet setWithObject:handle];
+    NSMutableDictionary<NSString *, NSArray *> *kids = [NSMutableDictionary dictionary];   // clé → @[clé enfant…]
+    NSMutableDictionary<NSString *, NSString *> *who = [NSMutableDictionary dictionaryWithObject:handle forKey:@"D"];
+    NSMutableArray *level = [NSMutableArray arrayWithObject:@"D"];
+    for (NSInteger g = 1; g <= G; g++) {
+        NSMutableArray *next = [NSMutableArray array];
+        for (NSString *key in level) {
+            NSMutableArray *ck = [NSMutableArray array];
+            NSInteger i = 0;
+            for (NSString *c in [self childrenOf:who[key]]) {
+                if ([placed containsObject:c]) continue;
+                [placed addObject:c];
+                NSString *k = [key isEqualToString:@"D"] ? [NSString stringWithFormat:@"D%ld", (long)i] : [NSString stringWithFormat:@"%@.%ld", key, (long)i];
+                i++;
+                who[k] = c;
+                [ck addObject:k];
+                [next addObject:k];
+            }
+            kids[key] = ck;
+        }
+        level = next;
+    }
+    // Poids : nombre de feuilles affichées (1 pour une personne sans enfant affiché).
+    NSMutableDictionary<NSString *, NSNumber *> *weight = [NSMutableDictionary dictionary];
+    WeightOf(@"D", kids, weight);
+    NSMutableArray *sectors = [NSMutableArray array];
+    NSMutableArray *queue = [NSMutableArray arrayWithObject:@[@"D", @(-M_PI), @(M_PI), @0]];
+    for (NSUInteger qi = 0; qi < queue.count; qi++) {
+        NSArray *item = queue[qi];
+        NSString *key = item[0];
+        CGFloat a0 = [item[1] doubleValue], a1 = [item[2] doubleValue];
+        NSInteger g = [item[3] integerValue];
+        NSInteger total = 0;
+        for (NSString *k in kids[key]) total += weight[k].integerValue;
+        CGFloat a = a0;
+        for (NSString *k in kids[key]) {
+            CGFloat span = (a1 - a0) * weight[k].doubleValue / MAX(1, total);
+            MGFanSector *s = [[MGFanSector alloc] init];
+            s.handle = who[k];
+            s.generation = g + 1;
+            s.key = k;
+            s.startAngle = a;
+            s.endAngle = a + span;
+            s.innerRadius = radii[g].doubleValue;
+            s.outerRadius = radii[g + 1].doubleValue;
+            BOOL more = NO;
+            if (g + 1 == G) for (NSString *c in [self childrenOf:s.handle]) if (![placed containsObject:c]) { more = YES; break; }
+            s.hasHiddenAncestors = more;
+            [sectors addObject:s];
+            [queue addObject:@[k, @(s.startAngle), @(s.endAngle), @(g + 1)]];
+            a += span;
+        }
+    }
+    result.sectors = sectors;
+    return result;
+}
+
+- (MGFanLayoutResult *)descendantLayoutForRoot:(NSString *)handle fittingRadius:(CGFloat)radius
+{
+    NSInteger depth = [self knownDescendantDepthOf:handle];
+    MGFanLayoutResult *best = [self descendantLayoutForRoot:handle generations:MIN(depth, 1) radius:radius];
+    for (NSInteger g = 2; g <= depth; g++) {
+        MGFanLayoutResult *cand = [self descendantLayoutForRoot:handle generations:g radius:radius];
+        CGFloat inner = [cand innerRadiusOfGeneration:g], outer = [cand outerRadiusOfGeneration:g];
+        BOOL ok = outer - inner >= self.metrics.minRingWidth - 0.01;
+        for (MGFanSector *s in cand.sectors) if (s.generation == g && s.arcLength < self.metrics.minArc - 0.01) { ok = NO; break; }
+        if (!ok) break;
+        best = cand;
+    }
+    return best;
+}
+
 /// Tous les secteurs de la dernière génération sont visibles (arc et épaisseur minimales).
 - (BOOL)isVisible:(MGFanLayoutResult *)r
 {

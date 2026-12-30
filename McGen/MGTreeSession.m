@@ -48,6 +48,7 @@ NSNotificationName const MGGrampsPreferencesDidChangeNotification = @"MGGrampsPr
     _factService = [[MGFactService alloc] initWithDatabase:database];
     _placeLocator = [[MGPlaceLocator alloc] initWithDatabase:database];
     _mapRegions = nil;
+    _mapIndex = nil;
     NSArray<MGPersonSummary *> *summaries = [database personSummaries];
     NSMutableDictionary *byHandle = [NSMutableDictionary dictionaryWithCapacity:summaries.count];
     for (MGPersonSummary *s in summaries) byHandle[s.handle] = s;
@@ -118,6 +119,13 @@ NSNotificationName const MGGrampsPreferencesDidChangeNotification = @"MGGrampsPr
 }
 
 @synthesize mapRegions = _mapRegions;
+@synthesize mapIndex = _mapIndex;
+
+- (MGMapIndex *)mapIndex
+{
+    if (!_mapIndex) _mapIndex = [[MGMapIndex alloc] initWithDatabase:self.database locator:self.placeLocator];
+    return _mapIndex;
+}
 
 - (MGMapRegions *)mapRegions
 {

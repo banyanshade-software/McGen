@@ -25,6 +25,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) void (^personChosen)(NSString *handle);
 /// Recharge le graphe familial (après une modification de la base) et redessine.
 - (void)reloadData;
+/// Roue des descendants (sinon des ancêtres).
+@property (nonatomic) BOOL showsDescendants;
 @property (nonatomic, copy, nullable) NSString *_Nullable (^tooltipProvider)(NSString *handle);
 
 @end

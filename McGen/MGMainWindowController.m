@@ -10,6 +10,7 @@
 #import "MGFactActions.h"
 #import "MGRelativePickerController.h"
 #import "MGFanViewController.h"
+#import "MGMapViewController.h"
 #import "MGPersonListViewController.h"
 #import "MGPersonSheetViewController.h"
 #import "MGObjectListViewController.h"
@@ -26,38 +27,6 @@ static NSToolbarItemIdentifier const MGToolbarSplit = @"split";
 static NSString *const MGLeftPaneDefaultsKey = @"MGLeftPaneTab";
 static void *MGHistoryContext = &MGHistoryContext;
 
-#pragma mark - Vue provisoire des onglets non encore réalisés
-
-@interface MGPlaceholderViewController : NSViewController
-- (instancetype)initWithText:(NSString *)text;
-@end
-
-@implementation MGPlaceholderViewController {
-    NSString *_text;
-}
-- (instancetype)initWithText:(NSString *)text
-{
-    self = [super initWithNibName:nil bundle:nil];
-    if (self) _text = text;
-    return self;
-}
-- (void)loadView
-{
-    NSView *v = [[NSView alloc] init];
-    NSTextField *l = [NSTextField wrappingLabelWithString:_text];
-    l.alignment = NSTextAlignmentCenter;
-    l.textColor = [NSColor secondaryLabelColor];
-    l.translatesAutoresizingMaskIntoConstraints = NO;
-    [v addSubview:l];
-    [NSLayoutConstraint activateConstraints:@[
-        [l.centerXAnchor constraintEqualToAnchor:v.centerXAnchor],
-        [l.centerYAnchor constraintEqualToAnchor:v.centerYAnchor],
-        [l.widthAnchor constraintLessThanOrEqualToAnchor:v.widthAnchor constant:-40],
-    ]];
-    self.view = v;
-}
-@end
-
 #pragma mark - Fenêtre principale
 
 @interface MGMainWindowController () <NSToolbarDelegate, NSWindowDelegate, NSMenuItemValidation>
@@ -66,6 +35,7 @@ static void *MGHistoryContext = &MGHistoryContext;
 @property (nonatomic, strong) NSTabViewController *leftTabs;
 @property (nonatomic, strong) MGTreeViewController *treeController;
 @property (nonatomic, strong) MGFanViewController *fanController;
+@property (nonatomic, strong) MGMapViewController *mapController;
 /// Feuille d'édition ouverte (gardée en vie pendant son affichage).
 @property (nonatomic, strong, nullable) NSWindowController *activeSheet;
 /// Panneau de droite : la fiche, ou l'éditeur en mode édition.
@@ -137,6 +107,13 @@ static void *MGHistoryContext = &MGHistoryContext;
     self.listController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
     self.sheetController = [[MGPersonSheetViewController alloc] initWithSession:self.session];
     self.sheetController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
+    self.mapController = [[MGMapViewController alloc] initWithSession:self.session];
+    self.mapController.personChosen = ^(NSString *handle) { [weakSelf goToPerson:handle]; };
+    self.sheetController.mapRequested = ^(NSString *handle) {
+        [weakSelf goToPerson:handle];
+        weakSelf.mapController.scope = MGMapScopePerson;
+        [weakSelf showLeftPane:MGLeftPaneMap];
+    };
     // Panneau de droite : conteneur de la fiche et, en mode édition, de l'éditeur.
     self.rightPane = [[NSViewController alloc] init];
     self.rightPane.view = [[NSView alloc] init];
@@ -178,7 +155,7 @@ static void *MGHistoryContext = &MGHistoryContext;
         self.treeController,
         self.fanController,
         self.listController,
-        [[MGPlaceholderViewController alloc] initWithText:@"Carte des lieux\nà venir — V1"],
+        self.mapController,
         self.objectList,
     ];
     for (NSViewController *vc in panes) [self.leftTabs addChildViewController:vc];
@@ -328,6 +305,7 @@ static NSImage *SymbolImage(NSString *symbol, NSString *fallback, NSString *desc
     [self.listController revealPerson:current];
     [self.treeController showPerson:current animated:YES];
     [self.fanController showPerson:current animated:YES];
+    [self.mapController showPerson:current];
     [self updateNavigationControls];
 }
 

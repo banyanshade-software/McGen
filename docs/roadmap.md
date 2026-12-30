@@ -176,7 +176,7 @@ Objectif : saisir et modifier ses données au quotidien dans McGen, en gardant u
 - Écriture des préférences partagées : `gramps.ini` (seule la ligne concernée est modifiée) et métadonnées de la base.
 - Fenêtre Préférences de McGen.
 
-### L1.6 — Vue Carte (M)
+### L1.6 — Vue Carte (M) — fait
 
 **Contenu**
 - Onglet Carte du panneau de gauche (MapKit) : toute la base ou filtrée (ancêtres, descendants, étiquettes).
