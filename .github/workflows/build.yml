@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [main, build-universel]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historique complet : tools/stamp-version.sh compte les commits.
+          fetch-depth: 0
+      - name: Compilation universelle (arm64 + x86_64)
+        run: >
+          xcodebuild build
+          -project McGen.xcodeproj
+          -scheme McGen
+          -configuration Release
+          -destination 'generic/platform=macOS'
+          -derivedDataPath build
+          ARCHS="arm64 x86_64"
+          ONLY_ACTIVE_ARCH=NO
+      - name: Vérification de l'app
+        run: |
+          APP=build/Build/Products/Release/McGen.app
+          lipo -info "$APP/Contents/MacOS/McGen"
+          lipo "$APP/Contents/MacOS/McGen" -verify_arch arm64 x86_64
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          for KEY in CFBundleVersion MGBuildCommit LSMinimumSystemVersion; do
+            echo "$KEY = $(/usr/libexec/PlistBuddy -c "Print :$KEY" "$APP/Contents/Info.plist")"
+          done
+      - name: Archive zip
+        run: ditto -c -k --keepParent build/Build/Products/Release/McGen.app McGen-universal.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: McGen-universal
+          path: McGen-universal.zip
+          if-no-files-found: error
